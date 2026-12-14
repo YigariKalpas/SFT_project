@@ -1,0 +1,9 @@
+package com.didian.user;
+import org.apache.ibatis.annotations.*;
+@Mapper public interface UserMapper {
+ @Select("select * from user where username=#{username}") User byName(String username);
+ @Insert("insert into user(username,password_hash,role,nick_name,phone_masked) values(#{username},#{passwordHash},#{role},#{nickName},#{phoneMasked})")
+ @Options(useGeneratedKeys=true,keyProperty="id") int insert(User u);
+ @Update("update user set nick_name=#{nickName}, phone_masked=#{phoneMasked} where id=#{id}") int update(User u);
+ @Update("update user set role=#{role} where id=#{id}") int role(@Param("id") long id,@Param("role") String role);
+}
