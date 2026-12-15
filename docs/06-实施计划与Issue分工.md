@@ -1,7 +1,7 @@
 # 06 实施计划、Issue 分工与 DDL（截止）规划
 
 > 依据：`01-需求规约.md`（v2.0 冻结）、`02-需求分析规约.md`、`03-概要设计规约.md`、`04-详细设计规约.md`、`05-测试规约.md`
-> 现状：01–05 文档完成；代码骨架 31 个文件已入库（commit `848d233`），可编译但绝大多数 Service 仍是骨架；**I-00 环境构建已完成**（H2 模式 + 自查脚本，见 `07-I-00-环境构建与自查.md`）
+> 现状：01–08 文档完成；代码骨架 74 个 Java 文件（I-00 第二轮已补全 28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器 + 定时入口，Service 实现以 `TODO(I-xx)` 占位）；**I-00 环境构建已完成**（H2 + MySQL 8 + 自查脚本，12 tests / 冒烟 6 项 PASS，见 `07-I-00-环境构建与自查.md` §3.6 与 `08-接口约束规约.md`）
 > 用途：把剩余开发工作拆成可领取的 Issue，明确**谁做、依赖谁、哪天交、验收看哪条 TC**
 
 ## 0 口径说明
@@ -15,32 +15,36 @@
 
 ## 1 骨架内容：已有 vs 待补
 
-### 1.1 已有骨架（`SFT_project/code/`，31 个文件 + I-00 环境文件）
+### 1.1 已有骨架（`SFT_project/code/`，74 个 Java 文件 + I-00 环境文件）
 
 | 层 | 已有 |
 | --- | --- |
-| 工程 | `pom.xml`（Spring Boot 3.3 / JDK 17 / MyBatis / MySQL / H2）、`application.yml`、`application-h2.yml`、`schema.sql`（14 张表 + 唯一约束）、`schema-h2.sql`、`data-h2.sql`、`data-mysql.sql`、根 `README.md` |
-| 环境自查（I-00） | `scripts/check-env.ps1`、`scripts/mvn.ps1`、`scripts/smoke.ps1`（`-Profile h2|mysql`）、`scripts/mysql-start.ps1`、`mysql-stop.ps1`、`mysql-init.ps1`；`EnvSmokeTest`（4 条）；测试 `src/test/resources/application.yml`（默认 `h2` profile） |
+| 工程 | `pom.xml`（Spring Boot 3.3 / JDK 17 / MyBatis / MySQL / H2 / validation）、`application.yml`（含 `mybatis.map-underscore-to-camel-case`、`didian.auth.*`、`didian.schedule.*`、`overdue.*`）、`application-h2.yml`、`schema.sql`（14 张表 + 唯一约束）、`schema-h2.sql`、`data-h2.sql`、`data-mysql.sql`、根 `README.md` |
+| 环境自查（I-00） | `scripts/check-env.ps1`、`scripts/mvn.ps1`（任意目录可执行，自动切到 `code/`）、`scripts/smoke.ps1`（`-Profile h2|mysql`，6 项检查）、`scripts/mysql-start.ps1`、`mysql-stop.ps1`、`mysql-init.ps1`；`EnvSmokeTest`（4 条）、`ApiContractTest`（3 条）；测试 `src/test/resources/application.yml`（默认 `h2` profile） |
 | 主应用 | `DidianApplication`（`@EnableScheduling`、`@MapperScan`） |
-| common | `Result<T>`、`BizException` |
-| user | `User`、`RiderProfile`、`Shift` + `UserMapper`、`RiderMapper`、`RiderService`、`RiderController` |
-| task | `TaskOrder`、`Batch`、`TaskMapper`、`DispatchService`（轮询版）、`TaskController` |
-| station | `Parcel`、`Slot`、`ParcelMapper`、`ParcelService` |
-| billing | `PricingRule`、`Workday`、`Settlement`、`WorkdayMapper`、`WorkdayService`、`SettlementService` |
-| 测试 | `WorkdayServiceTest`（20 kg / 19.9 kg+9 件 / 10 件边界）、`DispatchServiceTest`（占位） |
+| common | `Result<T>`、`BizException`、`PageResult<T>`、`ErrorCode`（15 个错误码）、`GlobalExceptionHandler`（400/401/403/429/500 映射） |
+| config | `JwtUtil`（HS256 签发/校验）、`AuthInterceptor`（`didian.auth.enabled` 开关，默认关）、`WebConfig`、`ScheduleTasks`（4 个定时入口，仅打印 TODO） |
+| user | 实体 `User/Address/RiderProfile/Shift`；Mapper `UserMapper/AddressMapper/RiderMapper`；Service `AuthService`（占位）/`RiderService`；Controller `AuthController`、`UserController`（资料/地址簿，可运行）、`AdminUserController`、`RiderController`；DTO/VO `RegisterDTO/LoginDTO/LoginVO/ProfileDTO/AddressDTO/ApplyDTO/ReviewDTO/ShiftDTO/RoleDTO` |
+| task | 实体 `TaskOrder/Batch`；`TaskMapper`、`DispatchService`（轮询版，批次幂等 + 条件更新确认）；`TaskService`（占位）、`TaskController`（(6)–(12) 路由 + 兼容 `/api/task/batch/run`）、`BatchController`（(13)(14)）；DTO/VO `TaskPublishDTO/TaskActionDTO/TaskVO/BatchRunDTO` |
+| station | 实体 `Parcel/Slot/Station`；Mapper `ParcelMapper/SlotMapper/StationMapper`；`ParcelService`（入库/上架可运行；导入/取件码/核销/滞留占位）、`ParcelController`（(15)–(19)）；DTO `ParcelInboundDTO/ShelfDTO/PickupDTO` |
+| billing | 实体 `PricingRule/Workday/Settlement`；Mapper `PricingRuleMapper/WorkdayMapper/SettlementMapper`；Service `BillingService`（五档试算，可运行）、`WorkdayService`（有效日判定）、`SettlementService`（月度补助计算/查询/确认）；`BillingController`（(20)(21)(26)(27)(28)）；DTO/VO `QuoteDTO/QuoteVO/TodayVO/WorkdayVO/WorkdayMonthVO/SettlementVO` |
+| notify | `Message`、`MessageMapper`、`MessageService`、`MessageController`（(22)，可运行） |
+| 测试 | `WorkdayServiceTest`（4 条）、`EnvSmokeTest`（4 条）、`ApiContractTest`（3 条：1101 校验 / 5000 占位 / 五档试算）、`DispatchServiceTest`（占位 1 条） |
 
-### 1.2 待补骨架（按模块）
+### 1.2 待补实现与前端（按模块，I-00 第二轮后）
 
-| 模块 | 缺什么 |
+> I-00 第二轮（CN-016）已把 28 组接口的路由、DTO/VO、统一异常、鉴权拦截器（默认关闭）与定时入口搭好，占位方法统一抛 `5000 TODO(I-xx)`；逐项状态见 `08-接口约束规约.md` §7/§12。
+
+| 模块 | 仍缺（按 Issue） |
 | --- | --- |
-| user | JWT 签发与拦截器、`AuthController`、`UserController`（资料/地址/角色）、地址簿 Mapper/Service、排班查询、`md5/bcrypt` 密码编码 |
-| task | `TaskService`（发布/确认/拒接/出发/送达/取消/改派）、`BatchController`、分配算法（件型分组 + 楼栋聚类 + 排序键）、状态流水写入 |
-| station | CSV 导入与错误清单、取件码哈希+限流（失败计数/锁定）、核销、滞留扫描与退回的定时任务、库位推荐 |
-| billing | 档位配置与试算、`WorkdayService` 定时判定（23:59）、月度补助定时（次月 1 日）、`BillingController`（试算/今日进度/有效日/补助）、B-02 统计遗漏复核 |
-| notify | 站内信（`message` 表）与通知端口 |
-| 前端 | Vue 3 + Element Plus 页面（登录、任务、派发清单、今日进度、本月有效日、骑手管理、有效日、批次、入库、取件、结算） |
-| 测试 | 05 的 43 条 TC 真正落地（H2 或 Testcontainers）、并发脚本 |
-| 运维 | 种子数据脚本、`README` 启动说明、CI（`mvn test`） |
+| user | 注册/登录（bcrypt + JWT 签发，I-10）、角色同步与 `status_flow` 审计（I-02/I-10）、`AuthInterceptor` 开启与过渡参数移除 |
+| task | 发布/确认/拒接/出发/送达/确认/取消/改派业务实现（I-30/I-33/I-34/I-35/I-36）、分配算法（件型分组 + 楼栋聚类 + 排序键，I-32）、批次列表/详情与定时派发（I-31）、状态流水 |
+| station | CSV 导入与错误清单（I-21）、库位推荐与上架完善（I-22）、取件码随机+哈希+限流（I-23）、核销与库位释放（I-24）、滞留扫描/退回定时（I-25） |
+| billing | 档位配置维护与试算完善（I-40）、23:59 有效日定时（I-41）、次月 1 日补助定时（I-42）、B-02 统计遗漏复核（I-43）、争议处理（I-45） |
+| notify | 通知端口与业务事件接入（派发、改派、催取、超时）；站内信读写已可运行 |
+| 前端 | Vue 3 + Element Plus 工程与页面（登录、任务、派发清单、今日进度、本月有效日、骑手管理、有效日、批次、入库、取件、结算） |
+| 测试 | 05 的 43 条 TC 真正落地（I-50）、并发幂等专项（I-51）、非功能抽测（I-52） |
+| 运维 | CI（`mvn test` + 冒烟，I-05）、一键演示脚本（I-54）、部署说明（I-61） |
 
 > 骨架已写实的 6 处核心逻辑（批次幂等、条件更新派发/确认、拒小件、库位唯一占用、有效日判定、日薪封顶）在后续 Issue 中只做**补全与测试**，不重写。
 
@@ -137,7 +141,7 @@
 
 | ID | 标题 | 主责 | 依赖 | d | 截止 | 验收 |
 | --- | --- | --- | --- | --- | --- | --- |
-| I-00 | [infra] 基本环境构建与自查：H2 模式、脚本与种子数据 | ARCH | — | 1 | W1 | check-env PASS；9 条测试通过；h2 启动冒烟 PASS（见 07） |
+| I-00 | [infra] 基本环境构建与自查：H2/MySQL 模式、脚本与种子数据 | ARCH | — | 1 | W1 | check-env PASS；12 条测试通过；H2/MySQL 冒烟 PASS（见 07 §3.6） |
 | I-01 | [infra] 建库与种子数据：执行 schema.sql、准备测试数据 | ARCH | I-00 | 1 | W1 | 环境可连库；6 个账号 + 2 驿站 |
 | I-02 | [infra] 统一响应与全局异常 + JWT 拦截器 | ARCH | I-01 | 2 | W2 | Result/BizException/401/403 生效 |
 | I-03 | [infra] 配置项校验：派发/有效日/日薪/取件码参数 | ARCH | I-01 | 0.5 | W2 | 改配置不改代码即生效 |

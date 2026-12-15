@@ -1,3 +1,6 @@
 spring:
   profiles:
     active: h2
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true

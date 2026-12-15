@@ -76,8 +76,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/smoke.ps1
 | 命令 | 通过标准 |
 | --- | --- |
 | `check-env.ps1` | 6 项全 PASS，末尾 `SELF-CHECK: PASS`（输出 `-Json` 便于脚本读取） |
-| `mvn.ps1 test` | **9 tests / 0 failures / BUILD SUCCESS** |
-| `smoke.ps1`（默认 `-Profile h2`） | jar、端口、Tomcat、`batch/run`（`code=1`）、`ack`（`data=true`）全 PASS，结束后自动停应用 |
+| `mvn.ps1 test` | **12 tests / 0 failures / BUILD SUCCESS**（EnvSmoke 4、Workday 4、ApiContract 3、Dispatch 1） |
+| `smoke.ps1`（默认 `-Profile h2`） | jar、端口、Tomcat、`batch/run`（`code=1`）、`ack`（`data=true`）、`billing/quote`（M/跨校区 → 5 元）、`messages`（total≥1）全 PASS，结束后自动停应用 |
 
 ### 4.2 以 MySQL 模式运行（生产口径，默认 profile）
 
@@ -123,7 +123,7 @@ java -jar code/target/didian-0.1.0.jar
 SFT_project/
 ├─ README.md                      ← 本文件（环境需求、搭建、快速开始）
 ├─ 项目骨架.md
-├─ docs/                          ← 课程交付文档（01–07、issues.csv、CHANGELOG、STATUS）
+├─ docs/                          ← 课程交付文档（01–08、issues.csv、CHANGELOG、STATUS）
 │  ├─ 01-需求规约.md               （v2.0 冻结）
 │  ├─ 02-需求分析规约.md
 │  ├─ 03-概要设计规约.md
@@ -131,17 +131,21 @@ SFT_project/
 │  ├─ 05-测试规约.md
 │  ├─ 06-实施计划与Issue分工.md
 │  ├─ 07-I-00-环境构建与自查.md    ← 环境输出与自查要求（Issue I-00 归档）
+│  ├─ 08-接口约束规约.md           ← 接口形式约束 / 28 组接口状态 / 幂等与鉴权 / 变更流程
 │  ├─ issues.csv                  （40 条 Issue，含 I-00）
-│  ├─ CHANGELOG.md                （CN-001..CN-014）
+│  ├─ CHANGELOG.md                （CN-001..CN-016）
 │  └─ STATUS.md
+├─ .github/PULL_REQUEST_TEMPLATE.md
 └─ code/
    ├─ pom.xml
    ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init
    └─ src/
-      ├─ main/java/com/didian/    ← common / user / task / station / billing
+      ├─ main/java/com/didian/    ← common(5) / config(4) / user(22) / task(11) / station(11) / billing(16) / notify(4) / DidianApplication（共 74 个 Java 文件，含 DTO/VO）
       ├─ main/resources/          ← application.yml、application-h2.yml、schema.sql、schema-h2.sql、data-h2.sql、data-mysql.sql
-      └─ test/                    ← EnvSmokeTest、WorkdayServiceTest、DispatchServiceTest、resources/application.yml
+      └─ test/                    ← EnvSmokeTest、WorkdayServiceTest、DispatchServiceTest、ApiContractTest、resources/application.yml
 ```
+
+**骨架现状（I-00 第二轮）**：28 组接口（03 §2.3 (1)–(28)）均已建路由与 DTO/VO；`common` 含统一异常处理/错误码、`config` 含 JWT 签发校验与鉴权拦截器（默认关闭）/定时任务入口；五档试算、今日进度、有效日列表、月结查询/确认、入库/上架、资料/地址簿、站内信、排班与骑手审核可运行；其余方法以 `TODO(I-xx)` 占位（返回 `code=5000`）。逐项状态与约束见 `docs/08-接口约束规约.md` §7/§12。
 
 ## 6 种子账号与数据（详见 `docs/07-I-00-环境构建与自查.md` §6）
 
@@ -190,21 +194,25 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 | `docs/05-测试规约.md` | GB/T 8567 骨架、43 条 TC、并发幂等汇总、追踪矩阵 |
 | `docs/06-实施计划与Issue分工.md` | 40 条 Issue（含 I-00）、角色分工、里程碑 M4–M8、DDL（Deadline）W1–W10 |
 | `docs/07-I-00-环境构建与自查.md` | **I-00 归档**：环境基线、实测输出、产物清单、启动与自查命令、**自查要求 DoD**、已知限制 |
+| `docs/08-接口约束规约.md` | **接口约束**：统一响应/错误码/HTTP 映射、校验与枚举、鉴权、28 组接口状态与文件对照、幂等与并发、变更流程 |
 | `docs/issues.csv` | 40 条 Issue 的 CSV（可直接导入 GitHub Issues） |
 | `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单）/ 阶段快照 |
 
 ## 9 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
 
 1. `check-env.ps1` 6 项全 PASS（JDK≥17、Maven、Node≥18、Git、数据库、8080 空闲）；
-2. `mvn test` 全部通过（基线 9 tests / 0 failures）；
+2. `mvn test` 全部通过（基线 **12 tests / 0 failures**，含 `ApiContractTest`：校验 1101、TODO 5000、五档试算）；
 3. H2 启动后 `information_schema` 中 `public` 下 14 张表、≥5 个唯一约束、种子数量正确（`EnvSmokeTest`）；
-4. `smoke.ps1` 全 PASS（H2 默认；MySQL 用 `-Profile mysql`），冒烟后 8080 自动释放；
+4. `smoke.ps1` 全 PASS（H2 默认；MySQL 用 `-Profile mysql`；含 `quote`/`messages` 两项接口检查），冒烟后 8080 自动释放；
 5. 改 `schema.sql` 必须同步 `schema-h2.sql`，并同步 `data-mysql.sql` / `data-h2.sql`；`mvn test` 通过视为一致；
-6. 环境/口径变化写入 `docs/07` 与 `docs/CHANGELOG.md`（CN 单）。
+6. 改接口必须同步 `03 §2.3`、`04 §5.2/§5.5`、`08-接口约束规约.md`、`05` 追踪矩阵，并更新 `docs/CHANGELOG.md`（CN 单）；
+7. 环境/口径变化写入 `docs/07` 与 `docs/CHANGELOG.md`（CN 单）。
 
 ## 10 已知限制（详见 07 §8）
 
-- 登录/JWT 未实现（`password_hash` 占位），前端未开始；派发算法为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
+- 骨架已建：28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器（`didian.auth.enabled=false`，I-10 后开启）+ 定时入口；**占位方法**统一抛 `5000 TODO(I-xx)`（清单见 08 §12）；
+- 登录/JWT 业务未实现（`password_hash` 占位，注册/登录为占位）、前端未开始；派发算法仍为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
+- 骨架过渡参数：`userId`/`riderId` 暂由 query/body 传入（鉴权接入后移除，见 08 §6/§7）；
 - `spring-boot:run` 在本机报 `ClassNotFoundException`，统一用 `package + java -jar`（`smoke.ps1` 走此路径）；
 - 本机 MySQL 非服务模式，重启后需 `mysql-start.ps1`；MySQL 中冒烟会推进任务状态，重复前先 `mysql-init.ps1 -Reset`；
 - `data-h2.sql` 为 H2 语法（`merge ... key(id)`）、`data-mysql.sql` 为 MySQL 语法（`insert ignore`），两份种子数据需保持同步。

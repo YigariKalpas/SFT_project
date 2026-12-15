@@ -56,10 +56,18 @@ Report '激活 profile' $true $(if ($Profile) { $Profile } else { '(默认 MySQL
 $proc = Start-Process -FilePath $java -ArgumentList @('-jar', "`"$jar`"") -PassThru -WindowStyle Hidden `
   -RedirectStandardOutput $outLog -RedirectStandardError $errLog
 
-function Invoke-Api([string]$url, [string]$method) {
+function Invoke-Api([string]$url, [string]$method, [string]$body = $null) {
   $req = [System.Net.WebRequest]::Create($url)
   $req.Method = $method
   $req.Timeout = 15000
+  if (-not [string]::IsNullOrEmpty($body)) {
+    $req.ContentType = 'application/json; charset=utf-8'
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
+    $req.ContentLength = $bytes.Length
+    $st = $req.GetRequestStream()
+    $st.Write($bytes, 0, $bytes.Length)
+    $st.Close()
+  }
   $resp = $req.GetResponse()
   try {
     $sr = New-Object System.IO.StreamReader($resp.GetResponseStream(), [System.Text.Encoding]::UTF8)
@@ -99,6 +107,22 @@ if ($started) {
     Report 'POST /api/task/1/ack?riderId=1' $ackOk (($r2.body -replace '\s+', ' '))
   } catch {
     Report 'POST /api/task/1/ack?riderId=1' $false $_.Exception.Message
+  }
+  try {
+    $q = Invoke-Api ("http://127.0.0.1:{0}/api/billing/quote" -f $Port) 'POST' '{"stationId":1,"sizeTier":"M","distanceTier":"CROSS_CAMPUS","fragile":false}'
+    $jq = $q.body | ConvertFrom-Json
+    $quoteOk = ($q.status -eq 200 -and $jq.code -eq 1 -and $jq.data.price -eq 5)
+    Report 'POST /api/billing/quote（M/跨校区 → 5 元）' $quoteOk (($q.body -replace '\s+', ' '))
+  } catch {
+    Report 'POST /api/billing/quote' $false $_.Exception.Message
+  }
+  try {
+    $m = Invoke-Api ("http://127.0.0.1:{0}/api/messages?userId=4" -f $Port) 'GET'
+    $jm = $m.body | ConvertFrom-Json
+    $msgOk = ($m.status -eq 200 -and $jm.code -eq 1 -and $jm.data.total -ge 1)
+    Report 'GET /api/messages?userId=4' $msgOk (($m.body -replace '\s+', ' '))
+  } catch {
+    Report 'GET /api/messages?userId=4' $false $_.Exception.Message
   }
 }
 

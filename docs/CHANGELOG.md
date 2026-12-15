@@ -503,6 +503,60 @@
 **回退点**：删除 8 条 `feature/*` 分支与 ruleset、移除 main/develop 的保护、删除自定义标签/里程碑与 40 条 Issue、删除 `.github/PULL_REQUEST_TEMPLATE.md`、还原 06 §8 与 README；回到 CN-014 状态。
 
 ---
+
+### CN-016 · 环境复核、接口骨架搭建与《08 接口约束规约》
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-016 |
+| 日期 | 2026-12-15 |
+| 提出人 | 项目组 |
+| 类型 | 设计变更（工程骨架）+ 文档新增 |
+| 状态 | 已实施 |
+
+**背景与动因**：I-00 环境与初始 Issue 已就绪，需要复核基本运行环境，并按 03/04 把 28 组接口的工程骨架搭起来、用一份约束文档统一接口契约，作为前后端并行开发的起点。
+
+**变更内容**：
+
+1. **环境复核**：`check-env.ps1` 6 项 PASS（MySQL 可用）；`mvn.ps1 test` 12 tests / 0 failures；`smoke.ps1`（H2）6 项 PASS（batch/run、ack、billing/quote、messages 等）。记录于 `07 §3.6`；
+2. **修复**：`mvn.ps1` 自动切换到 `code/`（`pom.xml` 所在目录），使 README §4 的仓库根目录命令可直接执行；`smoke.ps1` 的 `Invoke-Api` 修复 GET 请求误带请求体的问题；
+3. **后端骨架补全（74 个 Java 文件）**：
+   - `common`：`ErrorCode`（15 码）、`PageResult`、`GlobalExceptionHandler`（HTTP 状态映射 + Bean Validation 1101 + 5000）；
+   - `config`：`JwtUtil`（HS256 签发/校验）、`AuthInterceptor`（`didian.auth.enabled`，默认 false，放行注册/登录）、`WebConfig`、`ScheduleTasks`（4 个定时入口，仅 TODO 日志，`didian.schedule.enabled` 控制）；
+   - `user`：`Address/AddressMapper`、`AuthService/AuthController`（占位）、`UserController`（资料/地址簿，可运行）、`AdminUserController`、`RiderController`（改用 DTO + 校验）、`RiderService.addShift(ShiftDTO)` 与 9 个 DTO/VO；
+   - `task`：`TaskService`（占位）、`TaskController`（(6)–(12) + 兼容别名）、`BatchController`（(13)(14)）、`TaskPublishDTO/TaskActionDTO/TaskVO/BatchRunDTO`；
+   - `station`：`Station/StationMapper/SlotMapper`、`ParcelController`（(15)–(19)）、`ParcelService` 扩展（`recommendSlot/importCsv/queryCode/pickup/overdue/returnParcel`，入库按 M≤10/L≤25/F≤25 校验并修正错误码为 1101）、3 个 DTO；
+   - `billing`：`PricingRuleMapper/BillingService`（五档试算可运行）、`SettlementMapper/SettlementService`（月度计算/查询/确认）、`BillingController`（(20)(21)(26)(27)(28)）、6 个 DTO/VO；`WorkdayService` 阈值改为可配置；
+   - `notify`：`Message/MessageMapper/MessageService/MessageController`（(22)，可运行）；
+   - `application.yml`：`mybatis.configuration.map-underscore-to-camel-case=true`（`select *` 映射实体必需）、`didian.auth.*`、`didian.schedule.*`、`overdue.*`；测试 `application.yml` 同步 mybatis 配置；`pom.xml` 增加 `spring-boot-starter-validation`；
+4. **测试**：新增 `ApiContractTest` 3 条（校验失败 400/1101、TODO 占位 500/5000 不暴露堆栈、五档试算 3/5/6/8/10）；总测试 9 → **12**；
+5. **文档**：
+   - 新增 `docs/08-接口约束规约.md`（12 节：传输/字段格式、统一响应与 HTTP 映射、错误码、校验与枚举、鉴权、28 组接口清单与骨架状态及文件对照、幂等与并发、字段冲突裁决、变更流程、安全、占位与 Issue 对照）；
+   - `03 §2.3` 修正示例冲突：`(6)` 价格 3.50→5.00；`(20)` 试算改为 `QuoteDTO→QuoteVO{tierNo,price}`（删去 `floorFee` 等已废字段）；`(21)` 结算确认改为 `SettlementVO`（`amount`→`totalAmount`）；`(27)` `weightKg`→`totalWeightKg`；§2.3 头部注明约束以 08 为准；
+   - `README`：目录结构、快速开始、文档索引、自查要求（12 tests + 接口变更需同步 08）、已知限制同步；
+   - `06 §1.1/§1.2/§4.1`、`issues.csv`、`07 §3.6/§7`、`STATUS` 同步。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01 需求规约 | 不改（冻结） |
+| 02 需求分析规约 | 不改 |
+| 03 §2.3(6)(20)(21)(27) | 示例字段/价格对齐冻结口径与 08 |
+| 04 | 不改（骨架按 04 §5.2 实现） |
+| 05 | 不改（TC 编号与追踪仍按原表；接口约束见 08） |
+| 06 §1.1/§1.2/§4.1、issues.csv | 骨架清单与 I-00 验收（12 tests）同步 |
+| 07 | 新增 §3.6 第二轮复核；DoD 测试基线 12 |
+| README | 骨架现状、目录、索引、自查与限制同步 |
+| 代码 | 见上文 3（74 Java 文件 + 1 个新测试类 + scripts 两处修复） |
+
+**不做的事**：不改接口编号/路径/错误码集合；不实现登录 bcrypt/JWT 业务（I-10 占位）、真实派发算法、前端工程；不开启鉴权拦截器（`didian.auth.enabled=false`）。
+
+**验证方式**：`check-env.ps1` PASS；`mvn.ps1 test` → 12 tests / 0 failures；`smoke.ps1`（仓库根目录）→ 6 项 PASS（含 `billing/quote` 返回 `tierNo=2, price=5.00`、`messages` 返回 `total=1`）；`ApiContractTest` 覆盖 1101/5000/五档。
+
+**回退点**：回退至 CN-015 状态（删除新增骨架文件与 `ApiContractTest`、`docs/08`；还原 `pom.xml`、`application.yml`、`TaskController`/`RiderController`/`ParcelService`/`WorkdayService`/`SettlementService`/`smoke.ps1`/`mvn.ps1`/03 示例/各文档）。
+
+---
 ## 3 变更流程（后续每次变更照此执行）
 
 1. **提出**：任何人（组员/评审/模拟用户反馈）发起变更请求，写清「问题现象 + 证据」。

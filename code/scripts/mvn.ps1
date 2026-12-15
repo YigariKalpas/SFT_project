@@ -68,5 +68,11 @@ $env:Path = "$env:JAVA_HOME\bin;$mvnDir;$env:Path"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 Write-Host "[wrap] JAVA_HOME=$env:JAVA_HOME"
 Write-Host "[wrap] mvn=$mvnCmd"
+# 允许在仓库任意目录调用：自动切到 code/（pom.xml 所在目录），结束后还原
+$codeDir = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$pushed = $false
+if (Test-Path -LiteralPath (Join-Path $codeDir 'pom.xml')) { Push-Location $codeDir; $pushed = $true }
 & $mvnCmd @MvnArgs
-exit $LASTEXITCODE
+$exitCode = $LASTEXITCODE
+if ($pushed) { Pop-Location }
+exit $exitCode

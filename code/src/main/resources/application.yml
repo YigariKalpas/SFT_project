@@ -4,8 +4,17 @@ spring:
     url: jdbc:mysql://localhost:3306/didian?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&sslMode=DISABLED
     username: root
     password: root
+# 下划线列名 → 驼峰属性（select * 映射到实体必需）
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
 didian:
   dispatch: { window-minutes: 15, ack-seconds: 60, max-reassign: 2, capacity-score: 6 }
   effective-day: { min-weight-kg: 20, min-count: 10 }
   pay: { daily-rate: 100.00, monthly-max-days: 15 }
   pickup-code: { length: 6, max-tries: 5, lock-minutes: 10 }
+  overdue: { remind-days: 3, return-days: 7 }
+  # 鉴权开关：I-02/I-10 落地后改为 true（开启后除 /api/auth/** 外均需 Authorization: Bearer <token>）
+  auth: { enabled: false, secret: didian-dev-secret-change-me, expire-seconds: 7200 }
+  # 定时任务开关（骨架仅打印 TODO 日志；I-25/I-31/I-41/I-42 落地后真正执行）
+  schedule: { enabled: true }
