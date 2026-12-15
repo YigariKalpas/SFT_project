@@ -557,6 +557,47 @@
 **回退点**：回退至 CN-015 状态（删除新增骨架文件与 `ApiContractTest`、`docs/08`；还原 `pom.xml`、`application.yml`、`TaskController`/`RiderController`/`ParcelService`/`WorkdayService`/`SettlementService`/`smoke.ps1`/`mvn.ps1`/03 示例/各文档）。
 
 ---
+
+### CN-017 · 前端界面设计与导出：《09 界面设计规约》+ 交互原型 + 截图 + docx/pdf
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-017 |
+| 日期 | 2026-12-15 |
+| 提出人 | 项目组 |
+| 类型 | 设计新增（界面设计）/ 文档导出 |
+| 状态 | 已实施 |
+
+**背景与动因**：03 §2.4 的界面设计此前只有「页面—字段—操作」表、注明「原型图待补」；按课程交付需要，完成前端相关界面设计（三端 21 页）并生成可提交的导出件。
+
+**变更内容**：
+
+1. **交互原型**：新增 `docs/ui/界面原型.html`（离线单文件，无外部依赖；含登录页 + 学生 6 页 + 骑手 7 页（消息与学共用）+ 站长 8 页，共 21 个视图/21 张截图；顶部角色切换；hash 路由；数据为模拟，口径与种子一致：五档 3/5/6/8/10、有效日 ≥20kg 或 ≥10 件、日薪 100/月上限 15 天、站长单级审核、无抢单）；
+2. **截图**：用 Edge headless 对原型逐页截图 21 张（1440×1180）至 `docs/图片/ui/ui-01..21-*.png`；
+3. **文档**：新增 `docs/09-界面设计规约.md`（设计目标与原则、设计系统（色板/字体/间距 token、组件→Element Plus 对照、10 类弹窗）、信息架构与路由对照、21 页页面设计（含每页原型截图与接口编号）、状态空态与错误码映射、文案与可访问性、原型与导出说明、前端工程落地对照）；
+4. **03 §2.4.4**：标题改为「关键页面字段与操作清单与界面原型」，注中引用原型/截图/09/导出件；
+5. **导出件**：`docs/export/递点-界面设计.docx`（OOXML 手写生成，99 blocks、7 表、21 图，659.9KB）与 `docs/export/递点-界面设计.html`（单文件 base64 图片，885.5KB，按 .gitignore 不入库）、`docs/export/递点-界面设计.pdf`（Edge headless `--print-to-pdf`，1051KB）；
+6. **README/STATUS**：目录结构、文档索引、进度同步；**本次不更新 `issues.csv` 与 GitHub Issues（按要求）**。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01/02/04/05/06/08 | 不改 |
+| 03 §2.4.4 | 标题与注更新，引用原型/截图/09 |
+| 09-界面设计规约.md | 新增 |
+| `docs/ui/界面原型.html`、`docs/图片/ui/*.png` | 新增（原型 + 21 截图） |
+| `docs/export/递点-界面设计.docx` / `.pdf` / `.html` | 新增导出件（html 不入库） |
+| README / STATUS | 目录、索引、进度同步 |
+| issues.csv / GitHub Issues | **本次不同步** |
+
+**不做的事**：不做 Vue 3 + Element Plus 工程代码（属 I-14 起 front Issue）；不改 01 冻结口径、08 接口编号、05 用例/TC；不重生成 `递点-规约合集.docx`（其编辑脚本未入库）。
+
+**验证方式**：原型在 Edge 打开 `file:///.../docs/ui/界面原型.html` 可切换三视图与 21 个 hash 页；21 张 PNG 由 Edge headless 生成（`--window-size=1440,1180`），尺寸 1440×1180；docx 用 ZipArchive 校验：`[Content_Types].xml`、`word/document.xml`（417 段/7 表/21 drawing）、`word/styles.xml`、`word/_rels/document.xml.rels` 与 21 个 `word/media/imgN.png` 一一对应，XML 可被 `[xml]` 解析；HTML 与 PDF 可正常打开。**本次未做视觉人工复核**（无读图能力），交付前建议人工抽检 3–5 页原型排版。
+
+**回退点**：删除 `docs/09-界面设计规约.md`、`docs/ui/`、`docs/图片/ui/`、`docs/export/递点-界面设计.*`；还原 03 §2.4.4 与 README/STATUS；回到 CN-016 状态。
+
+---
 ## 3 变更流程（后续每次变更照此执行）
 
 1. **提出**：任何人（组员/评审/模拟用户反馈）发起变更请求，写清「问题现象 + 证据」。

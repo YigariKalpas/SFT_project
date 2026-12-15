@@ -123,7 +123,7 @@ java -jar code/target/didian-0.1.0.jar
 SFT_project/
 ├─ README.md                      ← 本文件（环境需求、搭建、快速开始）
 ├─ 项目骨架.md
-├─ docs/                          ← 课程交付文档（01–08、issues.csv、CHANGELOG、STATUS）
+├─ docs/                          ← 课程交付文档（01–09、issues.csv、CHANGELOG、STATUS）
 │  ├─ 01-需求规约.md               （v2.0 冻结）
 │  ├─ 02-需求分析规约.md
 │  ├─ 03-概要设计规约.md
@@ -132,8 +132,12 @@ SFT_project/
 │  ├─ 06-实施计划与Issue分工.md
 │  ├─ 07-I-00-环境构建与自查.md    ← 环境输出与自查要求（Issue I-00 归档）
 │  ├─ 08-接口约束规约.md           ← 接口形式约束 / 28 组接口状态 / 幂等与鉴权 / 变更流程
+│  ├─ 09-界面设计规约.md           ← 界面设计：设计系统 / 页面设计 21 页 / 交互弹窗 / 错误态 / 原型与导出
+│  ├─ ui/界面原型.html             ← 可点击原型（离线单文件，三视图切换）
+│  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
+│  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （40 条 Issue，含 I-00）
-│  ├─ CHANGELOG.md                （CN-001..CN-016）
+│  ├─ CHANGELOG.md                （CN-001..CN-017）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 └─ code/
@@ -195,6 +199,9 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 | `docs/06-实施计划与Issue分工.md` | 40 条 Issue（含 I-00）、角色分工、里程碑 M4–M8、DDL（Deadline）W1–W10 |
 | `docs/07-I-00-环境构建与自查.md` | **I-00 归档**：环境基线、实测输出、产物清单、启动与自查命令、**自查要求 DoD**、已知限制 |
 | `docs/08-接口约束规约.md` | **接口约束**：统一响应/错误码/HTTP 映射、校验与枚举、鉴权、28 组接口状态与文件对照、幂等与并发、变更流程 |
+| `docs/09-界面设计规约.md` | **界面设计**：设计系统/组件对照、导航与路由、21 页页面设计（含原型截图）、交互弹窗、错误码映射、响应式与可访问性、原型与导出 |
+| `docs/ui/界面原型.html` | 可点击界面原型（学生/骑手/站长三视图；hash 路由 `#/login`、`#/s-home`、`#/r-dispatch`、`#/st-inbound` 等） |
+| `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 40 条 Issue 的 CSV（可直接导入 GitHub Issues） |
 | `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单）/ 阶段快照 |
 

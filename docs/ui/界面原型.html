@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>递点 DiDian · 界面原型 v1.0</title>
+<style>
+:root{--primary:#409EFF;--primary-d:#337ecc;--success:#67C23A;--warning:#E6A23C;--danger:#F56C6C;--info:#909399;
+--text:#303133;--text2:#606266;--text3:#909399;--border:#DCDFE6;--border-l:#EBEEF5;--bg:#F5F7FA;--white:#fff;--radius:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;color:var(--text);background:var(--bg);line-height:1.6}
+a{color:var(--primary);text-decoration:none}
+/* header */
+.topbar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:8px;padding:0 20px;background:#fff;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;color:var(--primary);white-space:nowrap;margin-right:8px;cursor:pointer}
+.brand .logo{width:28px;height:28px;border-radius:7px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.nav{display:flex;gap:2px;flex:1;overflow:auto}
+.nav a{padding:6px 12px;border-radius:6px;color:var(--text2);white-space:nowrap;font-size:14px}
+.nav a:hover{background:#ecf5ff;color:var(--primary)}
+.nav a.active{background:#ecf5ff;color:var(--primary);font-weight:600}
+.userchip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);white-space:nowrap}
+.avatar{width:28px;height:28px;border-radius:50%;background:#ecf5ff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700}
+.roleswitch{font-size:12px;border:1px solid var(--border);border-radius:6px;padding:4px 6px;color:var(--text2);background:#fff}
+/* layout */
+.page{max-width:1180px;margin:0 auto;padding:22px 20px 48px}
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.hdr h1{font-size:20px;font-weight:700}
+.hdr p{color:var(--text3);font-size:13px;margin-top:2px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:#fff;border:1px solid #e9edf3;border-radius:var(--radius);padding:16px 18px}
+.card h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.muted{color:var(--text3);font-size:12px}
+/* elements */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--text2);font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{color:var(--primary);border-color:#c6e2ff;background:#ecf5ff}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-d);border-color:var(--primary-d);color:#fff}
+.btn.success{background:var(--success);border-color:var(--success);color:#fff}
+.btn.danger{background:#fff;border-color:#fbc4c4;color:var(--danger)}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+.btn.block{width:100%;height:38px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.tag{display:inline-block;padding:1px 8px;border-radius:4px;font-size:12px;line-height:20px;border:1px solid transparent}
+.tag.blue{background:#ecf5ff;color:var(--primary);border-color:#d9ecff}
+.tag.green{background:#f0f9eb;color:var(--success);border-color:#e1f3d8}
+.tag.orange{background:#fdf6ec;color:var(--warning);border-color:#faecd8}
+.tag.red{background:#fef0f0;color:var(--danger);border-color:#fde2e2}
+.tag.gray{background:#f4f4f5;color:var(--info);border-color:#e9e9eb}
+.tag.purple{background:#f3efff;color:#7c5cff;border-color:#e6ddff}
+input,select,textarea{height:32px;border:1px solid var(--border);border-radius:6px;padding:0 10px;font-size:13px;color:var(--text);background:#fff;width:100%;font-family:inherit}
+textarea{height:auto;padding:6px 10px}
+input:focus,select:focus{outline:none;border-color:var(--primary)}
+label.f{display:block;font-size:13px;color:var(--text2);margin:10px 0 4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .grow{flex:1;min-width:140px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--text2);font-weight:600;background:#fafafa;padding:9px 10px;border-bottom:1px solid var(--border-l);white-space:nowrap}
+table.t td{padding:10px;border-bottom:1px solid var(--border-l);vertical-align:middle}
+table.t tr:last-child td{border-bottom:none}
+.alert{display:flex;gap:8px;align-items:center;padding:9px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;border:1px solid transparent}
+.alert.blue{background:#ecf5ff;color:var(--primary);border-color:#d9ecff}
+.alert.orange{background:#fdf6ec;color:#b88230;border-color:#faecd8}
+.alert.green{background:#f0f9eb;color:#529b2e;border-color:#e1f3d8}
+.alert.red{background:#fef0f0;color:var(--danger);border-color:#fde2e2}
+.alert.plain{background:#f4f4f5;color:var(--text2);border-color:#e9e9eb}
+.kpi{background:#fff;border:1px solid #e9edf3;border-radius:var(--radius);padding:14px 16px}
+.kpi .v{font-size:24px;font-weight:700;margin-top:2px}
+.kpi .k{font-size:12px;color:var(--text3)}
+.kpi .d{font-size:12px;color:var(--text3);margin-top:2px}
+.progress{height:9px;border-radius:99px;background:#eef1f6;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.progress.green i{background:var(--success)}
+.progress.orange i{background:var(--warning)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.tabs span{padding:7px 14px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs span.on{color:var(--primary);border-color:var(--primary);font-weight:600}
+.steps{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12px}
+.steps b{font-weight:500;padding:2px 8px;border-radius:99px;background:#f4f4f5;color:var(--text3)}
+.steps b.on{background:#ecf5ff;color:var(--primary)}
+.steps b.done{background:#f0f9eb;color:var(--success)}
+.steps em{color:#c0c4cc;font-style:normal}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot.g{background:var(--success)}.dot.o{background:#E4E7ED}.dot.r{background:var(--danger)}
+.sec{display:flex;gap:8px;align-items:center;margin:18px 0 10px;font-weight:700;font-size:15px}
+.mono{font-family:Consolas,Menlo,monospace}
+.center{text-align:center}.right{text-align:right}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mb8{margin-bottom:8px}
+.pill{display:inline-block;padding:0 8px;border-radius:99px;font-size:12px;line-height:20px;background:#f4f4f5;color:var(--text2)}
+/* login */
+.login-wrap{max-width:1040px;margin:34px auto 0;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;padding:0 20px}
+.login-hero h1{font-size:30px;line-height:1.3}
+.login-hero p{color:var(--text2);margin-top:10px}
+.login-hero ul{margin:16px 0 0 18px;color:var(--text2);font-size:13px}
+.login-hero li{margin:6px 0}
+.login-card{background:#fff;border:1px solid #e9edf3;border-radius:12px;padding:24px;box-shadow:0 10px 30px rgba(64,158,255,.08)}
+.login-card h2{font-size:18px;margin-bottom:4px}
+/* slots grid */
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.slot{border:1px solid var(--border);border-radius:6px;padding:7px 6px;font-size:12px;text-align:center;background:#fff;color:var(--text2)}
+.slot small{display:block;font-size:11px;color:var(--text3)}
+.slot.free{border-color:#c2e7b0;background:#f0f9eb;color:#529b2e}
+.slot.occ{border-color:#fbc4c4;background:#fef0f0;color:var(--danger)}
+.slot.cln{border-color:#f5dab1;background:#fdf6ec;color:#b88230}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .hd{font-size:12px;color:var(--text3);text-align:center;padding:2px 0}
+.cal .day{min-height:54px;border:1px solid var(--border-l);border-radius:6px;padding:5px 6px;font-size:12px;color:var(--text2);background:#fff}
+.cal .day.valid{border-color:#a9d98a;background:#f0f9eb;color:#3c7a22}
+.cal .day.valid b{display:block;font-size:11px;font-weight:400}
+.cal .day.today{border-color:var(--primary);box-shadow:0 0 0 1px #c6e2ff inset}
+.cal .num{font-weight:600;color:var(--text)}
+.cal .day.valid .num{color:#3c7a22}
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding:4px 2px 0}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--text3)}
+.bars .b i{display:block;width:60%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#79bbff,#409EFF)}
+/* modal-ish */
+.dialog{background:#fff;border:1px solid #e9edf3;border-radius:10px;padding:16px 18px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.foot{max-width:1180px;margin:0 auto;padding:10px 20px 26px;color:var(--text3);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toast{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:6px;background:#f0f9eb;color:#529b2e;border:1px solid #e1f3d8;font-size:13px}
+@media(max-width:900px){
+ .g2,.g3,.g4{grid-template-columns:1fr}
+ .login-wrap{grid-template-columns:1fr}
+ .slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nav a{padding:6px 8px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main id="app"></main>
+<footer class="foot">
+  <span>递点 DiDian · 界面原型 v1.0（课程项目原型，数据为模拟；对应 docs/09-界面设计规约.md）</span>
+  <span>演示切换：右上角角色下拉 / 登录页角色快填</span>
+</footer>
+<script>
+/* ---------- mock data（与种子口径一致：五档 3/5/6/8/10；有效日 20kg 或 10 件；日薪 100；月上限 15 天） ---------- */
+var STATIONS=[{id:1,name:'东区快递驿站',campus:'东校区',address:'东区食堂一层',open:'08:00–20:00'},{id:2,name:'南区快递驿站',campus:'南校区',address:'南区宿舍七号楼旁',open:'08:30–19:30'}];
+var ROLES={
+ student:{key:'student',label:'学生',user:'student1 · 小李',avatar:'学',home:'s-home',nav:[['s-home','任务'],['s-tasks','我的任务'],['s-parcels','我的包裹'],['s-messages','消息'],['s-me','我的']]},
+ rider:{key:'rider',label:'骑手',user:'rider1 · 骑手一',avatar:'骑',home:'r-dispatch',nav:[['r-dispatch','派发清单'],['r-progress','进行中'],['r-today','今日进度'],['r-workdays','本月有效日'],['r-settlement','结算'],['r-messages','消息'],['r-me','我的']]},
+ station:{key:'station',label:'站长',user:'station1 · 东区站长',avatar:'站',home:'st-inbound',nav:[['st-inbound','入库'],['st-slots','库位'],['st-pickup','取件'],['st-overdue','滞留'],['st-batches','批次'],['st-riders','用户'],['st-stats','统计'],['st-workdays','有效日']]}
+};
+function tag(cls,txt){return '<span class="tag '+cls+'">'+txt+'</span>';}
+function steps(items,cur){var h='<div class="steps">';for(var i=0;i<items.length;i++){if(i)h+='<em>›</em>';var c=i<cur?'done':(i===cur?'on':'');h+='<b class="'+c+'">'+items[i]+'</b>';}return h+'</div>';}
+function pct(a,b){return Math.min(100,Math.round(a/b*100))+'%';}
+function page(title,sub,body){return '<div class="page"><div class="hdr"><div><h1>'+title+'</h1><p>'+sub+'</p></div><div class="row">'+ (body.hdr||'') +'</div></div>'+body.html+'</div>';}
+
+/* ---------- views ---------- */
+var VIEWS={};
+VIEWS['login']=function(){
+ return '<div class="login-wrap"><div class="login-hero"><h1>递点 · 校园驿站<br>协同与代取配送平台</h1><p>Web 三端（学生 / 骑手 / 站长）+ 模块化单体后端 + 批次派发调度器</p><ul><li>批次派发：每 15 分钟窗口 · 确认窗口 60 秒 · 无抢单</li><li>五档固定价 3 / 5 / 6 / 8 / 10 元（件型 × 距离 × 是否易损）</li><li>有效工作日：当日 ≥20 kg 或 ≥10 件；日薪 100 元，月上限 15 天</li><li>件型仅 M / L / F；普通小件入驿站自提；送宿舍楼下</li></ul></div>'+
+ '<div class="login-card"><h2>登录</h2><div class="muted">初始口令统一 <span class="mono">Dd#123456</span>（登录由 I-10 实现，原型可切换角色快速进入）</div>'+
+ '<label class="f">用户名</label><input value="student1" id="login-user"><label class="f">密码</label><input type="password" value="Dd#123456">'+
+ '<div class="row mt12"><button class="btn primary block" onclick="go(\'s-home\')">登录（学生演示）</button></div>'+
+ '<div class="muted mt12">或按角色快填：</div><div class="row mt8">'+
+ '<button class="btn sm" onclick="go(\'s-home\')">学生 student1</button><button class="btn sm" onclick="go(\'r-dispatch\')">骑手 rider1</button><button class="btn sm" onclick="go(\'st-inbound\')">站长 station1</button></div>'+
+ '<div class="alert plain mt16" style="margin-bottom:0">未登录访问任意页面 → 重定向登录；角色不匹配 → 提示「当前账号无此权限」并回首页（03 §2.4.1）。</div></div></div>';
+};
+/* ---- student ---- */
+VIEWS['s-home']=function(){
+ var st=STATIONS.map(function(s){return '<div class="card"><h3>'+s.name+' '+tag('blue',s.campus)+'</h3><div class="muted">'+s.address+' · 营业时间 '+s.open+'</div><div class="row mt12"><span class="pill">开放代取</span><span class="pill">M/L/F</span></div><div class="row mt12"><button class="btn primary" onclick="go(\'s-publish\')">发起代取</button><span class="muted">或到驿站自提</span></div></div>';}).join('');
+ var price='<table class="t"><tr><th>档位</th><th>件型</th><th>距离条件</th><th>是否易损</th><th>价格</th></tr>'+
+ '<tr><td>一档</td><td>M 中件</td><td>1 km 内</td><td>否</td><td><b>3.00 元</b></td></tr><tr><td>二档</td><td>M 中件</td><td>跨校区</td><td>否</td><td><b>5.00 元</b></td></tr><tr><td>三档</td><td>L 大件</td><td>1 km 内</td><td>否</td><td><b>6.00 元</b></td></tr><tr><td>四档</td><td>L 大件</td><td>跨校区</td><td>否</td><td><b>8.00 元</b></td></tr><tr><td>五档</td><td>F 易损件</td><td>任一</td><td>是</td><td><b>10.00 元</b></td></tr></table>';
+ return page('任务','按驿站分组显示可发起代取的入口，展示当前价格','', {html:'<div class="grid g2">'+st+'</div><div class="sec">价格一览（五档固定价）</div><div class="card">'+price+'<div class="muted mt8">M ≤10 kg / ≤60 cm（2 分）；L ≤25 kg / ≤120 cm（4 分）；F 易损（3 分）；仅 M 可拼单（≤2 件），L/F 不可拼；普通小件驿站自提。</div></div><div class="sec">最近任务</div><div class="card"><table class="t"><tr><th>任务</th><th>驿站</th><th>楼栋/房间</th><th>件型</th><th>价格</th><th>状态</th><th></th></tr><tr><td>#90021</td><td>东区快递驿站</td><td>12栋 305</td><td>'+tag('blue','M')+'</td><td>5.00</td><td>'+tag('orange','待派发')+'</td><td><a href="#" onclick="go(\'s-tasks\');return false">查看</a></td></tr><tr><td>#90022</td><td>东区快递驿站</td><td>12栋 305</td><td>'+tag('purple','L')+'</td><td>8.00</td><td>'+tag('green','已送达')+'</td><td><a href="#" onclick="go(\'s-tasks\');return false">查看</a></td></tr></table></div>'});
+};
+VIEWS['s-publish']=function(){
+ return page('发布代取','选驿站、填运单后 4 位与取件码、选楼栋与件型、查看试算价、提交（对应接口 (6)/(20)）','', {hdr:'<button class="btn" onclick="go(\'s-home\')">返回任务</button>', html:
+ '<div class="grid g2"><div class="card"><h3>代取信息</h3>'+
+ '<label class="f">驿站 *</label><select id="pub-station"><option>东区快递驿站（东校区）</option><option>南区快递驿站（南校区）</option></select>'+
+ '<div class="grid g2" style="gap:10px"><div><label class="f">运单后 4 位 *</label><input value="7890" maxlength="4"></div><div><label class="f">取件码（6 位）*</label><input value="204815" maxlength="6"></div></div>'+
+ '<div class="grid g2" style="gap:10px"><div><label class="f">楼栋 *</label><input value="12栋"></div><div><label class="f">房间 *</label><input value="305"></div></div>'+
+ '<label class="f">件型 *</label><div class="row"><label><input type="radio" name="size" checked style="width:auto"> M 中件（≤10 kg / ≤60 cm）</label><label><input type="radio" name="size" style="width:auto"> L 大件（≤25 kg / ≤120 cm）</label><label><input type="radio" name="size" style="width:auto"> F 易损件</label></div>'+
+ '<div class="grid g2" style="gap:10px"><div><label class="f">重量（kg）</label><input value="2.4"></div><div><label class="f">期望时段</label><select><option>立即（下一派发窗口）</option><option>今晚 21:00–23:00</option></select></div></div>'+
+ '<div class="row mt12"><span class="muted">易损标记</span><button class="btn sm" onclick="return false">否</button><span class="muted">防护等级</span><button class="btn sm" onclick="return false">0</button></div>'+
+ '<div class="row mt16"><button class="btn primary" onclick="go(\'s-tasks\')">提交代取</button><button class="btn" onclick="return false">重新试算</button><span class="muted">未填完时提交置灰</span></div></div>'+
+ '<div><div class="card"><h3>价格试算 <span class="muted">（300 ms 防抖，随条件刷新）</span></h3><div class="alert blue">'+tag('green','命中二档')+' 跨校区 + M 中件 → <b style="font-size:22px;margin-left:6px">5.00 元</b></div><table class="t"><tr><th>条件</th><th>值</th></tr><tr><td>件型</td><td>M 中件</td></tr><tr><td>距离</td><td>跨校区（CROSS_CAMPUS）</td></tr><tr><td>易损</td><td>否</td></tr><tr><td>价格</td><td><b>5.00 元</b>（tierNo=2）</td></tr></table><div class="muted mt8">无楼层费、无时间系数；普通小件（信函/小包裹）不可代取，请到驿站自提。</div></div>'+
+ '<div class="card mt12"><h3>提交校验</h3><div class="muted">运单后 4 位 / 取件码 / 楼栋 / 件型必填；取件码 6 位数字；失败 1102「运单不存在或不可代取」停留表单并提示确认包裹是否到站。</div></div></div></div>'});
+};
+VIEWS['s-tasks']=function(){
+ var t='<div class="card"><div class="row" style="justify-content:space-between"><div><b>#90021</b> '+tag('orange','待派发')+' '+tag('blue','M 中件')+' <span class="muted">东区快递驿站 · 12栋 305</span></div><div><b>5.00 元</b></div></div><div class="mt12">'+steps(['已发布','待派发','已派发','已接单','已取件','配送中','已送达','已完成'],1)+'</div><div class="muted mt8">骑手：暂未分配 · 取件码 2048**（仅本人可见）</div><div class="row mt12"><button class="btn sm" onclick="return false">取消</button><button class="btn sm" onclick="return false">查看取件码</button></div></div>'+
+ '<div class="card mt12"><div class="row" style="justify-content:space-between"><div><b>#90020</b> '+tag('green','已送达')+' '+tag('purple','L 大件')+' <span class="muted">东区快递驿站 · 12栋 305</span></div><div><b>8.00 元</b></div></div><div class="mt12">'+steps(['已发布','待派发','已派发','已接单','已取件','配送中','已送达','已完成'],7)+'</div><div class="muted mt8">骑手：骑手一 · 138****6621 · 送达时间 2026-12-14 19:30</div><div class="row mt12"><button class="btn primary sm" onclick="return false">确认收到</button><button class="btn sm danger" onclick="return false">反馈未收到</button><button class="btn sm" onclick="return false">取消</button></div></div>';
+ return page('我的任务','状态时间轴、骑手昵称与脱敏手机号、确认收到、取消、反馈未收到（对应接口 (10)(11)(12)）','', {hdr:'<button class="btn" onclick="go(\'s-publish\')">发布代取</button>', html:'<div class="tabs"><span class="on">全部</span><span>进行中</span><span>已送达</span><span>已完成</span><span>已取消</span></div>'+t+'<div class="alert plain mt16">已派发/已接单后取消需二次确认：弹窗说明「将通知骑手并记录取消原因」；超过 24 小时未确认由系统自动确认（I-35）。</div>'});
+};
+VIEWS['s-parcels']=function(){
+ return page('我的包裹','待取包裹列表、取件码与库位、驿站营业时间（对应接口 (18)）','', {html:
+ '<div class="card"><table class="t"><tr><th>运单号</th><th>驿站</th><th>件型</th><th>取件码</th><th>库位</th><th>状态</th><th>营业时间</th><th></th></tr>'+
+ '<tr><td class="mono">SF1000000001</td><td>东区快递驿站</td><td>'+tag('blue','M')+'</td><td class="mono">2048**</td><td>A-01-02</td><td>'+tag('green','待取件')+'</td><td>08:00–20:00</td><td><button class="btn sm" onclick="return false">查看取件码</button></td></tr>'+
+ '<tr><td class="mono">SF1000000002</td><td>东区快递驿站</td><td>'+tag('purple','L')+'</td><td class="mono">6621**</td><td>B-01-01</td><td>'+tag('green','待取件')+'</td><td>08:00–20:00</td><td><button class="btn sm" onclick="return false">查看取件码</button></td></tr></table>'+
+ '<div class="muted mt12">取件码 6 位（10 分钟内有效查看）；滞留 3 天催取、7 天退回，请及时到驿站取件或发起代取。</div></div>'+
+ '<div class="alert orange mt12">普通小件（信函/小包裹）不提供代取，请凭取件码到驿站自提。</div>'});
+};
+VIEWS['s-messages']=function(){
+ return page('消息','站内信列表（取件码、催取、派发与改派通知）（对应接口 (22)）','', {html:
+ '<div class="card"><table class="t"><tr><th></th><th>类型</th><th>内容</th><th>时间</th><th></th></tr>'+
+ '<tr><td><span class="dot r"></span></td><td>'+tag('blue','派发')+'</td><td>本批 3 单，请在 19:46 前确认。</td><td class="muted">19:45</td><td><a href="#" onclick="return false">标为已读</a></td></tr>'+
+ '<tr><td><span class="dot g"></span></td><td>'+tag('orange','催取')+'</td><td>您的包裹 SF1000000001 已在驿站滞留给 3 天，请尽快取件。</td><td class="muted">昨天 09:00</td><td></td></tr>'+
+ '<tr><td><span class="dot g"></span></td><td>'+tag('purple','取件码')+'</td><td>取件码已生成，库位 A-01-02。</td><td class="muted">12-14 18:20</td><td></td></tr></table></div>'});
+};
+VIEWS['s-me']=function(){
+ return page('我的','资料维护与地址簿（对应接口 (3)(4)(23)）','', {html:
+ '<div class="grid g2"><div class="card"><h3>个人资料</h3><div class="row"><div class="avatar" style="width:44px;height:44px;font-size:18px">李</div><div><b>student1 · 小李</b><div class="muted">学生 · 手机 138****6621</div></div></div><label class="f">昵称</label><input value="小李"><label class="f">手机号（脱敏展示）</label><input value="138****6621"><div class="row mt12"><button class="btn primary sm" onclick="return false">保存资料</button></div></div>'+
+ '<div class="card"><h3>地址簿 '+tag('blue','默认唯一')+'</h3><table class="t"><tr><th>楼栋</th><th>房间</th><th>备注</th><th>默认</th><th></th></tr><tr><td>12栋</td><td>305</td><td>东门近</td><td>'+tag('green','默认')+'</td><td><a href="#" onclick="return false">编辑</a> · <a href="#" onclick="return false">删除</a></td></tr><tr><td>3号楼</td><td>502</td><td>—</td><td>—</td><td><a href="#" onclick="return false">编辑</a> · <a href="#" onclick="return false">删除</a></td></tr></table><div class="row mt12"><button class="btn sm" onclick="return false">新增地址</button></div><div class="alert plain mt12" style="margin-bottom:0">骑手申请入口（勤工助学）：提交学号/可排班时段 → 站长单级审核 → 通过后可接单。</div></div></div>'});
+};
+/* ---- rider ---- */
+VIEWS['r-dispatch']=function(){
+ var rows=[['#90021','12栋 305','M','5.00','19:45 前'],['#90023','5号楼 508','L','8.00','19:45 前'],['#90024','3号楼 302','F','10.00','19:45 前']].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+tag(r[2]==='M'?'blue':(r[2]==='L'?'purple':'orange'),r[2])+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td><button class="btn primary sm" onclick="return false">确认</button> <select style="width:96px;height:26px;font-size:12px"><option>拒接原因…</option><option>路线不顺</option><option>已满</option><option>其他</option></select></td></tr>';}).join('');
+ return page('派发清单','本批任务列表、件型与容量占用、确认倒计时、批量确认（对应接口 (7)(8)(9)）','', {hdr:'<button class="btn primary" onclick="return false">批量确认</button>', html:
+ '<div class="alert orange"><b>剩余 43 秒</b>（最后 10 秒变红；超时自动刷新为「已改派」）· 批次 #31 · 19:45–20:00 · 车站/骑手容量 '+tag('blue','占用 3 / 6 分')+'</div>'+
+ '<div class="card"><div class="progress orange" style="margin-bottom:12px"><i style="width:50%"></i></div><table class="t"><tr><th>任务</th><th>楼栋/房间</th><th>件型</th><th>价格（元）</th><th>确认窗口</th><th>操作</th></tr>'+rows+'</table>'+
+ '<div class="muted mt12">件型容量分：M=2、L=4、F=3；本批共 3 单（M+L+F=9 分？示例按 3/6 展示）——实际以服务端容量 6 分为准，超容任务转下一窗口（2003）。</div></div>'+
+ '<div class="alert plain mt12">确认即打勾即提交；拒接必须选择原因（路线不顺 / 已满 / 其他）；拒接后该单从列表移除。改派满 2 次的任务转人工调度（MANUAL）。</div>'});
+};
+VIEWS['r-progress']=function(){
+ return page('进行中','已接单/配送中列表、出发、送达、改派申请（对应接口 (10)(11)(12)）','', {html:
+ '<div class="tabs"><span class="on">已接单</span><span>配送中</span><span>已完成</span></div>'+
+ '<div class="card"><div class="row" style="justify-content:space-between"><div><b>#90021</b> '+tag('blue','M 中件')+' '+tag('green','已接单')+'</div><div><b>5.00 元</b></div></div><div class="muted mt8">东区快递驿站 → 12栋 305 · 取件码 2048** · 包裹 SF1000000001</div><div class="row mt12"><button class="btn primary sm" onclick="return false">出发</button><button class="btn sm">查看取件码</button><button class="btn sm danger" onclick="return false">改派申请</button></div></div>'+
+ '<div class="card mt12"><div class="row" style="justify-content:space-between"><div><b>#90019</b> '+tag('purple','L 大件')+' '+tag('orange','配送中')+'</div><div><b>8.00 元</b></div></div><div class="muted mt8">东区快递驿站 → 5号楼 508 · 已取件 18:55</div><div class="row mt12"><button class="btn primary sm" onclick="return false">送达</button><button class="btn sm" onclick="return false">取消</button></div></div>'+
+ '<div class="alert plain mt16">状态迁移：ACCEPTED →（出发）DELIVERING →（送达）DELIVERED →（学生确认或 24h 自动）DONE；非法迁移返回 2002/2004。</div>'});
+};
+VIEWS['r-today']=function(){
+ return page('今日进度','当日已派重量 / 件数、距 20 kg 或 10 件的差额、进度条（对应接口 (26)）','', {hdr:'<button class="btn" onclick="return false">刷新</button>', html:
+ '<div class="grid g3"><div class="kpi"><div class="k">已派重量</div><div class="v">14.0 <span class="muted">/ 20.0 kg</span></div><div class="progress mt8"><i style="width:70%"></i></div><div class="d">再送 6.0 kg 达标</div></div>'+
+ '<div class="kpi"><div class="k">已派件数</div><div class="v">6 <span class="muted">/ 10 件</span></div><div class="progress mt8"><i style="width:60%"></i></div><div class="d">再送 4 件达标</div></div>'+
+ '<div class="kpi"><div class="k">今日是否有效工作日</div><div class="v" style="color:var(--warning)">未达标</div><div class="d">≥20 kg 或 ≥10 件即计入（或）</div></div></div>'+
+ '<div class="card mt16"><h3>口径说明</h3><ul style="margin-left:18px;color:var(--text2)"><li>有效工作日 = 当日派发重量 <b>≥20 kg</b> <b>或</b> 件数 <b>≥10</b>；</li><li>日薪 100 元 / 有效工作日，月上限 15 天（1500 元）；不计时、不按件/重量单价细分；</li><li>23:59 判定，仅达标落库一条 `workday`（VALID），未达标不保留无效日记录。</li></ul></div>'});
+};
+VIEWS['r-workdays']=function(){
+ var days=[];for(var i=1;i<=31;i++){var wd=new Date(2026,11,i).getDay();var valid=[3,4,7,8,10,11,14,15,16,18,21,22].indexOf(i)>=0;days.push({i:i,wd:wd,valid:valid});}
+ var cells='';var first=new Date(2026,11,1).getDay();for(var k=0;k<first;k++)cells+='<div></div>';
+ days.forEach(function(d){cells+='<div class="day'+(d.valid?' valid':'')+(d.i===15?' today':'')+'"><span class="num">'+d.i+'</span>'+(d.valid?'<b>达标 · 22.5kg</b>':'')+'</div>';});
+ return page('本月有效日','日历视图（仅绿色有效日）、有效日数、封顶提示、补助预估（对应接口 (27)(28)）','', {html:
+ '<div class="grid g3"><div class="kpi"><div class="k">2026-12 有效日</div><div class="v">12 <span class="muted">/ 15 天</span></div><div class="progress green mt8"><i style="width:80%"></i></div><div class="d">未封顶（≥15 天封顶）</div></div>'+
+ '<div class="kpi"><div class="k">补助预估</div><div class="v">1200.00 <span class="muted">元</span></div><div class="d">12 × 100 元/日</div></div>'+
+ '<div class="kpi"><div class="k">月上限</div><div class="v">1500.00 <span class="muted">元</span></div><div class="d">15 天 × 100 元</div></div></div>'+
+ '<div class="card mt16"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">2026-12</h3><div class="row"><span class="muted"><span class="dot g"></span>有效日（VALID）</span><span class="muted"><span class="dot o"></span>普通日</span><span class="muted"><span class="dot r"></span>今日（15 日</span></div></div>'+
+ '<div class="cal"><div class="hd">日</div><div class="hd">一</div><div class="hd">二</div><div class="hd">三</div><div class="hd">四</div><div class="hd">五</div><div class="hd">六</div>'+cells+'</div>'+
+ '<div class="row mt12"><button class="btn sm" onclick="return false">提出异议</button><span class="muted">有效日只增不改口径；复核入口仅站长可用（人工复核不改口径，按任务流水核对）。</span></div></div>'});
+};
+VIEWS['r-settlement']=function(){
+ return page('结算','月度补助：有效日 × 日薪、封顶标记、确认 / 提出异议（对应接口 (21)(28)）','', {html:
+ '<div class="card"><h3>2026-12 月度补助单</h3><table class="t" style="max-width:520px"><tr><th>项</th><th>值</th></tr><tr><td>月份</td><td>2026-12</td></tr><tr><td>有效工作日</td><td>12 天</td></tr><tr><td>日薪</td><td>100.00 元</td></tr><tr><td>合计</td><td><b>1200.00 元</b></td></tr><tr><td>是否封顶</td><td>'+tag('gray','未封顶（上限 15 天 / 1500 元）')+'</td></tr><tr><td>状态</td><td>'+tag('orange','待确认 PENDING_CONFIRM')+'</td></tr></table>'+
+ '<div class="row mt16"><button class="btn primary" onclick="return false">确认结算单</button><button class="btn" onclick="return false">提出异议</button></div>'+
+ '<div class="alert plain mt12" style="margin-bottom:0">存在未关闭争议时禁止确认并提示「请先处理争议」；结算单确认后状态 → SETTLED；支付为 Mock（模拟支付，标注「模拟支付」）。</div></div>'});
+};
+VIEWS['r-messages']=function(){return VIEWS['s-messages']();};
+VIEWS['r-me']=function(){
+ return page('我的','骑手资料、审核状态、今日排班（对应接口 (23)(24)(25)(26)）','', {html:
+ '<div class="grid g2"><div class="card"><h3>骑手档案</h3><div class="row"><div class="avatar" style="width:44px;height:44px;font-size:18px">骑</div><div><b>rider1 · 骑手一</b><div class="muted">学号 2023010101 · 手机 138****0005</div></div></div><div class="row mt12">'+tag('green','已通过审核 ACTIVE')+' '+tag('blue','单级审核（站长）')+'</div><div class="muted mt8">勤工助学岗位；不抢占、只确认派发；不按件/重量计酬。</div></div>'+
+ '<div class="card"><h3>今日排班</h3><table class="t"><tr><th>日期</th><th>时段</th><th>状态</th></tr><tr><td>2026-12-15</td><td>08:00–20:00</td><td>'+tag('green','已排班')+'</td></tr></table><div class="muted mt8">仅「当天有排班且审核通过」的骑手可被派发与确认接单（否则 2101）。排班由站长维护。</div><div class="row mt12"><button class="btn sm" onclick="return false">查看申请状态</button></div></div></div>'});
+};
+/* ---- station ---- */
+VIEWS['st-inbound']=function(){
+ return page('入库','单条录入、CSV 上传、错误清单下载（对应接口 (15)(16)(17)）','', {hdr:'<button class="btn" onclick="return false">下载导入模板</button>', html:
+ '<div class="grid g2"><div class="card"><h3>单条入库</h3>'+
+ '<div class="grid g2" style="gap:10px"><div><label class="f">运单号 *</label><input value="SF1234567890"></div><div><label class="f">站点 *</label><select><option>东区快递驿站</option><option>南区快递驿站</option></select></div></div>'+
+ '<div class="grid g2" style="gap:10px"><div><label class="f">收件人尾号 *</label><input value="6621" maxlength="4"></div><div><label class="f">件型 *</label><select><option>M 中件（≤10kg）</option><option>L 大件（≤25kg）</option><option>F 易损件</option></select></div></div>'+
+ '<div class="grid g2" style="gap:10px"><div><label class="f">重量（kg）*</label><input value="2.4"></div><div><label class="f">尺寸（cm）</label><input value="30x25x20"></div></div>'+
+ '<div class="row mt12"><span class="muted">易损</span><button class="btn sm" onclick="return false">否</button><span class="muted">防护等级</span><button class="btn sm" onclick="return false">0</button></div>'+
+ '<div class="row mt16"><button class="btn primary" onclick="return false">入库并推荐库位</button></div>'+
+ '<div class="toast mt12">已入库 parcelId=50123 · 推荐库位 A-01-02</div>'+
+ '<div class="alert orange mt12" style="margin-bottom:0">仅收 M/L/F；普通小件（信函/小包裹）拒收并提示驿站自提；M >10kg 或 L/F >25kg 返回 1101。</div></div>'+
+ '<div><div class="card"><h3>CSV 批量导入</h3><div class="alert blue">到站清单：UTF-8 CSV，列 <span class="mono">waybillNo,receiverTail,stationCode,arrivalTime,sizeTier</span>；单批 ≤500 行；重复运单按「更新到达时间」处理；件型缺省 M。</div>'+
+ '<div class="row"><input type="file" style="padding-top:5px"><button class="btn primary" onclick="return false">上传导入</button></div>'+
+ '<div class="card mt12" style="background:#fafafa">成功 <b style="color:var(--success)">498</b> 条 / 失败 <b style="color:var(--danger)">2</b> 条 · <a href="#" onclick="return false">下载错误清单 err_0310.csv</a></div>'+
+ '<div class="muted mt8">失败行不阻断成功行入库；错误清单含行号与原因（运单格式/尾号/件型/缺列）。</div></div>'+
+ '<div class="card mt12"><h3>今日入库</h3><div class="grid g3" style="gap:10px"><div class="kpi"><div class="k">已入库</div><div class="v">126</div></div><div class="kpi"><div class="k">待上架</div><div class="v" style="color:var(--warning)">8</div></div><div class="kpi"><div class="k">空余库位</div><div class="v" style="color:var(--success)">12</div></div></div></div></div></div>'});
+};
+VIEWS['st-slots']=function(){
+ var cells='';for(var sh of ['A','B']){for(var l=1;l<=2;l++){for(var p=1;p<=4;p++){var code=sh+'-0'+l+'-0'+p;var kind=(code==='A-01-02'||code==='B-01-01')?'occ':(code==='A-02-04'?'cln':'free');var txt=kind==='occ'?'占用':(kind==='cln'?'清洁':'空闲');cells+='<div class="slot '+kind+'"><b>'+code+'</b><small>'+txt+'</small></div>';}}}
+ return page('库位','货架—层—位网格、占用状态、手动调整（对应接口 (17)(22)）','', {hdr:'<button class="btn" onclick="return false">刷新库位</button>', html:
+ '<div class="alert plain">'+tag('green','空闲 12')+' '+tag('red','占用 8')+' '+tag('orange','清洁中 1')+'　点击库位查看包裹；上架失败弹窗「库位已被占用，已重新推荐 A-03-13」并高亮新库位。</div>'+
+ '<div class="card"><h3>货架网格（示例：站点 1 · 2 货架 × 2 层 × 4 位）</h3><div class="slots">'+cells+'</div><div class="muted mt12">库位状态：FREE（空闲）/ OCCUPIED（占用，绑定 parcel_id）/ CLEANING（取件后清洁）；唯一占用由条件更新保证（冲突 3001）。</div></div>'});
+};
+VIEWS['st-pickup']=function(){
+ return page('取件','输入取件码或运单后 4 位 + 手机尾号核销（对应接口 (18)）','', {html:
+ '<div class="grid g2"><div class="card"><h3>核销取件</h3><label class="f">取件码（6 位数字，输满自动提交）</label><input class="mono" style="height:42px;font-size:20px;letter-spacing:8px" value="204815" maxlength="6">'+
+ '<div class="row mt12"><button class="btn primary" onclick="return false">核销</button><button class="btn" onclick="return false">清空</button></div>'+
+ '<div class="alert plain mt12">或：运单后 4 位 <span class="mono">7890</span> + 手机尾号 <span class="mono">6621</span> → 查询后核销。</div>'+
+ '<div class="alert green mt12" style="margin-bottom:0">核销成功：包裹 SF1000000001（M）· 库位 A-01-02 → 状态 PICKED，库位 CLEANING/+释放。</div></div>'+
+ '<div class="card"><h3>失败与限流（3002 / 3003）</h3><table class="t"><tr><th>尝试</th><th>提示</th><th>处理</th></tr><tr><td>第 1 次错误</td><td>取件码错误，剩余 4 次</td><td>保留输入框</td></tr><tr><td>第 4 次错误</td><td>取件码错误，剩余 1 次</td><td>高亮</td></tr><tr><td>第 5 次错误</td><td>尝试次数过多，请 10 分钟后重试（429）</td><td>倒计时禁用</td></tr></table><div class="muted mt8">取件码 6 位 / 5 次失败 / 锁 10 分钟；只存哈希，不落明文。</div></div></div>'});
+};
+VIEWS['st-overdue']=function(){
+ return page('滞留','滞留清单（按天数倒序）、催取、退回（对应接口 (19)）','', {html:
+ '<div class="card"><table class="t"><tr><th>运单号</th><th>站点</th><th>入库时间</th><th>滞留</th><th>状态</th><th>操作</th></tr>'+
+ '<tr><td class="mono">SF1000000011</td><td>东区</td><td>12-01 09:10</td><td>'+tag('red','14 天')+'</td><td>'+tag('orange','OVERDUE')+'</td><td><button class="btn sm" onclick="return false">催取</button> <button class="btn sm danger" onclick="return false">退回</button></td></tr>'+
+ '<tr><td class="mono">SF1000000019</td><td>东区</td><td>12-10 10:30</td><td>'+tag('orange','5 天')+'</td><td>'+tag('orange','OVERDUE')+'</td><td><button class="btn sm" onclick="return false">催取</button> <button class="btn sm danger" onclick="return false">退回</button></td></tr>'+
+ '<tr><td class="mono">SF1000000020</td><td>南区</td><td>12-14 09:00</td><td>1 天</td><td>'+tag('green','WAITING')+'</td><td><button class="btn sm" onclick="return false">催取</button></td></tr></table>'+
+ '<div class="muted mt12">定时扫描 02:00：待取件 ≥3 天转 OVERDUE 并催取；≥7 天生成退回待办。退回需选择原因（超期未取 / 信息错误 / 破损）并提示「退回后不可撤销」。</div></div>'});
+};
+VIEWS['st-batches']=function(){
+ return page('批次','批次列表、每批任务与骑手、手动触发、人工指定骑手（对应接口 (13)(14)）','', {hdr:'<div class="row"><select style="width:130px"><option>2026-12-15</option></select><select style="width:150px"><option>东区快递驿站</option><option>南区快递驿站</option></select><button class="btn primary" onclick="return false">手动触发批次</button></div>', html:
+ '<div class="card"><table class="t"><tr><th>批次</th><th>窗口</th><th>任务数</th><th>容量分</th><th>状态</th><th>备注</th><th></th></tr>'+
+ '<tr><td>#31</td><td>19:45–20:00</td><td>3</td><td>9 / 12</td><td>'+tag('blue','DISPATCHED')+'</td><td>—</td><td><a href="#" onclick="return false">查看任务</a></td></tr>'+
+ '<tr><td>#30</td><td>19:30–19:45</td><td>2</td><td>6</td><td>'+tag('gray','CLOSED')+'</td><td>—</td><td><a href="#" onclick="return false">查看任务</a></td></tr>'+
+ '<tr><td>#29</td><td>19:15–19:30</td><td>1</td><td>4</td><td>'+tag('purple','MANUAL')+'</td><td>'+tag('purple','改派满 2 次')+' 需人工指定骑手</td><td><a href="#" onclick="return false">人工调度</a></td></tr></table>'+
+ '<div class="muted mt12">批次唯一键 (station_id, window_start)：重复「手动触发」与「定时触发」返回既有批次（幂等）；新任务按创建时间先进先出、件型分组、楼栋聚类后派发。</div></div>'+
+ '<div class="card mt16"><h3>批次 #31 任务（示例）</h3><table class="t"><tr><th>任务</th><th>楼栋</th><th>件型</th><th>骑手</th><th>状态</th><th>操作</th></tr>'+
+ '<tr><td>#90021</td><td>12栋 305</td><td>'+tag('blue','M')+'</td><td>骑手一（138****6621）</td><td>'+tag('orange','待确认 DISPATCHED')+'</td><td><button class="btn sm" onclick="return false">改派</button></td></tr>'+
+ '<tr><td>#90023</td><td>5号楼 508</td><td>'+tag('purple','L')+'</td><td>骑手一（138****6621）</td><td>'+tag('green','已接单 ACCEPTED')+'</td><td><button class="btn sm" onclick="return false">停单</button></td></tr></table>'+
+ '<div class="alert purple" style="background:#f3efff;color:#7c5cff;border-color:#e6ddff;margin:12px 0 0"></div><div class="alert orange" style="margin-bottom:0">人工指定骑手：从「今日有排班且 ACTIVE」的骑手列表选择并二次确认；改派上限 2 次后禁止再自动派发。</div></div>'});
+};
+VIEWS['st-riders']=function(){
+ return page('用户（骑手管理）','待审申请（学号/时段/申请时间）、审核通过或驳回、排班表（对应接口 (23)(24)(25)）','', {html:
+ '<div class="grid g2"><div class="card"><h3>待审申请 '+tag('orange','PENDING 2')+'</h3><table class="t"><tr><th>申请人</th><th>学号</th><th>可排班时段</th><th>申请时间</th><th>操作</th></tr>'+
+ '<tr><td>student2 · 学生二</td><td class="mono">2023010102</td><td>18:00–21:00</td><td>12-14 20:10</td><td><button class="btn primary sm" onclick="return false">通过</button> <button class="btn sm danger" onclick="return false">驳回</button></td></tr>'+
+ '<tr><td>student1 · 小李</td><td class="mono">2023010101</td><td>周末全天</td><td>12-14 18:30</td><td><button class="btn primary sm" onclick="return false">通过</button> <button class="btn sm danger" onclick="return false">驳回</button></td></tr></table>'+
+ '<div class="muted mt12">单级审核（无复审）；驳回必须填理由（写入 reject_reason）；通过后 profile → ACTIVE，user.role → RIDER。</div></div>'+
+ '<div class="card"><h3>骑手档案与排班</h3><table class="t"><tr><th>骑手</th><th>学号</th><th>状态</th><th>今日排班</th></tr><tr><td>rider1（user.id=6）</td><td class="mono">2023010101</td><td>'+tag('green','ACTIVE')+'</td><td>08:00–20:00</td></tr></table>'+
+ '<label class="f">新增排班</label><div class="grid g3" style="gap:8px"><select><option>骑手一</option></select><input type="date" value="2026-12-16"><input type="time" value="18:00"></div><div class="row mt8"><input type="time" value="21:00"><button class="btn primary sm" onclick="return false">保存排班</button></div>'+
+ '<div class="alert plain mt12" style="margin-bottom:0">仅当天有排班且 ACTIVE 的骑手可接单（否则 2101）；`rider_id` 全仓库统一指 `rider_profile.id`。</div></div></div>'});
+};
+VIEWS['st-stats']=function(){
+ return page('统计','日入库量、滞留率、代取占比、改派率（对应接口 (26)(27) 及统计查询）','', {html:
+ '<div class="grid g4"><div class="kpi"><div class="k">今日入库（件）</div><div class="v">126</div><div class="d">较昨日 +12</div></div><div class="kpi"><div class="k">滞留率</div><div class="v">2.1%</div><div class="d">3 天以上 / 在库</div></div><div class="kpi"><div class="k">代取占比</div><div class="v">38%</div><div class="d">代取任务 / 入库</div></div><div class="kpi"><div class="k">改派率</div><div class="v">4.2%</div><div class="d">改派 / 派发</div></div></div>'+
+ '<div class="grid g2 mt16"><div class="card"><h3>近 7 日入库量</h3><div class="bars">'+[42,55,48,61,58,70,66].map(function(v,i){return '<div class="b"><i style="height:'+(v*1.4)+'px"></i>12-'+(9+i)+'</div>';}).join('')+'</div></div>'+
+ '<div class="card"><h3>今日概况</h3><table class="t"><tr><th>指标</th><th>值</th></tr><tr><td>待派发任务</td><td>2</td></tr><tr><td>待确认（骑手）</td><td>3</td></tr><tr><td>配送中</td><td>1</td></tr><tr><td>已送达待确认</td><td>0</td></tr><tr><td>有效工作日（今日）</td><td>'+tag('green','已达 2 人')+'</td></tr></table>'+
+ '<div class="row mt12"><button class="btn sm" onclick="go(\'st-workdays\')">查看有效日</button></div></div></div>'});
+};
+VIEWS['st-workdays']=function(){
+ return page('有效日','当日与当月有效日列表、重量/件数、人工复核入口（对应接口 (27)）','', {hdr:'<button class="btn" onclick="return false">刷新</button>', html:
+ '<div class="alert blue">口径（01 冻结）：当日派发重量 <b>≥20 kg</b> <b>或</b> 件数 <b>≥10</b> → 有效工作日；仅 VALID 落库；日薪 100 元，月上限 15 天。</div>'+
+ '<div class="card"><h3>当日有效日（2026-12-15）</h3><table class="t"><tr><th>骑手</th><th>日期</th><th>重量（kg）</th><th>件数</th><th>是否达标</th><th>记录状态</th><th>操作</th></tr>'+
+ '<tr><td>骑手一</td><td>2026-12-15</td><td>14.0</td><td>6</td><td>'+tag('orange','未达标（未满 20 kg 且未满 10 件）')+'</td><td>'+tag('gray','不落库')+'</td><td><button class="btn sm" onclick="return false">复核</button></td></tr>'+
+ '<tr><td>骑手二</td><td>2026-12-15</td><td>22.5</td><td>9</td><td>'+tag('green','达标（≥20 kg）')+'</td><td>'+tag('green','VALID')+'</td><td><button class="btn sm" onclick="return false">复核</button></td></tr></table>'+
+ '<div class="muted mt12">人工复核只做补记/改判（B-02，I-43），不改口径；复核与改判须写 status_flow 审计。</div></div>'+
+ '<div class="card mt16"><h3>当月有效日（2026-12）</h3><table class="t"><tr><th>骑手</th><th>有效日</th><th>封顶</th><th>补助预估</th></tr><tr><td>骑手一</td><td>12 / 15</td><td>'+tag('gray','未封顶')+'</td><td>1200.00 元</td></tr><tr><td>骑手二</td><td>15 / 15</td><td>'+tag('orange','已封顶')+'</td><td>1500.00 元</td></tr></table></div>'});
+};
+
+/* ---------- router ---------- */
+function currentRoleFor(page){if(page.indexOf('s-')===0)return 'student';if(page.indexOf('r-')===0)return 'rider';if(page.indexOf('st-')===0)return 'station';return null;}
+function go(page){location.hash='#/'+page;render();}
+function render(){
+ var hash=(location.hash||'#/login').replace(/^#\/?/,'');if(!hash)hash='login';
+ var page=VIEWS[hash]?hash:'login';
+ var role=currentRoleFor(page);
+ var tb=document.getElementById('topbar');
+ if(page==='login'||!role){
+  tb.innerHTML='<div class="brand" onclick="go(\'login\')"><span class="logo">递</span>递点 DiDian</div><div class="nav"></div><div class="userchip"><span>未登录</span></div>';
+ }else{
+  var r=ROLES[role];
+  var links=r.nav.map(function(n){return '<a class="'+(n[0]===page?'active':'')+'" href="#/'+n[0]+'">'+n[1]+'</a>';}).join('');
+  tb.innerHTML='<div class="brand" onclick="go(\''+r.home+'\')"><span class="logo">递</span>递点 DiDian</div><div class="nav">'+links+'</div>'+
+   '<div class="userchip"><span class="avatar">'+r.avatar+'</span><span>'+r.user+'</span><select class="roleswitch" onchange="roleSwitch(this.value)"><option value="student"'+(role==='student'?' selected':'')+'>学生视图</option><option value="rider"'+(role==='rider'?' selected':'')+'>骑手视图</option><option value="station"'+(role==='station'?' selected':'')+'>站长视图</option></select></div>';
+ }
+ document.getElementById('app').innerHTML=VIEWS[page]();
+}
+function roleSwitch(role){go(ROLES[role].home);}
+window.addEventListener('hashchange',render);
+if(!location.hash)location.hash='#/login';
+render();
+</script>
+</body>
+</html>
