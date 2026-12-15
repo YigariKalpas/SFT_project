@@ -37,7 +37,7 @@ create table if not exists task_order(
   key idx_task_pending (status, station_id, created_at), key idx_task_rider (rider_id, status));
 create table if not exists pricing_rule(
   id bigint primary key auto_increment, station_id bigint not null, tier_no tinyint not null, tier_price decimal(6,2) not null,
-  cond_size varchar(8) not null, cond_distance varchar(8) not null, cond_fragile tinyint not null default 0,
+  cond_size varchar(16) not null, cond_distance varchar(16) not null, cond_fragile tinyint not null default 0,
   effective_from datetime not null, effective_to datetime);
 create table if not exists workday(
   id bigint primary key auto_increment, rider_id bigint not null, day date not null,

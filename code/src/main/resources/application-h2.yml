@@ -1,0 +1,19 @@
+# H2 免装数据库模式（开发/自查用）
+# 启动： mvn spring-boot:run -Dspring-boot.run.profiles=h2
+# 与 MySQL 模式的表结构一致；仅用于本地自查与测试，生产用 MySQL
+spring:
+  datasource:
+    url: jdbc:h2:mem:didian;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER,DAY,VALUE,KEY,YEAR,MONTH,TYPE,ROW
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:schema-h2.sql
+      data-locations: classpath:data-h2.sql
+  h2:
+    console:
+      enabled: true
+      path: /h2-console

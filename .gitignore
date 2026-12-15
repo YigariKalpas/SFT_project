@@ -5,3 +5,8 @@ docs/export/*.html
 docs/archive/.picks.json
 *.tmp
 *.bak
+
+# 构建产物与依赖
+code/target/
+node_modules/
+.idea/

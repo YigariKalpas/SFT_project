@@ -1,7 +1,7 @@
 # 06 实施计划、Issue 分工与 DDL（截止）规划
 
 > 依据：`01-需求规约.md`（v2.0 冻结）、`02-需求分析规约.md`、`03-概要设计规约.md`、`04-详细设计规约.md`、`05-测试规约.md`
-> 现状：01–05 文档完成；代码骨架 31 个文件已入库（commit `848d233`），可编译但绝大多数 Service 仍是骨架
+> 现状：01–05 文档完成；代码骨架 31 个文件已入库（commit `848d233`），可编译但绝大多数 Service 仍是骨架；**I-00 环境构建已完成**（H2 模式 + 自查脚本，见 `07-I-00-环境构建与自查.md`）
 > 用途：把剩余开发工作拆成可领取的 Issue，明确**谁做、依赖谁、哪天交、验收看哪条 TC**
 
 ## 0 口径说明
@@ -15,11 +15,12 @@
 
 ## 1 骨架内容：已有 vs 待补
 
-### 1.1 已有骨架（`SFT_project/code/`，31 个文件）
+### 1.1 已有骨架（`SFT_project/code/`，31 个文件 + I-00 环境文件）
 
 | 层 | 已有 |
 | --- | --- |
-| 工程 | `pom.xml`（Spring Boot 3.3 / JDK 17 / MyBatis / MySQL）、`application.yml`、`schema.sql`（14 张表 + 唯一约束） |
+| 工程 | `pom.xml`（Spring Boot 3.3 / JDK 17 / MyBatis / MySQL / H2）、`application.yml`、`application-h2.yml`、`schema.sql`（14 张表 + 唯一约束）、`schema-h2.sql`、`data-h2.sql` |
+| 环境自查（I-00） | `scripts/check-env.ps1`、`scripts/mvn.ps1`、`scripts/smoke.ps1`；`EnvSmokeTest`（4 条）；测试 `src/test/resources/application.yml`（默认 `h2` profile） |
 | 主应用 | `DidianApplication`（`@EnableScheduling`、`@MapperScan`） |
 | common | `Result<T>`、`BizException` |
 | user | `User`、`RiderProfile`、`Shift` + `UserMapper`、`RiderMapper`、`RiderService`、`RiderController` |
@@ -127,7 +128,7 @@
 
 ---
 
-## 4 Issue 清单（39 条）
+## 4 Issue 清单（40 条）
 
 > 预估单位：人日（d）。负责人用角色代号，实际名字在 GitHub 上 assign。
 > 「截止」为建议交付周；`验收` 列对应 05 测试规约的 TC 编号。
@@ -136,7 +137,8 @@
 
 | ID | 标题 | 主责 | 依赖 | d | 截止 | 验收 |
 | --- | --- | --- | --- | --- | --- | --- |
-| I-01 | [infra] 建库与种子数据：执行 schema.sql、准备测试数据 | ARCH | — | 1 | W1 | 环境可连库；6 个账号 + 2 驿站 |
+| I-00 | [infra] 基本环境构建与自查：H2 模式、脚本与种子数据 | ARCH | — | 1 | W1 | check-env PASS；9 条测试通过；h2 启动冒烟 PASS（见 07） |
+| I-01 | [infra] 建库与种子数据：执行 schema.sql、准备测试数据 | ARCH | I-00 | 1 | W1 | 环境可连库；6 个账号 + 2 驿站 |
 | I-02 | [infra] 统一响应与全局异常 + JWT 拦截器 | ARCH | I-01 | 2 | W2 | Result/BizException/401/403 生效 |
 | I-03 | [infra] 配置项校验：派发/有效日/日薪/取件码参数 | ARCH | I-01 | 0.5 | W2 | 改配置不改代码即生效 |
 | I-04 | [infra] 状态流水切面（status_flow）与操作日志 | ARCH | I-02 | 1.5 | W3 | 核销/结算/审核均有流水 |
@@ -206,7 +208,7 @@
 | I-61 | [docs] 部署说明与 README 收口 | PM | 全部 | 1 | W8 | 新机按说明可跑 |
 | I-62 | [docs] 导出 Word/PDF 与最终归档 | PM | I-60、I-61 | 1 | W9 | `export/` 为最终版 |
 
-**合计**：39 条 Issue，约 **71.5 人日**（不含缓冲）；按 6 人 × 10 周 × 每周 3 个有效人日 ≈ 180 人日容量，连缓冲与文档/答辩在内也留有余量。
+**合计**：40 条 Issue，约 **72.5 人日**（不含缓冲；含 I-00 环境构建 1 人日）；按 6 人 × 10 周 × 每周 3 个有效人日 ≈ 180 人日容量，连缓冲与文档/答辩在内也留有余量。
 按角色分布：DEV1 13 条、DEV2 9 条、QA 9 条、ARCH 5 条、PM 2 条、RE 1 条。
 
 ---
@@ -262,7 +264,7 @@ I-50 依赖 I-10~I-45 全部完成（W5 末开始）
 - 文件：`code/src/main/resources/schema.sql`，14 张表：`user`、`address`、`rider_profile`、`shift`、`station`、`slot`、`parcel`、`batch`、`task_order`、`pricing_rule`、`workday`、`settlement`、`status_flow`、`message`；
 - 唯一约束：`uk_slot_parcel`、`uk_parcel_station_waybill`、`uk_batch_station_window`、`uk_workday_rider_day`、`uk_settlement_rider_month`；
 - 执行时机：**W1**（I-01），此后表结构变更必须走 CN 单（并同步 03 §2.6 与 04 §4）；
-- 种子数据：东区/西区驿站、12 栋楼、4 账号（学生/骑手/站长/资助中心）、6 件包裹（含 1 件小件用于拒收）。
+- 种子数据（I-00 已落地 H2 版 `code/src/main/resources/data-h2.sql`，MySQL 8 版由 I-01 补 `data-mysql.sql`）：2 驿站（东区/南区）、6 账号（admin / station1 / station2 / student1 / student2 / rider1）、1 骑手档案 + 1 条今日排班、5 槽位、5 件包裹（M/L/F）、5 档价、2 条待派任务、1 条站内信；明细见 `07-I-00-环境构建与自查.md` §6。
 
 ---
 
@@ -291,5 +293,5 @@ I-50 依赖 I-10~I-45 全部完成（W5 末开始）
 ## 9 下一步（W1 第一件事）
 
 1. PM 建看板与 milestone；
-2. ARCH 执行 `schema.sql`、跑通 `mvn test`；
+2. ARCH 复核 I-00 自查输出（`07-I-00-环境构建与自查.md` §3，`check-env` / `mvn test` / `smoke` 三项 PASS 已归档），再按 I-01 补 MySQL 8 种子数据后跑通 `mvn test`；
 3. DEV1/DEV2 分别领 I-20 与 I-10，W2 末交出「登录 + 入库」最小闭环。

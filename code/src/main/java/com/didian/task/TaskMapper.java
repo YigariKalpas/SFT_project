@@ -1,9 +1,9 @@
 package com.didian.task;
 import org.apache.ibatis.annotations.*; import java.util.List; import java.time.*;
 @Mapper public interface TaskMapper {
- @Insert("insert into batch(station_id,window_start,window_end) values(#{stationId},#{ws},#{we})")
+ @Insert("insert ignore into batch(station_id,window_start,window_end) values(#{stationId},#{windowStart},#{windowEnd})")
  @Options(useGeneratedKeys=true,keyProperty="id") int newBatch(Batch b);
- @Select("select * from batch where station_id=#{stationId} and window_start=#{ws}") Batch findBatch(@Param("stationId") long s,@Param("ws") LocalDateTime ws);
+ @Select("select * from batch where station_id=#{stationId} and window_start=#{windowStart}") Batch findBatch(@Param("stationId") long s,@Param("windowStart") LocalDateTime ws);
  @Select("select * from task_order where station_id=#{stationId} and status='PENDING' order by created_at asc limit #{limit}") List<TaskOrder> pending(@Param("stationId") long s,@Param("limit") int n);
  @Update("update task_order set status='DISPATCHED', rider_id=#{riderId}, batch_id=#{batchId}, ack_deadline=#{deadline}, dispatched_at=now(), version=version+1 where id=#{id} and status='PENDING'")
  int dispatch(@Param("id") long id,@Param("riderId") long riderId,@Param("batchId") long batchId,@Param("deadline") LocalDateTime d);

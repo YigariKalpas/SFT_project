@@ -379,6 +379,47 @@
 **回退点**：解冻后恢复至 CN-011 状态。
 
 ---
+
+### CN-013 · I-00 基本环境构建：H2 模式、自查脚本与种子数据
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-013 |
+| 日期 | 2026-12-15 |
+| 提出人 | 项目组 |
+| 类型 | 设计变更（工程环境）/ 缺陷修正 |
+| 状态 | 已实施 |
+
+**背景与动因**：开发机未安装 MySQL，且 JDK/Maven 不在 PATH；骨架 `mvn test` 0 通过、派发接口不可用；需要在 W1 建立**可复现的环境基线**与统一自查入口（I-00）。
+
+**变更内容**：
+
+1. 新增 `application-h2.yml`（`h2` profile，内存库 + H2/MySQL 兼容模式 + `NON_KEYWORDS`）、`schema-h2.sql`、`data-h2.sql`（种子数据）；
+2. `pom.xml` 增加 `com.h2database:h2`（runtime）；`src/test/resources/application.yml` 默认 `h2`；
+3. 新增脚本 `check-env.ps1`、`mvn.ps1`、`smoke.ps1`；新增 `EnvSmokeTest`（4 条）；
+4. 缺陷修正：`TaskMapper` 的 `#{ws}/#{we}` 改为 `#{windowStart}/#{windowEnd}`（原派发 500：`no getter ws`）；`DispatchService.inTransit` 改传 `rider_profile.id`；`schema.sql` 的 `cond_size/cond_distance` 由 `varchar(8)` 放宽为 `varchar(16)`（`CROSS_CAMPUS` 放不下）；
+5. 文档：新增 `07-I-00-环境构建与自查.md`（统一归档环境输出与自查要求）；`03 §2.6` 对齐冻结口径（`pricing_rule` 档位制、`settlement` 月度有效日/封顶、补录 `rider_profile`/`shift`/`workday` 三表）；`06 §1.1/§4.1/§6/§9` 与 `issues.csv` 登记 I-00。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01 需求规约 | 不改（v2.0 冻结） |
+| 02 需求分析规约 | 不改 |
+| 03 §2.6.2.8 / §2.6.4.8 / §2.6.4.9 / §2.6.4.12–14、修订历史 1.3 | 实体与表设计对齐 `schema.sql`（列宽、档位字段、有效日字段、补录三表） |
+| 04 详细设计规约 | 不改（其字段与本次 03 对齐结果一致） |
+| 05 测试规约 | 不改；`mvn test` 基线 9 条（TC 落地仍按 05 逐条补） |
+| 06 实施计划 | 新增 I-00 行；合计 40 条 / 72.5 人日；§1.1 骨架清单、§6 种子说明、§9 下一步同步 |
+| `issues.csv` | 新增 I-00 行（I-01 依赖改为 I-00） |
+| 代码 | 见上文 1–4 |
+
+**不做的事**：不改需求口径（01 冻结）；不实现登录/JWT、派发真实算法与前端；不引入 Redis/MQ/网关；MySQL 8 种子数据留 I-01。
+
+**验证方式**：`check-env.ps1` → PASS；`mvn test` → 9 tests / 0 failures；`smoke.ps1` → 3 项接口/启动 PASS（`batch/run` `code=1`、`ack` `data=true`）；证据见 `07-I-00-环境构建与自查.md` §3。
+
+**回退点**：删除新增 H2 文件与 `scripts/`、`pom.xml` 去 H2 依赖、还原 `TaskMapper`/`DispatchService`/`schema.sql` 三处修改即可回到 commit `848d233` 骨架状态。
+
+---
 ## 3 变更流程（后续每次变更照此执行）
 
 1. **提出**：任何人（组员/评审/模拟用户反馈）发起变更请求，写清「问题现象 + 证据」。
