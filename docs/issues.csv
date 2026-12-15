@@ -1,6 +1,6 @@
 id,title,labels,milestone,assignee,estimate_days,due,depends_on,acceptance
-I-00,"[infra] 基本环境构建与自查：H2 模式、脚本与种子数据","area:infra,type:chore,prio:P0",M4 骨架可运行,ARCH,1,W1,,"check-env PASS；9 条测试通过；h2 启动冒烟 PASS（见 07）"
-I-01,"[infra] 建库与种子数据：执行 schema.sql、准备测试数据","area:infra,type:chore,prio:P0",M4 骨架可运行,ARCH,1,W1,I-00,"环境可连库；6 个账号 + 2 驿站"
+I-00,"[infra] 基本环境构建与自查：H2/MySQL 模式、脚本与种子数据","area:infra,type:chore,prio:P0",M4 骨架可运行,ARCH,1,W1,,"check-env PASS；9 条测试通过；H2 与 MySQL 启动冒烟 PASS；README 环境需求已归纳（见 07）"
+I-01,"[infra] 建库与种子数据：执行 schema.sql、准备测试数据","area:infra,type:chore,prio:P0",M4 骨架可运行,ARCH,1,W1,I-00,"MySQL 8 可连库并初始化（mysql-init.ps1）；6 个账号 + 2 驿站"
 I-02,"[infra] 统一响应与全局异常 + JWT 拦截器","area:infra,type:feat,prio:P0",M4 骨架可运行,ARCH,2,W2,I-01,"Result/BizException/401/403 生效"
 I-03,"[infra] 配置项校验：派发/有效日/日薪/取件码参数","area:infra,type:chore,prio:P0",M4 骨架可运行,ARCH,0.5,W2,I-01,"改配置不改代码即生效"
 I-04,"[infra] 状态流水切面（status_flow）与操作日志","area:infra,type:feat,prio:P1",M5 主链路贯通,ARCH,1.5,W3,I-02,"核销/结算/审核均有流水"

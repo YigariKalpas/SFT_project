@@ -420,6 +420,45 @@
 **回退点**：删除新增 H2 文件与 `scripts/`、`pom.xml` 去 H2 依赖、还原 `TaskMapper`/`DispatchService`/`schema.sql` 三处修改即可回到 commit `848d233` 骨架状态。
 
 ---
+
+### CN-014 · 本机环境搭建：MySQL 8.4.9、环境变量固化与 README 环境需求
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-014 |
+| 日期 | 2026-12-15 |
+| 提出人 | 项目组 |
+| 类型 | 设计变更（工程环境） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-00 首版仅覆盖 H2 免装模式且 JDK/Maven/MySQL 不在 PATH；需要在本机落实「基本环境搭建」，并把环境需求统一归纳到 README 与 Issue 文档。
+
+**变更内容**：
+
+1. **用户级环境变量**：`JAVA_HOME=C:\Users\86156\.jdks\temurin-24.0.2`；用户 `PATH` 前置 MySQL bin、Maven bin、JDK bin（新终端可直接 `mvn`/`mysql`）；
+2. **MySQL 8.4.9**：`winget install --id Oracle.MySQL -e` 安装；写 `C:\ProgramData\MySQL\MySQL Server 8.4\my.ini` 并 `--initialize-insecure` 初始化数据目录；`root/root`、库 `didian`（14 张表 + 种子）；
+3. **脚本**：新增 `mysql-start.ps1`、`mysql-stop.ps1`、`mysql-init.ps1 [-Reset]`；`smoke.ps1` 增加 `-Profile h2|mysql`；
+4. **种子**：新增 `data-mysql.sql`（与 `data-h2.sql` 等价，`insert ignore` 幂等）；
+5. **连接串**：`application.yml` 追加 `allowPublicKeyRetrieval=true&sslMode=DISABLED`（MySQL 8.4 `caching_sha2_password` 无 SSL 本地连接）；
+6. **文档**：新增根 `README.md`（环境需求 §2、本机搭建 §3、快速开始 §4、脚本一览 §4.4、目录、账号、文档索引、自查摘要、限制）；更新 `07-I-00-环境构建与自查.md`（新增 §1.1 环境固化、§3.5 MySQL 输出、DoD 第 6 行）；`06`/`issues.csv`/`STATUS` 同步。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01/02/04/05 | 不改 |
+| 03 概要设计 | 不改（I-00 首版已对齐 §2.6） |
+| 06 实施计划 | §1.1 骨架清单增加 MySQL 脚本与双种子；§6 种子说明更新为「H2/MySQL 双份」 |
+| `issues.csv` | I-00 验收补 MySQL 冒烟；I-01 说明调整 |
+| README.md | 新增（环境需求与快速开始的总入口） |
+
+**不做的事**：不注册 Windows 服务（无管理员权限）；不实现登录/前端；不改需求口径。
+
+**验证方式**：`mysql-init.ps1 -Reset` 输出 14/6/2/5/5；`smoke.ps1 -Profile mysql -NoBuild` 全 PASS（`batch/run` `code=1`、`ack` `data=true`）；H2 冒烟与 `mvn test` 9 条保持通过。
+
+**回退点**：去除用户级环境变量新增项；卸载 MySQL；删除 `data-mysql.sql` 与三个 mysql 脚本、`README.md`；`smoke.ps1` 去掉 `-Profile` 参数；回到 CN-013 状态。
+
+---
 ## 3 变更流程（后续每次变更照此执行）
 
 1. **提出**：任何人（组员/评审/模拟用户反馈）发起变更请求，写清「问题现象 + 证据」。

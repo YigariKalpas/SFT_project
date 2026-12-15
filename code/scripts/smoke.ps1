@@ -1,8 +1,9 @@
 ﻿# 递点 · 启动冒烟自查脚本（I-00）
-# 作用： 以 h2 profile 启动打包后的应用，验证端口、批次派发与任务确认接口后自动退出。
-# 用法： powershell -NoProfile -ExecutionPolicy Bypass -File scripts/smoke.ps1
+# 作用： 以指定 profile 启动打包后的应用，验证端口、批次派发与任务确认接口后自动退出。
+# 用法： powershell -NoProfile -ExecutionPolicy Bypass -File scripts/smoke.ps1                  # 默认 h2（内存库，可重复运行）
+#        powershell -NoProfile -ExecutionPolicy Bypass -File scripts/smoke.ps1 -Profile mysql   # MySQL 模式（先 scripts/mysql-init.ps1 -Reset 重置数据）
 # 前置： 先执行 package（未生成 jar 时本脚本会自动调用 scripts/mvn.ps1 package）
-param([int]$Port = 8080, [switch]$NoBuild)
+param([int]$Port = 8080, [switch]$NoBuild, [string]$Profile = 'h2')
 $ErrorActionPreference = 'Continue'
 
 $codeDir = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
@@ -50,7 +51,8 @@ if ($busy) { Write-Output 'SELF-CHECK: FAIL'; exit 1 }
 
 $outLog = Join-Path $codeDir 'target\smoke-run.log'
 $errLog = Join-Path $codeDir 'target\smoke-run.err.log'
-$env:SPRING_PROFILES_ACTIVE = 'h2'
+if ($Profile) { $env:SPRING_PROFILES_ACTIVE = $Profile } else { Remove-Item Env:SPRING_PROFILES_ACTIVE -ErrorAction SilentlyContinue }
+Report '激活 profile' $true $(if ($Profile) { $Profile } else { '(默认 MySQL，application.yml)' })
 $proc = Start-Process -FilePath $java -ArgumentList @('-jar', "`"$jar`"") -PassThru -WindowStyle Hidden `
   -RedirectStandardOutput $outLog -RedirectStandardError $errLog
 

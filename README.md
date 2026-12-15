@@ -1,0 +1,187 @@
+# 递点（DiDian）· 校园驿站协同与代取配送平台
+
+> 软件工程课程团队项目。**Web 浏览器（学生 / 骑手 / 站长三角色共用）+ 模块化单体后端（Spring Boot 3.3.5 / JDK 17 / MyBatis / MySQL 8）+ 派发调度器**。
+> 需求口径以冻结的 `docs/01-需求规约.md`（v2.0）为准；基本情况：校园驿站协同与代取配送（B 档位：代取主链路 + 驿站仓配 + 计价结算）。
+
+## 1 项目速览（冻结口径摘要）
+
+| 项 | 口径 |
+| --- | --- |
+| 客户端 | Web 浏览器（三个角色共用），后续可加小程序 |
+| 架构 | 模块化单体：`user / task / station / billing` + `notify` + 调度器；无网关、无 Redis、无 MQ、无 Feign |
+| 派发 | 按学生订单创建时间 + 件型，每 15 分钟窗口分批派发（站点 + 窗口唯一幂等）；楼栋聚类；容量 6 分；确认窗口 60 秒；改派 2 次后转人工调度；**无抢单** |
+| 件型 | 只做 **M 中件**（≤10 kg / ≤60 cm，2 分）、**L 大件**（≤25 kg / ≤120 cm，4 分）、**F 易损件**（3 分）；普通小件入驿站自提；**只有 M 可拼单（≤2 件）**，L/F 不可拼 |
+| 送达 | 宿舍楼下交接（不上楼、无楼层费） |
+| 价格 | 固定五档 **3 / 5 / 6 / 8 / 10 元**（件型 × 距离 × 是否易损） |
+| 骑手与审核 | 勤工助学岗位；**站长单级审核**（申请 → 通过/驳回），无复审；站长可排班与调配 |
+| 计酬 | **日薪 100 元 / 有效工作日**，月上限 **15 天（1500 元）**；有效工作日 = 当日派发重量 **≥20 kg 或** 件数 **≥10**；未达标不保留无效日记录；不计时不按件计酬 |
+| 取件 | 取件码 6 位 / 5 次失败 / 锁 10 分钟；滞留 3 天催取、7 天退回 |
+
+## 2 基本环境需求
+
+| 组件 | 版本要求 | 用途 | 必需性 | 本机现状 |
+| --- | --- | --- | --- | --- |
+| JDK | **17+**（`pom.xml` 的 `java.version=17`） | 编译、测试、运行 | 必需 | **Temurin 24.0.2**，`C:\Users\86156\.jdks\temurin-24.0.2`（`JAVA_HOME` 已设为用户环境变量） |
+| Maven | **3.9+** | 构建、测试、打包 | 必需 | **3.9.15**，`C:\Users\86156\.maven\maven-3.9.15\bin`（已加入用户 PATH） |
+| MySQL | **8.x** | 主数据库（生产口径） | 必需（生产）；本地已装 | **8.4.9**（`Oracle.MySQL`，winget 安装），`C:\Program Files\MySQL\MySQL Server 8.4\bin`（已加入用户 PATH）；库 `didian` 已建并灌种子；`root / root` |
+| H2 | 2.2.224（随 Maven `runtime` 依赖） | 免装数据库的开发自查 / 单测 | 可选（`h2` profile） | 无需安装，`application-h2.yml` 已配好 |
+| Node.js | **≥18** | 前端工程（待建，I-14 起） | 后续必需 | **v24.14.0** |
+| Git | 可用即可 | 版本管理 / GitHub | 必需 | **2.52.0**（`E:\Git`） |
+| PowerShell | Windows PowerShell 5.1+ | 运行 `scripts/*.ps1` | 必需（Windows） | Windows 11 |
+| 端口 | **8080 空闲** | 后端 HTTP | 必需 | 空闲（`smoke.ps1` 会在末尾自动停应用） |
+| 操作系统 | Windows 10/11 | 本仓库脚本为 PowerShell；`mvn test` 与 `java -jar` 跨平台 | — | Windows 11 amd64，zh_CN |
+
+> 不要求 JDK/Maven/MySQL 在 PATH：`scripts/check-env.ps1`、`mvn.ps1`、`smoke.ps1` 会自动探测 `JAVA_HOME`、`%ProgramFiles%\Java`、`%ProgramFiles%\Eclipse Adoptium`、`%USERPROFILE%\.jdks`、`%USERPROFILE%\.maven\*`、`%USERPROFILE%\.m2\wrapper\dists\*`、`C:\Program Files\MySQL\MySQL Server 8.4\bin` 等常见位置。
+
+## 3 本机环境搭建结果（已执行，一次性）
+
+### 3.1 用户级环境变量（`setx` 等效，新开终端生效）
+
+| 变量 | 值 | 说明 |
+| --- | --- | --- |
+| `JAVA_HOME` | `C:\Users\86156\.jdks\temurin-24.0.2` | Maven 与脚本均使用该 JDK |
+| 用户 `PATH`（前置） | `C:\Program Files\MySQL\MySQL Server 8.4\bin`、`C:\Users\86156\.maven\maven-3.9.15\bin`、`%JAVA_HOME%\bin`（实际写入绝对路径） | 新终端可直接 `mvn` / `mysql` |
+
+> 说明：系统级 PATH 里的 `C:\Program Files\Common Files\Oracle\Java\javapath`（Oracle java 25 垫片，只有 `java.exe`，无 `javac.exe`）会让裸 `java` 指向它；但 Maven 使用 `JAVA_HOME`，`mvn -v` 显示 `Java version: 24.0.2 ... runtime: C:\Users\86156\.jdks\temurin-24.0.2`；`check-env.ps1` / `mvn.ps1` / `smoke.ps1` 也只认带 `javac.exe` 的完整 JDK，故无影响。
+> 新开终端后 `mvn -v` 与 `check-env.ps1` 均应通过；未重开终端时，可直接用 `scripts/mvn.ps1`（自动探测环境）。
+
+### 3.2 本机 MySQL 8.4.9（无 Windows 服务，以进程启动）
+
+| 项 | 值 |
+| --- | --- |
+| 安装方式 | `winget install --id Oracle.MySQL -e`（8.4.9） |
+| 安装目录 | `C:\Program Files\MySQL\MySQL Server 8.4\bin` |
+| 配置文件 | `C:\ProgramData\MySQL\MySQL Server 8.4\my.ini`（`basedir`、`datadir`、`port=3306`、`bind-address=127.0.0.1`、`utf8mb4`、`log-error`） |
+| 数据目录 | `C:\ProgramData\MySQL\MySQL Server 8.4\Data`（`mysqld --initialize-insecure` 初始化） |
+| 账号 / 库 | `root / root@127.0.0.1:3306`（与 `application.yml` 一致）；库 `didian`（utf8mb4），已执行 `schema.sql` 与 `data-mysql.sql` |
+| 启停 | `code/scripts/mysql-start.ps1` / `mysql-stop.ps1`；`mysql-init.ps1 [-Reset]` 重建库与种子 |
+| 自动启动 | 因未以管理员权限注册服务，**开机后需手动运行 `mysql-start.ps1`**（或以后用管理员执行 `mysqld --install` 注册服务） |
+
+MySQL 侧实测：`tables_cnt=14`、`users=6`、`stations=2`、`parcels=5`、`rules=5`；应用以默认 MySQL profile 启动后 `batch/run` 与 `ack` 冒烟均 PASS（见 `docs/07-I-00-环境构建与自查.md` §3.5）。
+
+### 3.3 H2 免装模式
+
+`h2` profile 使用内存库 `jdbc:h2:mem:didian`（MySQL 兼容模式），每次启动自动执行 `schema-h2.sql` + `data-h2.sql`；测试默认也激活 `h2`（`src/test/resources/application.yml`）。**不装 MySQL 也能完成建表、种子、单测、HTTP 冒烟**。
+
+## 4 快速开始（在 `SFT_project/` 根目录执行）
+
+### 4.1 三条自查命令（提交前必过，I-00 DoD）
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/check-env.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/mvn.ps1 test
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/smoke.ps1
+```
+
+| 命令 | 通过标准 |
+| --- | --- |
+| `check-env.ps1` | 6 项全 PASS，末尾 `SELF-CHECK: PASS`（输出 `-Json` 便于脚本读取） |
+| `mvn.ps1 test` | **9 tests / 0 failures / BUILD SUCCESS** |
+| `smoke.ps1`（默认 `-Profile h2`） | jar、端口、Tomcat、`batch/run`（`code=1`）、`ack`（`data=true`）全 PASS，结束后自动停应用 |
+
+### 4.2 以 MySQL 模式运行（生产口径，默认 profile）
+
+```powershell
+# 1) 确保 MySQL 在运行（未启动会连接失败）
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/mysql-start.ps1
+# 2)（可选）重置库与种子数据
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/mysql-init.ps1 -Reset
+# 3) 打包并运行（默认连接 localhost:3306/didian，root/root）
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/mvn.ps1 package
+java -jar code/target/didian-0.1.0.jar
+# 4) 或直接做 MySQL 模式冒烟（自动启停）
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/smoke.ps1 -Profile mysql -NoBuild
+```
+
+> MySQL 模式下种子里的 2 条 `PENDING` 任务在 `batch/run` 后会变为 `DISPATCHED`，`ack` 后变为 `ACCEPTED`；重复冒烟前先 `mysql-init.ps1 -Reset` 恢复初始数据。
+
+### 4.3 以 H2 模式运行（免 MySQL，离线演示推荐）
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/mvn.ps1 package
+$env:SPRING_PROFILES_ACTIVE = 'h2'
+java -jar code/target/didian-0.1.0.jar
+# 浏览器打开 http://127.0.0.1:8080/h2-console：JDBC URL jdbc:h2:mem:didian，用户 sa，密码留空
+```
+
+> 用环境变量 `SPRING_PROFILES_ACTIVE=h2`，不要用 `-Dspring-boot.run.profiles=h2`（经 `mvn.cmd` 传参在 PowerShell 5.1 下会被拆词）；`spring-boot:run` 在本机会报 `ClassNotFoundException`，统一用 `package + java -jar`。
+
+### 4.4 脚本一览（`code/scripts/`）
+
+| 脚本 | 作用 |
+| --- | --- |
+| `check-env.ps1` | 环境自查（JDK/Maven/Node/Git/数据库/8080），支持 `-Json` |
+| `mvn.ps1` | 自动探测 JDK 与 Maven 后执行 `mvn`（支持 `test`/`package`/`spring-boot:run` 等） |
+| `smoke.ps1` | 启动冒烟（`-Profile h2|mysql`，`-NoBuild`，`-Port`） |
+| `mysql-start.ps1` | 启动本机 MySQL（隐藏窗口、等待 3306 就绪） |
+| `mysql-stop.ps1` | 停止本机 MySQL（`mysqladmin shutdown`，失败时结束 `mysqld`） |
+| `mysql-init.ps1` | 建库 `didian` 并执行 `schema.sql` + `data-mysql.sql`（`-Reset` 先删库重建） |
+
+## 5 目录结构
+
+```text
+SFT_project/
+├─ README.md                      ← 本文件（环境需求、搭建、快速开始）
+├─ 项目骨架.md
+├─ docs/                          ← 课程交付文档（01–07、issues.csv、CHANGELOG、STATUS）
+│  ├─ 01-需求规约.md               （v2.0 冻结）
+│  ├─ 02-需求分析规约.md
+│  ├─ 03-概要设计规约.md
+│  ├─ 04-详细设计规约.md
+│  ├─ 05-测试规约.md
+│  ├─ 06-实施计划与Issue分工.md
+│  ├─ 07-I-00-环境构建与自查.md    ← 环境输出与自查要求（Issue I-00 归档）
+│  ├─ issues.csv                  （40 条 Issue，含 I-00）
+│  ├─ CHANGELOG.md                （CN-001..CN-014）
+│  └─ STATUS.md
+└─ code/
+   ├─ pom.xml
+   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init
+   └─ src/
+      ├─ main/java/com/didian/    ← common / user / task / station / billing
+      ├─ main/resources/          ← application.yml、application-h2.yml、schema.sql、schema-h2.sql、data-h2.sql、data-mysql.sql
+      └─ test/                    ← EnvSmokeTest、WorkdayServiceTest、DispatchServiceTest、resources/application.yml
+```
+
+## 6 种子账号与数据（详见 `docs/07-I-00-环境构建与自查.md` §6）
+
+| 账号 | 角色 | 所属 | 说明 |
+| --- | --- | --- | --- |
+| `admin` | ADMIN | — | 系统管理员 |
+| `station1` / `station2` | STATION | 站点 1 / 2 | 东区 / 南区站长 |
+| `student1` / `student2` | STUDENT | — | 各 1 条 `PENDING` 任务 |
+| `rider1` | RIDER | 站点 1 | `user.id=6`、`rider_profile.id=1`（ACTIVE），今日 08:00–20:00 排班 |
+
+- 初始口令统一 `Dd#123456`，但 `password_hash` 为占位串 —— **登录鉴权未实现（I-10）**，种子账号当前仅用于数据与接口冒烟；
+- **ID 约定**：`rider_id` 在 `shift / task_order / workday / settlement` 中一律指 **`rider_profile.id`**；
+- 数据量：2 驿站、6 账号、5 槽位、5 件包裹（M/L/F）、5 档价、2 条待派任务、1 条站内信。
+
+## 7 文档索引
+
+| 文档 | 说明 |
+| --- | --- |
+| `docs/01-需求规约.md` | 需求规格，**v2.0 冻结**（后续以它为准；改需求须 CN 单 + 影响分析 + 评审） |
+| `docs/02-需求分析规约.md` | 14 用例、11 概念/分析类、4 状态图 + 4 时序图、I-01~I-10 |
+| `docs/03-概要设计规约.md` | 模块化单体、28 接口、ER 与 14 张表、错误码；§2.6 已与 `schema.sql` 对齐 |
+| `docs/04-详细设计规约.md` | 类设计 + §5 实现细节（Mapper SQL、DTO/VO、定时任务与事务、配置、Controller 映射） |
+| `docs/05-测试规约.md` | GB/T 8567 骨架、43 条 TC、并发幂等汇总、追踪矩阵 |
+| `docs/06-实施计划与Issue分工.md` | 40 条 Issue（含 I-00）、角色分工、里程碑 M4–M8、DDL（Deadline）W1–W10 |
+| `docs/07-I-00-环境构建与自查.md` | **I-00 归档**：环境基线、实测输出、产物清单、启动与自查命令、**自查要求 DoD**、已知限制 |
+| `docs/issues.csv` | 40 条 Issue 的 CSV（可直接导入 GitHub Issues） |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单）/ 阶段快照 |
+
+## 8 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
+
+1. `check-env.ps1` 6 项全 PASS（JDK≥17、Maven、Node≥18、Git、数据库、8080 空闲）；
+2. `mvn test` 全部通过（基线 9 tests / 0 failures）；
+3. H2 启动后 `information_schema` 中 `public` 下 14 张表、≥5 个唯一约束、种子数量正确（`EnvSmokeTest`）；
+4. `smoke.ps1` 全 PASS（H2 默认；MySQL 用 `-Profile mysql`），冒烟后 8080 自动释放；
+5. 改 `schema.sql` 必须同步 `schema-h2.sql`，并同步 `data-mysql.sql` / `data-h2.sql`；`mvn test` 通过视为一致；
+6. 环境/口径变化写入 `docs/07` 与 `docs/CHANGELOG.md`（CN 单）。
+
+## 9 已知限制（详见 07 §8）
+
+- 登录/JWT 未实现（`password_hash` 占位），前端未开始；派发算法为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
+- `spring-boot:run` 在本机报 `ClassNotFoundException`，统一用 `package + java -jar`（`smoke.ps1` 走此路径）；
+- 本机 MySQL 非服务模式，重启后需 `mysql-start.ps1`；MySQL 中冒烟会推进任务状态，重复前先 `mysql-init.ps1 -Reset`；
+- `data-h2.sql` 为 H2 语法（`merge ... key(id)`）、`data-mysql.sql` 为 MySQL 语法（`insert ignore`），两份种子数据需保持同步。

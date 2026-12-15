@@ -36,16 +36,17 @@
 
 `01-需求规约.md` v2.0 已冻结：后续 02/03/04/05 与代码以本版为准；改需求须 CN 单 + 影响分析 + 评审，不在 01 直接改。I-00 的工程口径变更已登记为 `CHANGELOG.md` CN-013。
 
-## 4 环境基线（I-00，详见 `07-I-00-环境构建与自查.md`）
+## 4 环境基线（I-00，详见根目录 `README.md` 与 `07-I-00-环境构建与自查.md`）
 
-- 运行：`scripts/check-env.ps1`（环境）、`scripts/mvn.ps1 test`（9 条测试）、`scripts/smoke.ps1`（H2 启动 + 两接口冒烟）；
-- 数据库：开发自查用 H2（`h2` profile，内存库 + 种子数据，14 张表）；生产 MySQL 8；
+- 本机：Temurin JDK 24（`JAVA_HOME` 已固化）、Maven 3.9.15、**MySQL 8.4.9**（`root/root`，库 `didian`，无 Windows 服务需 `scripts/mysql-start.ps1` 启动）、Node 24、Git 2.52；用户 `PATH` 已前置 MySQL/Maven/JDK 的 bin；
+- 运行：`scripts/check-env.ps1`（环境）、`scripts/mvn.ps1 test`（9 条测试）、`scripts/smoke.ps1`（H2 冒烟）、`scripts/smoke.ps1 -Profile mysql`（MySQL 冒烟）、`scripts/mysql-init.ps1 [-Reset]`（建库 + 双种子）；
+- 数据库：开发自查可用 H2（`h2` profile，内存库 + `data-h2.sql`）或本机 MySQL 8（默认 profile，`schema.sql` + `data-mysql.sql`）；两模式冒烟均 PASS；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456` 但登录未实现（`password_hash` 为占位，I-10 接入 bcrypt）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）。
 
 ## 5 待办（按优先级）
 
-1. **I-01**：补 MySQL 8 种子脚本 `data-mysql.sql` 并在 MySQL 8 实测；
+1. **I-01**：把 MySQL 初始化（`mysql-init.ps1`）纳入正式流程与 CI，并补 MySQL 侧测试；
 2. **I-10/I-14**：登录 + 地址簿 + 骑手申请（前端可走通 U-01~U-03）；
 3. **I-20**：派发真实算法（件型分组、楼栋聚类、排序键、容量 6 分）；
 4. **I-30**：驿站入库 / 取件码 / 核销；

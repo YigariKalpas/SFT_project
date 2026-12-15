@@ -19,8 +19,8 @@
 
 | 层 | 已有 |
 | --- | --- |
-| 工程 | `pom.xml`（Spring Boot 3.3 / JDK 17 / MyBatis / MySQL / H2）、`application.yml`、`application-h2.yml`、`schema.sql`（14 张表 + 唯一约束）、`schema-h2.sql`、`data-h2.sql` |
-| 环境自查（I-00） | `scripts/check-env.ps1`、`scripts/mvn.ps1`、`scripts/smoke.ps1`；`EnvSmokeTest`（4 条）；测试 `src/test/resources/application.yml`（默认 `h2` profile） |
+| 工程 | `pom.xml`（Spring Boot 3.3 / JDK 17 / MyBatis / MySQL / H2）、`application.yml`、`application-h2.yml`、`schema.sql`（14 张表 + 唯一约束）、`schema-h2.sql`、`data-h2.sql`、`data-mysql.sql`、根 `README.md` |
+| 环境自查（I-00） | `scripts/check-env.ps1`、`scripts/mvn.ps1`、`scripts/smoke.ps1`（`-Profile h2|mysql`）、`scripts/mysql-start.ps1`、`mysql-stop.ps1`、`mysql-init.ps1`；`EnvSmokeTest`（4 条）；测试 `src/test/resources/application.yml`（默认 `h2` profile） |
 | 主应用 | `DidianApplication`（`@EnableScheduling`、`@MapperScan`） |
 | common | `Result<T>`、`BizException` |
 | user | `User`、`RiderProfile`、`Shift` + `UserMapper`、`RiderMapper`、`RiderService`、`RiderController` |
@@ -264,7 +264,7 @@ I-50 依赖 I-10~I-45 全部完成（W5 末开始）
 - 文件：`code/src/main/resources/schema.sql`，14 张表：`user`、`address`、`rider_profile`、`shift`、`station`、`slot`、`parcel`、`batch`、`task_order`、`pricing_rule`、`workday`、`settlement`、`status_flow`、`message`；
 - 唯一约束：`uk_slot_parcel`、`uk_parcel_station_waybill`、`uk_batch_station_window`、`uk_workday_rider_day`、`uk_settlement_rider_month`；
 - 执行时机：**W1**（I-01），此后表结构变更必须走 CN 单（并同步 03 §2.6 与 04 §4）；
-- 种子数据（I-00 已落地 H2 版 `code/src/main/resources/data-h2.sql`，MySQL 8 版由 I-01 补 `data-mysql.sql`）：2 驿站（东区/南区）、6 账号（admin / station1 / station2 / student1 / student2 / rider1）、1 骑手档案 + 1 条今日排班、5 槽位、5 件包裹（M/L/F）、5 档价、2 条待派任务、1 条站内信；明细见 `07-I-00-环境构建与自查.md` §6。
+- 种子数据（I-00 已落地双版本：H2 版 `code/src/main/resources/data-h2.sql` 与 MySQL 8 版 `code/src/main/resources/data-mysql.sql`，两版逐行等价）：2 驿站（东区/南区）、6 账号（admin / station1 / station2 / student1 / student2 / rider1）、1 骑手档案 + 1 条今日排班、5 槽位、5 件包裹（M/L/F）、5 档价、2 条待派任务、1 条站内信；明细见 `07-I-00-环境构建与自查.md` §6 与根 `README.md`。
 
 ---
 
@@ -293,5 +293,5 @@ I-50 依赖 I-10~I-45 全部完成（W5 末开始）
 ## 9 下一步（W1 第一件事）
 
 1. PM 建看板与 milestone；
-2. ARCH 复核 I-00 自查输出（`07-I-00-环境构建与自查.md` §3，`check-env` / `mvn test` / `smoke` 三项 PASS 已归档），再按 I-01 补 MySQL 8 种子数据后跑通 `mvn test`；
+2. ARCH 复核 I-00 自查输出（`07-I-00-环境构建与自查.md` §3，`check-env` / `mvn test` / H2 冒烟 / MySQL 冒烟 PASS 已归档），再把 MySQL 初始化纳入正式流程（I-01，`mysql-init.ps1` 已可用）；
 3. DEV1/DEV2 分别领 I-20 与 I-10，W2 末交出「登录 + 入库」最小闭环。
