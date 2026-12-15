@@ -459,6 +459,50 @@
 **回退点**：去除用户级环境变量新增项；卸载 MySQL；删除 `data-mysql.sql` 与三个 mysql 脚本、`README.md`；`smoke.ps1` 去掉 `-Profile` 参数；回到 CN-013 状态。
 
 ---
+
+### CN-015 · 远端仓库工程化：分支分区、推送规则与初始 Issues
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-015 |
+| 日期 | 2026-12-15 |
+| 提出人 | 项目组 |
+| 类型 | 工程协作规范（远端配置） |
+| 状态 | 已实施 |
+
+**背景与动因**：远端仓库此前只有 `main`/`develop` 两条分支、无保护规则、只有 GitHub 默认标签，Issue 未发布；需要按当前设计（模块分区 × 里程碑 × Issue 清单）落地远端工程化配置。
+
+**变更内容**：
+
+1. **分支**：`develop` 快进到 `main`（`096e62b`）；新建 8 条模块分区长期分支 `feature/infra`、`feature/user`、`feature/station`、`feature/task`、`feature/billing`、`feature/front`、`feature/qa`、`feature/docs`（均从 `develop` 切出并推送）；
+2. **推送规则**：
+   - `main`：必须 PR + 1 个 approving review + dismiss_stale_reviews + required_conversation_resolution；禁强推、禁删除；`enforce_admins=false`；
+   - `develop`：允许直接 push；禁强推、禁删除；
+   - `feature/*`：Repository ruleset「feature 分区分支保护」（`deletion`、`non_fast_forward`）；
+   - 仓库设置：`delete_branch_on_merge=true`；
+3. **分区/标签**：创建 17 个标签（`area:*`×8、`type:*`×5、`prio:*`×3、`blocked`），与 06 §3.2 一致；
+4. **里程碑**：创建 5 个里程碑（M4 骨架可运行、M5 主链路贯通、M6 计酬与仓配完成、M7 测试通过、M8 验收交付）；
+5. **初始工程化 Issue**：按 `docs/issues.csv` 发布 40 条（#1–#40，I-00..#1 … I-62..#40），正文含编号/主责/预估/截止/依赖/验收标准/协作约定/关联文档；**I-00 #1 已关闭**并附完成说明（commit `096e62b`）；其余 39 条 open；
+6. **模板与文档**：新增 `.github/PULL_REQUEST_TEMPLATE.md`；`06 §8` 重写为「远端仓库工程化（已落地）」（8.1 分支模型 / 8.2 推送规则 / 8.3 标签 / 8.4 里程碑 / 8.5 Issue 对照）；`README` 新增 §7「协作与远端工程化」并顺延后续章节号。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01/02/04/05/07 | 不改 |
+| 03 概要设计 | 不改 |
+| 06 实施计划 | §8 重写（8.1–8.5），记录远端分支/规则/标签/里程碑/Issue 编号对照 |
+| `README.md` | 新增 §7 协作与远端工程化；原 §7–§9 顺延为 §8–§10 |
+| `.github/PULL_REQUEST_TEMPLATE.md` | 新增 |
+| 远端 | 分支 10 条、保护 2 条 + 1 ruleset、标签 17 个、里程碑 5 个、Issue 40 条 |
+
+**不做的事**：不改 Issue 标题/编号/验收口径；不启用 CI 必过检查（I-05 落地后在 `main` 保护中追加 `required_status_checks`）；不注册团队成员/不改仓库可见性。
+
+**验证方式**：GitHub API 复核——`branches` 含 `main/develop` + 8 条 `feature/*`；`branches/main/protection` 显示 `required_approving_review_count=1`、`allow_force_pushes=false`、`allow_deletions=false`、`required_conversation_resolution=true`；`rulesets` 含 `feature/*` 的 `deletion`+`non_fast_forward`；`labels` 新增 17 个；里程碑 open/closed 计数 6/1、18/0、9/0、5/0、1/0；Issue 总数 40（39 open + 1 closed）。
+
+**回退点**：删除 8 条 `feature/*` 分支与 ruleset、移除 main/develop 的保护、删除自定义标签/里程碑与 40 条 Issue、删除 `.github/PULL_REQUEST_TEMPLATE.md`、还原 06 §8 与 README；回到 CN-014 状态。
+
+---
 ## 3 变更流程（后续每次变更照此执行）
 
 1. **提出**：任何人（组员/评审/模拟用户反馈）发起变更请求，写清「问题现象 + 证据」。

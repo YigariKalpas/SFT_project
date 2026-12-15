@@ -156,7 +156,30 @@ SFT_project/
 - **ID 约定**：`rider_id` 在 `shift / task_order / workday / settlement` 中一律指 **`rider_profile.id`**；
 - 数据量：2 驿站、6 账号、5 槽位、5 件包裹（M/L/F）、5 档价、2 条待派任务、1 条站内信。
 
-## 7 文档索引
+## 7 协作与远端工程化（分支、推送规则、分区与 Issue）
+
+仓库：<https://github.com/YigariKalpas/SFT_project>（默认分支 `main`；规则详见 `docs/06-实施计划与Issue分工.md` §8）。
+
+### 7.1 分支模型（按模块分区）
+
+| 分支 | 用途 | 规则 |
+| --- | --- | --- |
+| `main` | 发布/里程碑（M4–M8） | **受保护**：必须 PR + 1 个 approving review + 解决对话；禁止强推、禁止删除 |
+| `develop` | 日常集成 | **受保护**：允许成员直接 push；禁止强推、禁止删除 |
+| `feature/infra` `feature/user` `feature/station` `feature/task` `feature/billing` `feature/front` `feature/qa` `feature/docs` | 8 个模块分区的长期分支（与 `area:*` 标签对应） | ruleset：禁止删除/非快进 push；可作为任务分支基线与 area 集成入口 |
+| `feat/I-xx-<slug>` / `fix/I-xx-<slug>` / `docs/I-xx-<slug>` / `test/I-xx-<slug>` | 任务分支（一 Issue 一分支） | 从所属 `feature/<area>` 切出 → PR 合回 → 合并后自动删除 |
+
+流程：`feature/<area>` → `feat/I-xx-…` → PR 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`。
+提交信息：`<type>(<area>): <动作> (I-xx)`，例：`feat(task): 批次派发幂等 (I-31)`。
+PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证方式 / DoD 检查）。
+
+### 7.2 标签、里程碑与 Issue
+
+- 标签（17 个）：`area:*`×8（infra/user/station/task/billing/front/qa/docs）、`type:*`×5（feat/test/docs/chore/bug）、`prio:*`×3（P0/P1/P2）、`blocked`；
+- 里程碑（5 个）：M4 骨架可运行、M5 主链路贯通、M6 计酬与仓配完成、M7 测试通过、M8 验收交付；
+- **初始工程化 Issue 40 条已发布**（`docs/issues.csv` 逐行创建，编号 I-00..#1 … I-62..#40；I-00 #1 已关闭并附完成说明，其余 open）；编号 ↔ `#` 对照表见 `docs/06` §8.5。
+
+## 8 文档索引
 
 | 文档 | 说明 |
 | --- | --- |
@@ -170,7 +193,7 @@ SFT_project/
 | `docs/issues.csv` | 40 条 Issue 的 CSV（可直接导入 GitHub Issues） |
 | `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单）/ 阶段快照 |
 
-## 8 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
+## 9 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
 
 1. `check-env.ps1` 6 项全 PASS（JDK≥17、Maven、Node≥18、Git、数据库、8080 空闲）；
 2. `mvn test` 全部通过（基线 9 tests / 0 failures）；
@@ -179,7 +202,7 @@ SFT_project/
 5. 改 `schema.sql` 必须同步 `schema-h2.sql`，并同步 `data-mysql.sql` / `data-h2.sql`；`mvn test` 通过视为一致；
 6. 环境/口径变化写入 `docs/07` 与 `docs/CHANGELOG.md`（CN 单）。
 
-## 9 已知限制（详见 07 §8）
+## 10 已知限制（详见 07 §8）
 
 - 登录/JWT 未实现（`password_hash` 占位），前端未开始；派发算法为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
 - `spring-boot:run` 在本机报 `ClassNotFoundException`，统一用 `package + java -jar`（`smoke.ps1` 走此路径）；

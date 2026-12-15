@@ -280,13 +280,70 @@ I-50 依赖 I-10~I-45 全部完成（W5 末开始）
 
 ---
 
-## 8 落地为 GitHub Issues
+## 8 远端仓库工程化（已落地）
 
-1. 仓库新建标签（§3.2 的 8 个 area + 4 个 type + 3 个 prio）；
-2. 新建 5 个 milestone：`M4 骨架可运行`、`M5 主链路贯通`、`M6 计酬与仓配完成`、`M7 测试通过`、`M8 验收交付`；
-3. 按 §4 表格逐行建 Issue，标题用 `[area] ...`，正文粘贴 §3.5 的关联信息；
-4. 同伴的 `issues.csv`（同目录）可直接导入：`gh issue` / CSV 导入 / 手工建均可；
-5. 每周Review 看板：`P0` 未完成 → 阻塞项进站会；`blocked` 必须写被谁阻塞。
+> 仓库：<https://github.com/YigariKalpas/SFT_project>（默认分支 `main`）｜落地时间：2026-12-15（见 `CHANGELOG.md` CN-015）
+> 落实 §3 的标签与里程碑、§4 的 Issue 清单，以及本节的**分支模型 / 推送规则**。
+
+### 8.1 分支模型（按模块分区）
+
+| 分支 | 类型 | 来源 | 合并方向 | 说明 |
+| --- | --- | --- | --- | --- |
+| `main` | 主干（发布） | — | `develop` → PR → `main` | 里程碑 M4–M8 收口与答辩版本；受保护 |
+| `develop` | 集成分支 | `main` | 任务/模块 PR 合入 | 日常集成；受保护 |
+| `feature/infra`、`feature/user`、`feature/station`、`feature/task`、`feature/billing`、`feature/front`、`feature/qa`、`feature/docs` | 模块分区长期分支（8 条，与 `area:*` 标签一一对应） | `develop` | PR 合入 `develop` | 各 area 的集成/评审入口；任务分支从其切出，合并后自动删除 |
+| `feat/I-xx-<slug>`、`fix/I-xx-<slug>`、`docs/I-xx-<slug>`、`test/I-xx-<slug>` | 临时任务分支（一 Issue 一分支） | 所属 `feature/<area>` | PR 合回所属模块分支或 `develop` | PR 描述关联 Issue；合并后删除头分支 |
+
+提交信息约定：`<type>(<area>): <动作> (I-xx)`，例：`feat(task): 批次派发幂等 (I-31)`、`docs(infra): 更新环境自查 (I-00)`。
+
+### 8.2 推送与保护规则（已设置）
+
+| 分支 | 规则 | 实现 |
+| --- | --- | --- |
+| `main` | 禁止直接 push，必须 PR；需 **1 个 approving review**；过期 review 自动失效；需解决对话；禁止强推、禁止删除；`enforce_admins=false`（owner 紧急可绕过，日常不得使用） | Classic branch protection |
+| `develop` | 允许成员直接 push 集成；禁止强推、禁止删除；不强制 PR | Classic branch protection |
+| `feature/*` | 禁止删除引用、禁止非快进 push；`enforcement=active`，包含 `refs/heads/feature/*` | Repository ruleset「feature 分区分支保护」 |
+
+- 仓库设置：`delete_branch_on_merge=true`（PR 合并后自动删除头分支）；
+- 推荐 PR 流程：`feature/<area>` 切 `feat/I-xx-…` → 开发并 `scripts/mvn.ps1 test` → PR（模板 `.github/PULL_REQUEST_TEMPLATE.md`：关联 Issue、改动、验证方式、DoD 检查）→ 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`（1 人评审）。
+
+### 8.3 标签（17 个，已创建）
+
+- `area:*`（8）：`area:infra` `area:user` `area:station` `area:task` `area:billing` `area:front` `area:qa` `area:docs`
+- `type:*`（5）：`type:feat` `type:test` `type:docs` `type:chore` `type:bug`
+- `prio:*`（3）：`prio:P0` `prio:P1` `prio:P2`
+- `blocked`（1）
+
+### 8.4 里程碑（5 个，已创建）
+
+| # | 里程碑 | 周 | 标志 | open/closed |
+| --- | --- | --- | --- | --- |
+| 1 | M4 骨架可运行 | W1–W2 | 应用可启动，登录 + 入库最小闭环 | 6 / 1 |
+| 2 | M5 主链路贯通 | W3–W4 | 发布→批次→确认→核销→送达 走通 | 18 / 0 |
+| 3 | M6 计酬与仓配完成 | W5–W6 | 有效日/月结 + 仓配全量 + B-02 | 9 / 0 |
+| 4 | M7 测试通过 | W7–W8 | 43 条 TC 通过率 ≥90%，无 S1/S2 | 5 / 0 |
+| 5 | M8 验收交付 | W9–W10 | 演示通过、文档/代码冻结、答辩材料齐 | 1 / 0 |
+
+### 8.5 初始工程化 Issue（40 条，已发布）
+
+- 按 `issues.csv` 逐行创建：标题 `[area] 动作：对象`；标签取 `area:* / type:* / prio:*`；里程碑按 M4–M8；正文含「Issue 编号 · 主责 · 预估 · 截止 · 依赖 / 验收标准 / 协作约定 / 关联文档」；
+- **I-00（#1）已关闭**并附完成说明（commit `096e62b`，见 `07` §3）；其余 39 条 open；
+- Issue 编号 ↔ GitHub `#` 对照：
+
+| Issue | # | Issue | # | Issue | # | Issue | # |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| I-00 | #1 | I-01 | #2 | I-02 | #3 | I-03 | #4 |
+| I-04 | #5 | I-05 | #6 | I-10 | #7 | I-11 | #8 |
+| I-12 | #9 | I-13 | #10 | I-14 | #11 | I-20 | #12 |
+| I-21 | #13 | I-22 | #14 | I-23 | #15 | I-24 | #16 |
+| I-25 | #17 | I-26 | #18 | I-30 | #19 | I-31 | #20 |
+| I-32 | #21 | I-33 | #22 | I-34 | #23 | I-35 | #24 |
+| I-36 | #25 | I-37 | #26 | I-40 | #27 | I-41 | #28 |
+| I-42 | #29 | I-43 | #30 | I-44 | #31 | I-45 | #32 |
+| I-50 | #33 | I-51 | #34 | I-52 | #35 | I-53 | #36 |
+| I-54 | #37 | I-60 | #38 | I-61 | #39 | I-62 | #40 |
+
+> 每周 Review 看板：`prio:P0` 未完成 → 进站会；`blocked` 必须写明被谁阻塞（依赖 Issue 已完成则去掉该标签）。
 
 ---
 

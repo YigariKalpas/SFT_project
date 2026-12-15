@@ -42,7 +42,8 @@
 - 运行：`scripts/check-env.ps1`（环境）、`scripts/mvn.ps1 test`（9 条测试）、`scripts/smoke.ps1`（H2 冒烟）、`scripts/smoke.ps1 -Profile mysql`（MySQL 冒烟）、`scripts/mysql-init.ps1 [-Reset]`（建库 + 双种子）；
 - 数据库：开发自查可用 H2（`h2` profile，内存库 + `data-h2.sql`）或本机 MySQL 8（默认 profile，`schema.sql` + `data-mysql.sql`）；两模式冒烟均 PASS；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456` 但登录未实现（`password_hash` 为占位，I-10 接入 bcrypt）；
-- ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）。
+- ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 需 PR + 1 review（禁强推/禁删），`develop` 禁强推/禁删，`feature/*` 由 ruleset 禁删/禁非快进；17 标签、5 里程碑、**40 条 Issue 已发布**（I-00 #1 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7。
 
 ## 5 待办（按优先级）
 
