@@ -12,7 +12,7 @@
 | 概要设计 | ✅ 完成（§2.6 与 `schema.sql` 对齐；§2.3 示例与 08 对齐） | 03 |
 | 详细设计 | ✅ 完成（4.1–4.4 类设计 + §5 实现细节） | 04 |
 | 测试规约 | ✅ 完成（43 条 TC，未落 JUnit） | 05 |
-| 实施计划与远端 | ✅ 完成（40 条 Issue 已发布；分支/保护/标签/里程碑已配置） | 06、07、`08`、`issues.csv` |
+| 实施计划与远端 | ✅ 完成（4 人 A/B/C/D；40 条 Issue 已按 W1–W4 调整并同步 GitHub；**DDL 2027-01-08**） | 06、07、`08`、`issues.csv` |
 | 环境与骨架 | ✅ I-00 完成 + 第二轮复核：H2/MySQL 8 + 脚本 + **12 tests** + 28 组接口骨架 | `code/`、`scripts/` |
 | 界面设计 | ✅ 完成：09 规约 + 可点击原型 + 21 张截图 + docx/pdf 导出 | `09`、`docs/ui/`、`docs/图片/ui/`、`docs/export/` |
 | 编码与单测 | 🟡 骨架完整（74 Java 文件）；Service 业务实现/前端工程待补 | 代码 |
@@ -47,7 +47,8 @@
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456` 但登录未实现（`password_hash` 为占位，I-10 接入 bcrypt）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
-- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 需 PR + 1 review（禁强推/禁删），`develop` 禁强推/禁删，`feature/*` 由 ruleset 禁删/禁非快进；17 标签、5 里程碑、**40 条 Issue 已发布**（I-00 #1 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7。
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 需 PR + 1 review（禁强推/禁删），`develop` 禁强推/禁删，`feature/*` 由 ruleset 禁删/禁非快进；17 标签、5 里程碑、**40 条 Issue 已发布**（I-00 #1 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
+- **计划（CN-018）**：团队 4 人 **A/B/C/D**（A 18 / B 20 / C 16 / D 18.5 人日，合计 72.5）；周期 **W1–W4（2026-12-15 → 2027-01-08）**；里程碑 M4 W1、M5 W2–W3 初、M6 W3、M7 W4 前半、M8 01-07~01-08；裁剪清单见 `06` §5.3。
 
 ## 5 待办（按优先级）
 
