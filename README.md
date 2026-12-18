@@ -136,13 +136,13 @@ SFT_project/
 │  ├─ 10-骨架进度与课程结构分析.md ← 进度距离分析：骨架完成度、课程章节×落点、风险与 W1 行动
 │  ├─ 11-飞书启动说明简稿.md        ← 飞书群公告/口径冻结公告/分人任务清单（可直接复制）
 │  ├─ 12-过程管理与质量控制.md      ← 管理控制任务：评审/Gate/SQA/度量/基线/风险/模板（I-63~I-67）
-│  ├─ 13-启动待办清单.md            ← 2026-12-18 快照：W1 剩余 6 条 + W2–W3 过程控制 5 条 + M4 Gate 清单 + 分人任务
+│  ├─ 13-启动待办清单.md            ← 2026-12-18 快照：W1 剩余 8 条（9.5 人日）+ W2–W3 过程控制 5 条 + M4 Gate 清单 + 分人任务
 │  ├─ 14-四人职责分工表（微信复制版）.md ← A/B/C/D 职责与负责部分：微信复制版 + 表格版 + 文件归属速查 + 决策边界
 │  ├─ ui/界面原型.html             ← 可点击原型（离线单文件，三视图切换）
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
-│  ├─ issues.csv                  （40 条 Issue，含 I-00）
-│  ├─ CHANGELOG.md                （CN-001..CN-026）
+│  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
+│  ├─ CHANGELOG.md                （CN-001..CN-027）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 └─ code/
@@ -177,12 +177,13 @@ SFT_project/
 
 | 分支 | 用途 | 规则 |
 | --- | --- | --- |
-| `main` | 发布/里程碑（M4–M8） | **受保护**：必须 PR + 1 个 approving review + 解决对话；禁止强推、禁止删除 |
-| `develop` | 日常集成 | **受保护**：禁止直接 push，必须 PR + 1 个 approving review；过期 review 失效 + 需解决对话；禁止强推、禁止删除 |
+| `main` | 发布/里程碑（M4–M8） | **受保护**：必须 PR + 1 个 approving review + 解决对话；禁止强推、禁止删除；叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」 |
+| `develop` | 日常集成 | **受保护**：禁止直接 push，必须 PR + 1 个 approving review；过期 review 失效 + 需解决对话；禁止强推、禁止删除；叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」 |
+| `main` / `develop`（叠加规则） | Repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」 | deletion、non_fast_forward、pull_request（1 approval / dismiss stale / thread resolution）；RepositoryRole admin 可紧急绕过（bypass_mode=always）；active |
 | `feature/infra` `feature/user` `feature/station` `feature/task` `feature/billing` `feature/front` `feature/qa` `feature/docs` | 8 个模块分区的长期分支（与 `area:*` 标签对应） | ruleset：禁止删除/非快进 push；可作为任务分支基线与 area 集成入口 |
 | `feat/I-xx-<slug>` / `fix/I-xx-<slug>` / `docs/I-xx-<slug>` / `test/I-xx-<slug>` | 任务分支（一 Issue 一分支） | 从所属 `feature/<area>` 切出 → PR 合回 → 合并后自动删除 |
 
-流程：`feature/<area>` → `feat/I-xx-…` → PR 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`（`main`/`develop` **均禁止直接 push**，需 1 个 review；`feature/*` 可推但禁强推/删除）。
+流程：`feature/<area>` → `feat/I-xx-…` → PR 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`（`main`/`develop` **均禁止直接 push**，需 1 个 review；已叠加 repository ruleset（CN-027）；`feature/*` 可推但禁强推/删除）。
 提交信息：`<type>(<area>): <动作> (I-xx)`，例：`feat(task): 批次派发幂等 (I-31)`。
 PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证方式 / DoD 检查）。
 
@@ -190,7 +191,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 
 - 标签（18 个）：`area:*`×8（infra/user/station/task/billing/front/qa/docs）、`type:*`×5（feat/test/docs/chore/bug）、`prio:*`×4（**`prio:critical`（P0 之上）**、P0/P1/P2）、`blocked`；
 - 里程碑（5 个）：M4 骨架可运行、M5 主链路贯通、M6 计酬与仓配完成、M7 测试通过、M8 验收交付；
-- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48）；**I-00/I-06/I-07/I-08 共 4 条已关闭**，其余 44 条 open；**启动/口径 3 条已关闭并标 `prio:critical`（新增标签，P0 之上），I-05/I-63/I-65/I-67 提升为 P0**；**账号映射（2026-12-18）**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；已 assign 36 条（A 19/C 9/D 8），B 12 条待 Rayrayrayray35 接受邀请后补；启动模块 DDL 细化与统一基本口径冻结（DDL 2026-12-18 24:00）见 #41/#42/#43 评论与 `docs/13`；编号 ↔ `#` 对照表见 `docs/06` §8.5；
+- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48）；**I-00/I-06 共 2 条已关闭（I-07/I-08 于 CN-027 重新打开，待 2026-12-18 24:00 冻结后关闭），其余 46 条 open**；**启动/口径 3 条保留 `prio:critical`（新增标签，P0 之上），I-05/I-63/I-65/I-67 提升为 P0**；**账号映射（2026-12-18）**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；已 assign 36 条（A 19/C 9/D 8），B 12 条待 Rayrayrayray35 接受邀请后补；启动模块 DDL 细化与统一基本口径冻结（DDL 2026-12-18 24:00）见 #41/#42/#43 评论与 `docs/13`；编号 ↔ `#` 对照表见 `docs/06` §8.5；
 - **2026-12-15 调整**：团队 4 人代号 **A/B/C/D**（原 6 角色合并）、截止 **W1–W4（DDL 2027-01-08）**，已同步到 40 条 Issue 正文与 5 个里程碑描述（详见 `docs/06` §2/§5、CN-018）。
 
 ## 8 文档索引
@@ -202,14 +203,14 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 | `docs/03-概要设计规约.md` | 模块化单体、28 接口、ER 与 14 张表、错误码；§2.6 已与 `schema.sql` 对齐 |
 | `docs/04-详细设计规约.md` | 类设计 + §5 实现细节（Mapper SQL、DTO/VO、定时任务与事务、配置、Controller 映射） |
 | `docs/05-测试规约.md` | GB/T 8567 骨架、43 条 TC、并发幂等汇总、追踪矩阵 |
-| `docs/06-实施计划与Issue分工.md` | **4 人（A/B/C/D）分工界限（§2.5，不强制 assign）、口径冻结时间（§2.6：统一基本口径冻结 DDL 2026-12-18 24:00；20:00 前确认）**、48 条 Issue、里程碑 M4–M8、**DDL W1–W4（2026-12-15 → 2027-01-08）** |
+| `docs/06-实施计划与Issue分工.md` | **4 人（A/B/C/D）分工界限（§2.5，账号已发派）、口径冻结时间（§2.6：统一基本口径冻结 DDL 2026-12-18 24:00；20:00 前确认）**、48 条 Issue、里程碑 M4–M8、**DDL W1–W4（2026-12-15 → 2027-01-08）** |
 | `docs/07-I-00-环境构建与自查.md` | **I-00 归档**：环境基线、实测输出、产物清单、启动与自查命令、**自查要求 DoD**、已知限制 |
 | `docs/08-接口约束规约.md` | **接口约束**：统一响应/错误码/HTTP 映射、校验与枚举、鉴权、28 组接口状态与文件对照、幂等与并发、变更流程 |
 | `docs/09-界面设计规约.md` | **界面设计**：设计系统/组件对照、导航与路由、21 页页面设计（含原型截图）、交互弹窗、错误码映射、响应式与可访问性、原型与导出 |
-| `docs/10-骨架进度与课程结构分析.md` | **进度距离分析**：骨架完成度（≈90% 后端 / ≈75–80% 整体）、距 M4（6 个 W1 Issue）与距 M8（44 Issue / 75.0 人日）、课程章节×落点、五框架活动证据链、风险与 W1 行动 |
+| `docs/10-骨架进度与课程结构分析.md` | **进度距离分析**：骨架完成度（≈90% 后端 / ≈75–80% 整体）、距 M4（8 个 W1 Issue）与距 M8（46 Issue / 76.5 人日）、课程章节×落点、五框架活动证据链、风险与 W1 行动 |
 | `docs/11-飞书启动说明简稿.md` | **飞书启动说明**：群公告版、口径冻结公告版、分人任务清单版、规则速答；I-06~I-08 启动/口径冻结 Issue 配套 |
 | `docs/12-过程管理与质量控制.md` | **管理控制任务**：9 类伞活动机制（评审/Gate/SQA/配置/变更/度量/风险/沟通/文档校验）、M4–M8 Gate、REV/DEF/SQA/周报/风险模板、配置基线、度量指标；配套 I-63~I-67 |
-| `docs/13-启动待办清单.md` | **当前启动待办（2026-12-18 快照）**：W1 剩余 6 条（8.0 人日，12-20 M4 Gate 前）/ W2–W3 过程控制 5 条（3.5 人日）/ 已完成 4 条 closed / M4 Gate 检查清单 / 分人任务 / 认领规则 |
+| `docs/13-启动待办清单.md` | **当前启动待办（2026-12-18 快照）**：W1 剩余 8 条（9.5 人日，12-20 M4 Gate 前）/ W2–W3 过程控制 5 条（3.5 人日）/ 已完成 2 条 closed（I-00、I-06；I-07/I-08 重新打开待冻结）/ M4 Gate 检查清单 / 分人任务 / 认领规则 |
 | `docs/14-四人职责分工表（微信复制版）.md` | **四人职责划分**：A/B/C/D 负责模块、目录、接口编号、数据表、分支、Issue（48 条明细）、不碰/评审、决策边界；§1 微信直接复制版（纯文本） |
 | `docs/ui/界面原型.html` | 可点击界面原型（学生/骑手/站长三视图；hash 路由 `#/login`、`#/s-home`、`#/r-dispatch`、`#/st-inbound` 等） |
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |

@@ -970,6 +970,43 @@
 
 **回退点**：清除 36 条 assignee；将 14 条 `due` 还原为 W1/W2/W3 并还原 Issue 正文「截止」；删除 #41/#42/#43 与各任务 Issue 的本次评论（或另发更正评论）；还原 `06`/`10`/`11`/`13`/`14`/`README`/`STATUS`/`CHANGELOG` 至 CN-025 状态。
 
+### CN-027 · main/develop 分支规则（ruleset）与 Issue 状态调整（I-07/I-08 重新打开）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-027 |
+| 日期 | 2026-12-18 |
+| 提出人 | 项目组 |
+| 类型 | 工程化配置（分支规则）+ 状态调整 |
+| 状态 | 已实施 |
+
+**背景与动因**：需要为 `main` / `develop` 增加可审计的 branch rules（repository ruleset），与既有 classic branch protection 叠加；同时统一基本口径冻结 DDL 已定为 **2026-12-18 24:00**（CN-026），I-07/I-08 在 CN-023 中提前关闭与现状不一致，需重新打开待 20:00 确认、24:00 冻结生效后再关闭。
+
+**变更内容**：
+
+1. **分支规则（GitHub）**：新增 repository ruleset **「main/develop 分支保护（PR 评审 + 禁强推/删）」**（id 29889398，active，target=branch，include `refs/heads/main`、`refs/heads/develop`）：
+   - 规则：`deletion`（禁止删除）、`non_fast_forward`（禁止强推）、`pull_request`（`required_approving_review_count=1`、`dismiss_stale_reviews_on_push=true`、`required_review_thread_resolution=true`、`require_code_owner_review=false`、`require_last_push_approval=false`）；
+   - 绕过：`bypass_actors=[{actor_id:5, actor_type:RepositoryRole, bypass_mode:always}]`（admin 仅作紧急通道，事后须在 Issue/CN 补记）；
+   - 保留既有 classic branch protection（main/develop：PR + 1 review、dismiss stale、conversation resolution、禁 force/delete、`enforce_admins=false`）与 feature ruleset「feature 分区分支保护」（id 29559838，deletion、non_fast_forward）；暂不启用 `required_status_checks`（待 I-05 CI 落地后同步追加）；
+2. **Issue 状态调整（GitHub）**：`I-07`(#42) / `I-08`(#43) 由 closed → **open**（state_reason=reopened），正文日期更正：评审确认 2026-12-18 20:00、冻结 2026-12-18 24:00；评论说明重新打开原因；`I-06`(#41) 保持 closed；并在 #41/#42/#43 发布状态与分支规则说明；
+3. **统计更新**：48 条 = **2 closed（I-00、I-06）/ 46 open**；已完成 1.5 人日，剩余 **76.5 人日**（A 22.0 / B 20 / C 16 / D 18.5）；周分布 W1 9.5 / W2 18.0 / W3 32.5 / W4 16.5；容量 72 → 余量 -4.5，P2 裁剪后保底 ≈67.5；
+4. **文档同步**：`issues.csv`（I-07/I-08 验收冻结日期改 12-18）、`06`（§1/§2.6/§4/§5/§8.2/§8.4/§8.5/§9）、`10`、`11`、`12`、`13`、`14`、`README`、`STATUS`、本 CN。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01–05、07–09、代码 | 不改 |
+| `issues.csv` | I-07/I-08 验收冻结日期 2026-12-19 → 2026-12-18（确认 20:00） |
+| `06`、`10`、`11`、`12`、`13`、`14`、`README`、`STATUS` | 状态/统计/分支规则/冻结日期同步 |
+| 远端 GitHub | 新增 ruleset 29889398；#42/#43 重新打开并更新正文；#41/#42/#43 评论 |
+
+**不做的事**：不改需求/接口/界面内容与 03/04/08 契约；不改 Issue 数量；不改标签/优先级（沿用 CN-023）；不改 assignee（B 12 条仍待邀请接受）；不改 feature ruleset；不启用 required_status_checks。
+
+**验证方式**：`GET /repos/YigariKalpas/SFT_project/rulesets` = 2 个（29559838 feature、29889398 main/develop，均 active）；ruleset 29889398 的 include = main/develop、规则 = deletion + non_fast_forward + pull_request（approving=1、dismiss_stale=true、thread_resolution=true）、bypass = RepositoryRole:5:always；`GET /branches/main|develop/protection` 仍为 PR=1 / dismiss stale / conversation resolution / force=false / delete=false；`GET /issues?state=all` = 48 条，closed=2（#1、#41）、open=46（#42/#43 为 open，state_reason=reopened）；Issue 正文与 `issues.csv` 均含 2026-12-18 24:00；`06 §8.4` 里程碑计数 = 8/2、22/0、10/0、5/0、1/0（合计 48）；git push 到 main 仍可经 admin 绕过（bypass 生效）。
+
+**回退点**：删除 ruleset 29889398（`DELETE /rulesets/29889398`）；将 #42/#43 重新关闭并把正文日期还原为 12-19；删除 #41/#42/#43 的 CN-027 评论；还原文档与 `issues.csv` 至 CN-026 状态（保留 CN-026 记录）。
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
