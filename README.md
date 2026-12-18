@@ -123,7 +123,7 @@ java -jar code/target/didian-0.1.0.jar
 SFT_project/
 ├─ README.md                      ← 本文件（环境需求、搭建、快速开始）
 ├─ 项目骨架.md
-├─ docs/                          ← 课程交付文档（01–11、issues.csv、CHANGELOG、STATUS）
+├─ docs/                          ← 课程交付文档（01–12、issues.csv、CHANGELOG、STATUS）
 │  ├─ 01-需求规约.md               （v2.0 冻结）
 │  ├─ 02-需求分析规约.md
 │  ├─ 03-概要设计规约.md
@@ -135,11 +135,12 @@ SFT_project/
 │  ├─ 09-界面设计规约.md           ← 界面设计：设计系统 / 页面设计 21 页 / 交互弹窗 / 错误态 / 原型与导出
 │  ├─ 10-骨架进度与课程结构分析.md ← 进度距离分析：骨架完成度、课程章节×落点、风险与 W1 行动
 │  ├─ 11-飞书启动说明简稿.md        ← 飞书群公告/口径冻结公告/分人任务清单（可直接复制）
+│  ├─ 12-过程管理与质量控制.md      ← 管理控制任务：评审/Gate/SQA/度量/基线/风险/模板（I-63~I-67）
 │  ├─ ui/界面原型.html             ← 可点击原型（离线单文件，三视图切换）
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （40 条 Issue，含 I-00）
-│  ├─ CHANGELOG.md                （CN-001..CN-020）
+│  ├─ CHANGELOG.md                （CN-001..CN-022）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 └─ code/
@@ -187,7 +188,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 
 - 标签（17 个）：`area:*`×8（infra/user/station/task/billing/front/qa/docs）、`type:*`×5（feat/test/docs/chore/bug）、`prio:*`×3（P0/P1/P2）、`blocked`；
 - 里程碑（5 个）：M4 骨架可运行、M5 主链路贯通、M6 计酬与仓配完成、M7 测试通过、M8 验收交付；
-- **工程化 Issue 43 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43；I-00 #1 已关闭，其余 42 条 open）；**已按账号 assign：A=YigariKalpas、B=zzih1205、C=Boooyy、D=Rayrayrayray35**（D 的邀请待接受）；编号 ↔ `#` 对照表见 `docs/06` §8.5；
+- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48；I-00 #1 已关闭，其余 47 条 open）；**不强制 assign**：Issue 以主责代号 A/B/C/D 标注，认领后自行在 GitHub assign 自己（已清除此前强制 assign）；编号 ↔ `#` 对照表见 `docs/06` §8.5；
 - **2026-12-15 调整**：团队 4 人代号 **A/B/C/D**（原 6 角色合并）、截止 **W1–W4（DDL 2027-01-08）**，已同步到 40 条 Issue 正文与 5 个里程碑描述（详见 `docs/06` §2/§5、CN-018）。
 
 ## 8 文档索引
@@ -199,15 +200,16 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 | `docs/03-概要设计规约.md` | 模块化单体、28 接口、ER 与 14 张表、错误码；§2.6 已与 `schema.sql` 对齐 |
 | `docs/04-详细设计规约.md` | 类设计 + §5 实现细节（Mapper SQL、DTO/VO、定时任务与事务、配置、Controller 映射） |
 | `docs/05-测试规约.md` | GB/T 8567 骨架、43 条 TC、并发幂等汇总、追踪矩阵 |
-| `docs/06-实施计划与Issue分工.md` | **4 人（A/B/C/D）分工界限（§2.5）、口径冻结时间（§2.6：接口 12-19 24:00 / 写作 12-19 24:00）**、43 条 Issue、里程碑 M4–M8、**DDL W1–W4（2026-12-15 → 2027-01-08）** |
+| `docs/06-实施计划与Issue分工.md` | **4 人（A/B/C/D）分工界限（§2.5，不强制 assign）、口径冻结时间（§2.6：接口/写作 12-19 24:00 冻结）**、48 条 Issue、里程碑 M4–M8、**DDL W1–W4（2026-12-15 → 2027-01-08）** |
 | `docs/07-I-00-环境构建与自查.md` | **I-00 归档**：环境基线、实测输出、产物清单、启动与自查命令、**自查要求 DoD**、已知限制 |
 | `docs/08-接口约束规约.md` | **接口约束**：统一响应/错误码/HTTP 映射、校验与枚举、鉴权、28 组接口状态与文件对照、幂等与并发、变更流程 |
 | `docs/09-界面设计规约.md` | **界面设计**：设计系统/组件对照、导航与路由、21 页页面设计（含原型截图）、交互弹窗、错误码映射、响应式与可访问性、原型与导出 |
-| `docs/10-骨架进度与课程结构分析.md` | **进度距离分析**：骨架完成度（≈90% 后端 / ≈75–80% 整体）、距 M4（9 个 W1 Issue）与距 M8（42 Issue / 73.5 人日）、课程章节×落点、五框架活动证据链、风险与 W1 行动 |
+| `docs/10-骨架进度与课程结构分析.md` | **进度距离分析**：骨架完成度（≈90% 后端 / ≈75–80% 整体）、距 M4（9 个 W1 Issue）与距 M8（47 Issue / 77.0 人日）、课程章节×落点、五框架活动证据链、风险与 W1 行动 |
 | `docs/11-飞书启动说明简稿.md` | **飞书启动说明**：群公告版、口径冻结公告版、分人任务清单版、规则速答；I-06~I-08 启动/口径冻结 Issue 配套 |
+| `docs/12-过程管理与质量控制.md` | **管理控制任务**：9 类伞活动机制（评审/Gate/SQA/配置/变更/度量/风险/沟通/文档校验）、M4–M8 Gate、REV/DEF/SQA/周报/风险模板、配置基线、度量指标；配套 I-63~I-67 |
 | `docs/ui/界面原型.html` | 可点击界面原型（学生/骑手/站长三视图；hash 路由 `#/login`、`#/s-home`、`#/r-dispatch`、`#/st-inbound` 等） |
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
-| `docs/issues.csv` | 43 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项；已 assign 到 4 个 collaborator 账号：A=YigariKalpas / B=zzih1205 / C=Boooyy / D=Rayrayrayray35） |
+| `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；**不强制 assign**：认领后自行在 GitHub assign 自己） |
 | `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单）/ 阶段快照 |
 
 ## 9 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
