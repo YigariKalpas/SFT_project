@@ -5,6 +5,9 @@ I-02,[infra] 统一响应与全局异常 + JWT 拦截器,"area:infra,type:feat,p
 I-03,[infra] 配置项校验：派发/有效日/日薪/取件码参数,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,0.5,W1,I-01,改配置不改代码即生效
 I-04,[infra] 状态流水切面（status_flow）与操作日志,"area:infra,type:feat,prio:P1",M5 主链路贯通,A,1.5,W2,I-02,核销/结算/审核均有流水
 I-05,[infra] CI：mvn test + 构建脚本,"area:infra,type:chore,prio:P1",M4 骨架可运行,A,1,W1,,每次推送自动跑测试
+I-06,[infra] 项目启动：启动会、协作基线与账号/看板确认,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,0.5,W1,,启动会完成；4 人分工界限与口径冻结时间确认；4 个 collaborator（YigariKalpas/zzih1205/Booooyy/Rayrayrayray35）确认并全部 Issue assign
+I-07,[docs] 接口口径冻结：03 §2.3 / 04 §5.2 / 08 复核并评审签字,"area:docs,type:docs,prio:P0",M4 骨架可运行,A,1,W1,I-06,28 组接口路径/方法/字段/错误码/鉴权/幂等与 08 一致；B/C/D 评审确认；2026-12-19 24:00 冻结，之后变更走 CN 单
+I-08,[docs] 写作口径冻结：术语/编号/模板/格式与写作规范,"area:docs,type:docs,prio:P0",M4 骨架可运行,A,0.5,W1,I-06,术语表/编号规则/状态名/金额时间格式/图表引用/模板与修订历史规范完成；B/C/D 评审确认；2026-12-19 24:00 冻结
 I-10,[user] 注册/登录 + 密码 bcrypt + JWT 签发,"area:user,type:feat,prio:P0",M4 骨架可运行,C,2,W1,I-02,TC-U-01~04
 I-11,[user] 资料维护与地址簿 CRUD,"area:user,type:feat,prio:P0",M5 主链路贯通,C,1.5,W2,I-10,TC-U-05
 I-12,[user] 勤工助学申请 + 站长审核（并发控制）,"area:user,type:feat,prio:P0",M5 主链路贯通,C,2,W2,I-10,TC-U-06~08
