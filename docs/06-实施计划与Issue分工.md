@@ -91,10 +91,12 @@
 ### 2.5 四人分工界限（谁负责 / 谁不碰 / 交接与评审）
 
 > 原则：**主责唯一、边界清晰、可交叉阅读不可越界修改**。任何人可读全仓库；**修改**限本人名下目录/模块；跨边界改动走 PR + owner 复核。**不强制 assign**：Issue 以代号 A/B/C/D 标注主责（仅作职责分工，不代表强制派给某人）；成员认领后在 GitHub 上自行 assign 自己（未认领保持 unassigned）；collaborator 账号由团队自行对应，不在文档硬编码。
+>
+> **职责分工表（微信复制版）见 `14-四人职责分工表（微信复制版）.md`**：§1 可整段复制发微信群（纯文本），§2 为表格版（职责总表 / Issue 明细 / 周内分布），§3 文件归属速查，§4 决策与审批边界。
 
 | 代号 | 独占修改范围（谁写归谁） | 明确不碰（只读/提 Issue） | 跨边界交接与评审 |
 | --- | --- | --- | --- |
-| **A** | `docs/` 全部文档（01–11、CHANGELOG、STATUS、README）、`docs/export/`、`docs/ui/`、`docs/图片/`；`code/scripts/`；`code/pom.xml`；`code/src/main/resources/application*.yml`、`schema*.sql`、`data-*.sql`；`code/src/main/java/com/didian/common/**`、`config/**`；`.github/**`；`src/test/java/com/didian/ApiContractTest.java`、`EnvSmokeTest.java`；I-32 算法实现文件 | B/C/D 的模块业务实现（task/station/user/billing/notify 源码）；`code/frontend/**`；D 的 QA 测试目录 | B/C/D 的 PR 由 A 批准（`main` 合入需 1 review）；A 的 PR 由 B/C/D 任一 review。表/字段/种子变更由 A 统一提交（B/C/D 提需求 + 影响面） |
+| **A** | `docs/` 全部文档（01–14、CHANGELOG、STATUS、README）、`docs/export/`、`docs/ui/`、`docs/图片/`、`docs/records/`；`code/scripts/`；`code/pom.xml`；`code/src/main/resources/application*.yml`、`schema*.sql`、`data-*.sql`；`code/src/main/java/com/didian/common/**`、`config/**`；`.github/**`；`src/test/java/com/didian/ApiContractTest.java`、`EnvSmokeTest.java`；I-32 算法实现文件 | B/C/D 的模块业务实现（task/station/user/billing/notify 源码）；`code/frontend/**`；D 的 QA 测试目录 | B/C/D 的 PR 由 A 批准（`main` 合入需 1 review）；A 的 PR 由 B/C/D 任一 review。表/字段/种子变更由 A 统一提交（B/C/D 提需求 + 影响面） |
 | **B** | `code/src/main/java/com/didian/station/**`（**全部**）；`code/src/main/java/com/didian/task/**`（**除 I-32 算法文件**：A 实现，B 复核）；`src/test/java/com/didian/station/**`、`task/DispatchServiceTest.java` 及 task 模块单测 | user/billing/notify 源码；common/config、pom/yml、schema/种子、scripts；`code/frontend/**`；文档正文（可评论/提 PR 建议，A 提交） | 跨模块调用只走对方 Service 公开方法（不改对方源码）；I-32 的 A PR 由 B 复核；测试数据/种子缺由 B 提给 A；接口字段疑问以 `08` 为准、变更走 CN（A 批准） |
 | **C** | `code/src/main/java/com/didian/user/**`；`billing/**`；`notify/**`；`src/test/java/com/didian/user/**`、`billing/**`（`WorkdayServiceTest` 归 C 维护，A 可加 API 级断言） | station/task 源码；common/config、pom/yml、schema/种子、scripts；`code/frontend/**`；文档正文 | 金额/有效日口径变更 = C 提 CN + A 复核；登录成功后 **通知 A 把 `didian.auth.enabled` 改 true 并删过渡参数**（C 不改 yml）；表/种子由 A 改 |
 | **D** | `code/frontend/**`（新建：Vue 3 + Vite + Element Plus）；`docs/图片/ui/**`（新截图）；QA 产物：`src/test/java/com/didian/qa/**`（新建，集成/并发/回归测试）、`05` TC 映射与测试报告素材 | **Java 业务源码**（只读；问题提 Issue `type:bug` 给 owner，附最小复现）；后端配置/表/种子；文档正文 | 前端接口按 `08` 契约、页面按 `09` 原型，不等后端（mock 先行）；后端字段/错误码不一致 → 提 Issue 给对应 owner（B/C）并抄 A；PR 需 A 批准 |

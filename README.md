@@ -123,7 +123,7 @@ java -jar code/target/didian-0.1.0.jar
 SFT_project/
 ├─ README.md                      ← 本文件（环境需求、搭建、快速开始）
 ├─ 项目骨架.md
-├─ docs/                          ← 课程交付文档（01–13、issues.csv、CHANGELOG、STATUS）
+├─ docs/                          ← 课程交付文档（01–14、issues.csv、CHANGELOG、STATUS）
 │  ├─ 01-需求规约.md               （v2.0 冻结）
 │  ├─ 02-需求分析规约.md
 │  ├─ 03-概要设计规约.md
@@ -137,11 +137,12 @@ SFT_project/
 │  ├─ 11-飞书启动说明简稿.md        ← 飞书群公告/口径冻结公告/分人任务清单（可直接复制）
 │  ├─ 12-过程管理与质量控制.md      ← 管理控制任务：评审/Gate/SQA/度量/基线/风险/模板（I-63~I-67）
 │  ├─ 13-启动待办清单.md            ← 2026-12-18 快照：W1 剩余 6 条 + W2–W3 过程控制 5 条 + M4 Gate 清单 + 分人任务
+│  ├─ 14-四人职责分工表（微信复制版）.md ← A/B/C/D 职责与负责部分：微信复制版 + 表格版 + 文件归属速查 + 决策边界
 │  ├─ ui/界面原型.html             ← 可点击原型（离线单文件，三视图切换）
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （40 条 Issue，含 I-00）
-│  ├─ CHANGELOG.md                （CN-001..CN-024）
+│  ├─ CHANGELOG.md                （CN-001..CN-025）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 └─ code/
@@ -209,6 +210,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 | `docs/11-飞书启动说明简稿.md` | **飞书启动说明**：群公告版、口径冻结公告版、分人任务清单版、规则速答；I-06~I-08 启动/口径冻结 Issue 配套 |
 | `docs/12-过程管理与质量控制.md` | **管理控制任务**：9 类伞活动机制（评审/Gate/SQA/配置/变更/度量/风险/沟通/文档校验）、M4–M8 Gate、REV/DEF/SQA/周报/风险模板、配置基线、度量指标；配套 I-63~I-67 |
 | `docs/13-启动待办清单.md` | **当前启动待办（2026-12-18 快照）**：W1 剩余 6 条（8.0 人日，12-20 M4 Gate 前）/ W2–W3 过程控制 5 条（3.5 人日）/ 已完成 4 条 closed / M4 Gate 检查清单 / 分人任务 / 认领规则 |
+| `docs/14-四人职责分工表（微信复制版）.md` | **四人职责划分**：A/B/C/D 负责模块、目录、接口编号、数据表、分支、Issue（48 条明细）、不碰/评审、决策边界；§1 微信直接复制版（纯文本） |
 | `docs/ui/界面原型.html` | 可点击界面原型（学生/骑手/站长三视图；hash 路由 `#/login`、`#/s-home`、`#/r-dispatch`、`#/st-inbound` 等） |
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；**不强制 assign**：认领后自行在 GitHub assign 自己） |
