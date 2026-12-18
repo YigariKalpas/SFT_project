@@ -50,7 +50,7 @@
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456` 但登录未实现（`password_hash` 为占位，I-10 接入 bcrypt）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
-- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 需 PR + 1 review（禁强推/禁删），`develop` 禁强推/禁删，`feature/*` 由 ruleset 禁删/禁非快进；17 标签、5 里程碑、**40 条 Issue 已发布**（I-00 #1 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），`feature/*` 由 ruleset 禁删/禁非快进；17 标签、5 里程碑、**40 条 Issue 已发布**（I-00 #1 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
 - **计划（CN-018）**：团队 4 人 **A/B/C/D**（A 20 / B 20 / C 16 / D 18.5 人日，合计 74.5）；周期 **W1–W4（2026-12-15 → 2027-01-08）**；里程碑 M4 W1、M5 W2–W3 初、M6 W3、M7 W4 前半、M8 01-07~01-08；裁剪清单见 `06` §5.3；
 - **启动与口径冻结（CN-020，2026-12-18）**：I-06~I-08 启动/口径冻结（A，W1）；四人分工界限见 `06` §2.5；**接口口径（I-07）与写作口径（I-08）硬冻结时间：2026-12-19 24:00**（B/C/D 12-19 12:00 前确认）；43 条 Issue 已 assign：A=YigariKalpas / B=zzih1205 / C=Boooyy / D=Rayrayrayray35（D 待接受邀请）；飞书简稿见 `11`。
 

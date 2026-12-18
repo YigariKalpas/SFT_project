@@ -175,11 +175,11 @@ SFT_project/
 | 分支 | 用途 | 规则 |
 | --- | --- | --- |
 | `main` | 发布/里程碑（M4–M8） | **受保护**：必须 PR + 1 个 approving review + 解决对话；禁止强推、禁止删除 |
-| `develop` | 日常集成 | **受保护**：允许成员直接 push；禁止强推、禁止删除 |
+| `develop` | 日常集成 | **受保护**：禁止直接 push，必须 PR + 1 个 approving review；过期 review 失效 + 需解决对话；禁止强推、禁止删除 |
 | `feature/infra` `feature/user` `feature/station` `feature/task` `feature/billing` `feature/front` `feature/qa` `feature/docs` | 8 个模块分区的长期分支（与 `area:*` 标签对应） | ruleset：禁止删除/非快进 push；可作为任务分支基线与 area 集成入口 |
 | `feat/I-xx-<slug>` / `fix/I-xx-<slug>` / `docs/I-xx-<slug>` / `test/I-xx-<slug>` | 任务分支（一 Issue 一分支） | 从所属 `feature/<area>` 切出 → PR 合回 → 合并后自动删除 |
 
-流程：`feature/<area>` → `feat/I-xx-…` → PR 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`。
+流程：`feature/<area>` → `feat/I-xx-…` → PR 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`（`main`/`develop` **均禁止直接 push**，需 1 个 review；`feature/*` 可推但禁强推/删除）。
 提交信息：`<type>(<area>): <动作> (I-xx)`，例：`feat(task): 批次派发幂等 (I-31)`。
 PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证方式 / DoD 检查）。
 

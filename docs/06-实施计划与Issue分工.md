@@ -100,7 +100,7 @@
 | **D**（Rayrayrayray35） | `code/frontend/**`（新建：Vue 3 + Vite + Element Plus）；`docs/图片/ui/**`（新截图）；QA 产物：`src/test/java/com/didian/qa/**`（新建，集成/并发/回归测试）、`05` TC 映射与测试报告素材 | **Java 业务源码**（只读；问题提 Issue `type:bug` 给 owner，附最小复现）；后端配置/表/种子；文档正文 | 前端接口按 `08` 契约、页面按 `09` 原型，不等后端（mock 先行）；后端字段/错误码不一致 → 提 Issue 给对应 owner（B/C）并抄 A；PR 需 A 批准 |
 
 **共同规则**：
-1. **分支归属**：任务分支从对应 `feature/<area>` 切出（`infra`/`docs`→A；`station`/`task`→B；`user`/`billing`→C；`front`/`qa`→D），PR 合回所属分支或 `develop`；`develop → main` 走里程碑 PR（1 review，A 批准）。禁止强推任何已推送分支（ruleset 已拦截）。
+1. **分支归属与推送限制**：任务分支从对应 `feature/<area>` 切出（`infra`/`docs`→A；`station`/`task`→B；`user`/`billing`→C；`front`/`qa`→D），PR 合回所属分支或 `develop`；**`main` 与 `develop` 均禁止直接 push，必须走 PR + 1 个 approving review**（`main` 另需解决对话）；里程碑收口 `develop → PR → main`；`feature/*` 与任务分支可自由 push（`feature/*` 由 ruleset 禁删/禁非快进；任务分支合并后自动删除）；任何分支禁止强推（详见 §8.2）。
 2. **接口/字段/表/错误码**：以 `03 §2.3`、`04 §5.2/§5.5`、`08` 为唯一契约；12-19 24:00 冻结后变更只走 **CN 单** + A 批准 + 影响 owner 确认，只允许向后兼容新增。
 3. **文档**：`01`–`05` 只读（改须 CN 单 + 评审）；`06`–`11`、README、STATUS、CHANGELOG 由 A 统一提交；B/C/D 通过 Issue 评论 / PR 建议提供素材。
 4. **测试**：各 owner 在 PR 内为本模块补单测/接口断言；05 的 43 条 TC 编号映射与 QA 汇总归 D；A 的 I-50 负责 TC 落地协调，不直接改 B/C 模块测试文件。
@@ -334,7 +334,7 @@ I-50 依赖 I-10~I-45 全部完成（W3 末 → W4 集成测试）
 | 分支 | 类型 | 来源 | 合并方向 | 说明 |
 | --- | --- | --- | --- | --- |
 | `main` | 主干（发布） | — | `develop` → PR → `main` | 里程碑 M4–M8 收口与答辩版本；受保护 |
-| `develop` | 集成分支 | `main` | 任务/模块 PR 合入 | 日常集成；受保护 |
+| `develop` | 集成分支 | `main` | 任务/模块 PR 合入（必须 PR + 1 review） | 日常集成；受保护（禁直接 push） |
 | `feature/infra`、`feature/user`、`feature/station`、`feature/task`、`feature/billing`、`feature/front`、`feature/qa`、`feature/docs` | 模块分区长期分支（8 条，与 `area:*` 标签一一对应） | `develop` | PR 合入 `develop` | 各 area 的集成/评审入口；任务分支从其切出，合并后自动删除 |
 | `feat/I-xx-<slug>`、`fix/I-xx-<slug>`、`docs/I-xx-<slug>`、`test/I-xx-<slug>` | 临时任务分支（一 Issue 一分支） | 所属 `feature/<area>` | PR 合回所属模块分支或 `develop` | PR 描述关联 Issue；合并后删除头分支 |
 
@@ -345,10 +345,12 @@ I-50 依赖 I-10~I-45 全部完成（W3 末 → W4 集成测试）
 | 分支 | 规则 | 实现 |
 | --- | --- | --- |
 | `main` | 禁止直接 push，必须 PR；需 **1 个 approving review**；过期 review 自动失效；需解决对话；禁止强推、禁止删除；`enforce_admins=false`（owner 紧急可绕过，日常不得使用） | Classic branch protection |
-| `develop` | 允许成员直接 push 集成；禁止强推、禁止删除；不强制 PR | Classic branch protection |
+| `develop` | 禁止直接 push，必须 PR；需 **1 个 approving review**；过期 review 自动失效；需解决对话；禁止强推、禁止删除；`enforce_admins=false`（owner 仅应急通道） | Classic branch protection |
 | `feature/*` | 禁止删除引用、禁止非快进 push；`enforcement=active`，包含 `refs/heads/feature/*` | Repository ruleset「feature 分区分支保护」 |
 
 - 仓库设置：`delete_branch_on_merge=true`（PR 合并后自动删除头分支）；
+- **`required_status_checks`**：待 I-05（CI：`mvn test`）落地后，在 `main` 与 `develop` 的保护中追加「`mvn test` 必过」；
+- **绕过规则**：仅 owner（YigariKalpas，仓库 admin）在 `enforce_admins=false` 下保留应急直推通道，事后必须在 Issue/CN 中补记；普通 collaborator（写权限）对 `main`/`develop` 的直推会被 GitHub 拒绝。任务分支（`feat/I-xx-…` 等）可自由 push，合并后自动删除。
 - 推荐 PR 流程：`feature/<area>` 切 `feat/I-xx-…` → 开发并 `scripts/mvn.ps1 test` → PR（模板 `.github/PULL_REQUEST_TEMPLATE.md`：关联 Issue、改动、验证方式、DoD 检查）→ 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`（1 人评审）。
 
 ### 8.3 标签（17 个，已创建）

@@ -721,6 +721,48 @@
 **回退点**：删除 I-06~I-08（CSV 与 GitHub）、移除 GitHub assignee、删除 `docs/11-飞书启动说明简稿.md`、还原 06 §2.5/§2.6 与相关计数、撤回 10 的数字更新；回到 CN-019 状态。
 
 ---
+
+### CN-021 · main / develop 推送限制收紧与团队约束补充
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-021 |
+| 日期 | 2026-12-18 |
+| 提出人 | 项目组 |
+| 类型 | 工程协作规范（分支保护） |
+| 状态 | 已实施 |
+
+**背景与动因**：`develop` 此前允许成员直接 push，与「PR 评审 + 口径冻结」的协作要求不一致；`main` 只保护了 PR 但需要把规则在团队约束中写清并配套 `develop` 同步限制。
+
+**变更内容**：
+
+1. **GitHub 分支保护收紧**（API 实测落地）：
+   - `main`：必须 PR + **1 个 approving review**（dismiss_stale_reviews=true）+ required_conversation_resolution=true；禁止强推（allow_force_pushes=false）、禁止删除（allow_deletions=false）；`enforce_admins=false`（owner 仅应急通道）；
+   - `develop`：由「允许直接 push」收紧为 **必须 PR + 1 个 approving review**（dismiss_stale_reviews=true）+ required_conversation_resolution=true；禁止强推、禁止删除；`enforce_admins=false`（owner 仅应急通道）；
+   - `feature/*` 维持 ruleset（deletion + non_fast_forward）；任务分支保持自由 push、合并后自动删除；
+   - 说明：`required_status_checks` 待 I-05（CI）落地后在 main/develop 追加 `mvn test` 必过；
+2. **团队约束文档补充**：
+   - `06 §2.5` 共同规则第 1 条：改写为「分支归属与推送限制」——main/develop 均禁止直接 push（PR + 1 review），feature/* 可推但禁强推/删除，任务分支合并后自动删除；
+   - `06 §8.1` develop 行注明「必须 PR + 1 review」；`06 §8.2` 更新 develop 保护规则，并补充「required_status_checks 待 I-05」「owner 应急通道 / collaborator 直推会被拒绝」两条说明；
+   - `README §7.1`、`docs/11 §1/§4`、`STATUS` 同步；
+3. 文档随 `8d90b34` 之后的提交推送并同步 `develop` 与 8 条 `feature/*` 分支。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01–05、07–10 | 不改 |
+| 06 §2.5、§8.1、§8.2 | 推送限制与规则说明补充 |
+| `README.md` §7.1、`docs/11-飞书启动说明简稿.md` §1/§4、`STATUS.md` | 规则同步 |
+| 远端 GitHub | `branches/main/protection` 与 `branches/develop/protection` 更新 |
+
+**不做的事**：不改需求/接口/界面文档；不更改 43 条 Issue 与 assignee；不引入 required status checks（待 I-05）。
+
+**验证方式**：GitHub API `GET /repos/YigariKalpas/SFT_project/branches/main/protection` 与 `.../develop/protection`：`required_pull_request_reviews.required_approving_review_count=1`、`allow_force_pushes=false`、`allow_deletions=false`、`required_conversation_resolution=true`、`enforce_admins=false`；再次核对 `rulesets` 含 `feature/*` 的 deletion + non_fast_forward；`README/06/11/STATUS` 文本一致。
+
+**回退点**：将 `develop` 保护恢复为 CN-015 的配置（不要求 PR、仅禁强推/禁删）；还原 06 §2.5/§8.1/§8.2、README、11、STATUS 文字；回到 CN-020 状态。
+
+---
 ## 3 变更流程（后续每次变更照此执行）
 
 1. **提出**：任何人（组员/评审/模拟用户反馈）发起变更请求，写清「问题现象 + 证据」。
