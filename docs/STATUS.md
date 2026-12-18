@@ -53,10 +53,11 @@
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456` 但登录未实现（`password_hash` 为占位，I-10 接入 bcrypt）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
-- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue 已发布**（4 关闭 / 44 open，不强制 assign）（I-00 #1 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（4 关闭 / 44 open；已按账号发派 36 条：A=YigariKalpas 19、C=Booooyy 9、D=zzih1205 8；B=Rayrayrayray35 12 条待邀请接受）（I-00 #1 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
 - **计划（CN-018/CN-022）**：团队 4 人 **A/B/C/D**（A 23.5 / B 20 / C 16 / D 18.5 人日，合计 78.0；48 条 Issue）；周期 **W1–W4（2026-12-15 → 2027-01-08）**；里程碑 M4 W1、M5 W2–W3 初、M6 W3、M7 W4 前半、M8 01-07~01-08；裁剪清单见 `06` §5.3；
 - **启动与口径冻结（CN-020，2026-12-18）**：I-06~I-08 启动/口径冻结（A，W1）；四人分工界限见 `06` §2.5；**接口口径（I-07）与写作口径（I-08）硬冻结时间：2026-12-19 24:00**（B/C/D 12-19 12:00 前确认）；飞书简稿见 `11`；
 - **回退强制分配与文档强化（CN-022，2026-12-18）**：**不强制 assign**（已清除全部 assignee；Issue 以主责代号 A/B/C/D 标注，成员认领后自行 assign 自己）；新增 I-63~I-67 文档校验与过程管理控制任务（A，W2–W3，3.5 d）；管理控制机制与模板见 `12-过程管理与质量控制.md`；
+- **账号发派与 DDL/口径冻结（CN-026，2026-12-18）**：分组 A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；36 条已 assign（B 12 条待邀请接受）；启动模块 DDL 细化：I-02 2026-12-18、I-01/I-03/I-05/I-20 2026-12-19、I-10 2026-12-20、I-63/I-64/I-66/I-67 2026-12-23、I-65 2026-12-29；**统一基本口径冻结 DDL：2026-12-18 24:00 生效**（20:00 前 #42/#43 确认；#41 汇总 @ 到个人）；
 - **启动项关闭与优先级（CN-023，2026-12-18）**：I-06/I-07/I-08 状态 open → closed（完成评论；口径 12-18 提前冻结生效）；新增 `prio:critical` 标签并标注三条；I-05/I-63/I-65/I-67 由 P1 → P0；Issue 48 条（4 关闭/44 open），剩余 **75.0 人日**（A 20.5 / B 20 / C 16 / D 18.5），W1 剩余 8.0；容量余量 -3.0（裁剪后保底 ≈66.0）。
 
 ## 5 待办（按优先级）

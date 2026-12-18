@@ -1,19 +1,19 @@
 id,title,labels,milestone,assignee,estimate_days,due,depends_on,acceptance
 I-00,[infra] 基本环境构建与自查：H2/MySQL 模式、脚本与种子数据,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,1,W1,,check-env PASS；12 条测试通过；H2 冒烟 6 项 PASS；README 环境需求已归纳（见 07 §3.6）
-I-01,[infra] 建库与种子数据：执行 schema.sql、准备测试数据,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,1,W1,I-00,MySQL 8 可连库并初始化（mysql-init.ps1）；6 个账号 + 2 驿站
-I-02,[infra] 统一响应与全局异常 + JWT 拦截器,"area:infra,type:feat,prio:P0",M4 骨架可运行,A,2,W1,I-01,Result/BizException/401/403 生效
-I-03,[infra] 配置项校验：派发/有效日/日薪/取件码参数,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,0.5,W1,I-01,改配置不改代码即生效
+I-01,[infra] 建库与种子数据：执行 schema.sql、准备测试数据,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,1,2026-12-19,I-00,MySQL 8 可连库并初始化（mysql-init.ps1）；6 个账号 + 2 驿站
+I-02,[infra] 统一响应与全局异常 + JWT 拦截器,"area:infra,type:feat,prio:P0",M4 骨架可运行,A,2,2026-12-18,I-01,Result/BizException/401/403 生效
+I-03,[infra] 配置项校验：派发/有效日/日薪/取件码参数,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,0.5,2026-12-19,I-01,改配置不改代码即生效
 I-04,[infra] 状态流水切面（status_flow）与操作日志,"area:infra,type:feat,prio:P1",M5 主链路贯通,A,1.5,W2,I-02,核销/结算/审核均有流水
-I-05,[infra] CI：mvn test + 构建脚本,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,1,W1,,每次推送自动跑测试
-I-06,[infra] 项目启动：启动会、协作基线与账号/看板确认,"area:infra,type:chore,prio:critical",M4 骨架可运行,A,0.5,W1,,启动会完成；4 人分工界限与口径冻结时间确认；不强制 assign（成员认领后自行 assign）；GitHub 看板/里程碑确认；飞书启动说明已发（见 11）
-I-07,[docs] 接口口径冻结：03 §2.3 / 04 §5.2 / 08 复核并评审签字,"area:docs,type:docs,prio:critical",M4 骨架可运行,A,1,W1,I-06,28 组接口路径/方法/字段/错误码/鉴权/幂等与 08 一致；B/C/D 评审确认；2026-12-19 24:00 冻结，之后变更走 CN 单；附加强化：I-67
-I-08,[docs] 写作口径冻结：术语/编号/模板/格式与写作规范,"area:docs,type:docs,prio:critical",M4 骨架可运行,A,0.5,W1,I-06,术语表/编号规则/状态名/金额时间格式/图表引用/模板与修订历史规范完成；B/C/D 评审确认；2026-12-19 24:00 冻结；附加强化：I-63/I-64/I-66（W2）、I-65（W3）
-I-10,[user] 注册/登录 + 密码 bcrypt + JWT 签发,"area:user,type:feat,prio:P0",M4 骨架可运行,C,2,W1,I-02,TC-U-01~04
+I-05,[infra] CI：mvn test + 构建脚本,"area:infra,type:chore,prio:P0",M4 骨架可运行,A,1,2026-12-19,,每次推送自动跑测试
+I-06,[infra] 项目启动：启动会、协作基线与账号/看板确认,"area:infra,type:chore,prio:critical",M4 骨架可运行,A,0.5,2026-12-18,,启动会完成；4 人分工界限与口径冻结时间确认；不强制 assign（成员认领后自行 assign）；GitHub 看板/里程碑确认；飞书启动说明已发（见 11）
+I-07,[docs] 接口口径冻结：03 §2.3 / 04 §5.2 / 08 复核并评审签字,"area:docs,type:docs,prio:critical",M4 骨架可运行,A,1,2026-12-18,I-06,28 组接口路径/方法/字段/错误码/鉴权/幂等与 08 一致；B/C/D 评审确认；2026-12-19 24:00 冻结，之后变更走 CN 单；附加强化：I-67
+I-08,[docs] 写作口径冻结：术语/编号/模板/格式与写作规范,"area:docs,type:docs,prio:critical",M4 骨架可运行,A,0.5,2026-12-18,I-06,术语表/编号规则/状态名/金额时间格式/图表引用/模板与修订历史规范完成；B/C/D 评审确认；2026-12-19 24:00 冻结；附加强化：I-63/I-64/I-66（W2）、I-65（W3）
+I-10,[user] 注册/登录 + 密码 bcrypt + JWT 签发,"area:user,type:feat,prio:P0",M4 骨架可运行,C,2,2026-12-20,I-02,TC-U-01~04
 I-11,[user] 资料维护与地址簿 CRUD,"area:user,type:feat,prio:P0",M5 主链路贯通,C,1.5,W2,I-10,TC-U-05
 I-12,[user] 勤工助学申请 + 站长审核（并发控制）,"area:user,type:feat,prio:P0",M5 主链路贯通,C,2,W2,I-10,TC-U-06~08
 I-13,[user] 排班与可接单判定,"area:user,type:feat,prio:P0",M5 主链路贯通,C,1.5,W3,I-12,排班后可见、未审核不可接单
 I-14,[front] 登录、我的、地址簿、骑手申请与审核页,"area:front,type:feat,prio:P1",M5 主链路贯通,D,2.5,W2,I-10..I-12,浏览器走通 U-01~U-03
-I-20,[station] 单条入库 + 拒小件/超重校验,"area:station,type:feat,prio:P0",M4 骨架可运行,B,1.5,W1,I-01,TC-W-01、TC-O-02/03
+I-20,[station] 单条入库 + 拒小件/超重校验,"area:station,type:feat,prio:P0",M4 骨架可运行,B,1.5,2026-12-19,I-01,TC-W-01、TC-O-02/03
 I-21,[station] CSV 批量导入与错误清单,"area:station,type:feat,prio:P1",M5 主链路贯通,B,2,W2,I-20,TC-W-02~04
 I-22,[station] 库位推荐与上架（事务 + 唯一占用）,"area:station,type:feat,prio:P0",M5 主链路贯通,B,2,W3,I-20,TC-W-05/06
 I-23,[station] 取件码生成、哈希校验与失败限流,"area:station,type:feat,prio:P0",M5 主链路贯通,B,2,W3,I-22,TC-W-07~09
@@ -42,8 +42,8 @@ I-54,[qa] 验收脚本与种子数据（一键演示）,"area:qa,type:test,prio:
 I-60,[docs] CHANGELOG/STATUS 更新 + 答辩材料,"area:docs,type:docs,prio:P1",M7 测试通过,A,2,W3,,台账与正文一致
 I-61,[docs] 部署说明与 README 收口,"area:docs,type:docs,prio:P1",M7 测试通过,A,1,W3,,新机按说明可跑
 I-62,[docs] 导出 Word/PDF 与最终归档,"area:docs,type:docs,prio:P1",M8 验收交付,A,1,W4,"I-60,I-61",export 为最终版
-I-63,[docs] 文档自动检查脚本 check-docs：术语/编号/链接/图片/CN 校验,"area:docs,type:chore,prio:P0",M5 主链路贯通,A,1,W2,I-08,check-docs.ps1 可运行：校验 01–12 必需章节/术语黑名单与必需词/编号唯一/链接与图片存在/CN 唯一；PASS/FAIL；失败 exit 1；建议接入 I-05 CI
-I-64,[docs] 评审记录、评审检查单与缺陷/周报模板（过程管理控制）,"area:docs,type:docs,prio:P0",M5 主链路贯通,A,0.5,W2,I-06,docs/12 §5 模板齐（REV/DEF/SQA/周报/风险）；W2 至少 1 份评审记录实例
-I-65,[docs] 过程度量脚本 metrics：Issue/TODO/测试/TC/周工作量统计,"area:docs,type:chore,prio:P0",M6 计酬与仓配完成,A,0.5,W3,I-05,metrics.ps1 输出 Issue 状态/按人分布、TODO(I-xx) 数、测试数、TC 覆盖、周工作量；结果写入 STATUS 度量段
-I-66,[docs] 质量门禁 Gate（M4–M8）与 SQA 审计检查单,"area:docs,type:docs,prio:P0",M5 主链路贯通,A,0.5,W2,I-64,docs/12 §3/§4/§5.3 落地；M4–M8 每个 Gate 有 REV 结论与 SQA 审计记录；不符合项有整改 Issue
-I-67,[docs] 接口-文档一致性脚本：Controller 路由 ↔ 08 §7 ↔ 03 §2.3 ↔ 04 DTO,"area:docs,type:chore,prio:P0",M5 主链路贯通,A,1,W2,I-07,check-api-doc.ps1 扫描 Controller 映射与 08 §7 清单、03 §2.3 编号、04 DTO 名并输出差异报告；冻结后清单变更走 CN
+I-63,[docs] 文档自动检查脚本 check-docs：术语/编号/链接/图片/CN 校验,"area:docs,type:chore,prio:P0",M5 主链路贯通,A,1,2026-12-23,I-08,check-docs.ps1 可运行：校验 01–12 必需章节/术语黑名单与必需词/编号唯一/链接与图片存在/CN 唯一；PASS/FAIL；失败 exit 1；建议接入 I-05 CI
+I-64,[docs] 评审记录、评审检查单与缺陷/周报模板（过程管理控制）,"area:docs,type:docs,prio:P0",M5 主链路贯通,A,0.5,2026-12-23,I-06,docs/12 §5 模板齐（REV/DEF/SQA/周报/风险）；W2 至少 1 份评审记录实例
+I-65,[docs] 过程度量脚本 metrics：Issue/TODO/测试/TC/周工作量统计,"area:docs,type:chore,prio:P0",M6 计酬与仓配完成,A,0.5,2026-12-29,I-05,metrics.ps1 输出 Issue 状态/按人分布、TODO(I-xx) 数、测试数、TC 覆盖、周工作量；结果写入 STATUS 度量段
+I-66,[docs] 质量门禁 Gate（M4–M8）与 SQA 审计检查单,"area:docs,type:docs,prio:P0",M5 主链路贯通,A,0.5,2026-12-23,I-64,docs/12 §3/§4/§5.3 落地；M4–M8 每个 Gate 有 REV 结论与 SQA 审计记录；不符合项有整改 Issue
+I-67,[docs] 接口-文档一致性脚本：Controller 路由 ↔ 08 §7 ↔ 03 §2.3 ↔ 04 DTO,"area:docs,type:chore,prio:P0",M5 主链路贯通,A,1,2026-12-23,I-07,check-api-doc.ps1 扫描 Controller 映射与 08 §7 清单、03 §2.3 编号、04 DTO 名并输出差异报告；冻结后清单变更走 CN

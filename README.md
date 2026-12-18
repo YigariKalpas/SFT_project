@@ -142,7 +142,7 @@ SFT_project/
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （40 条 Issue，含 I-00）
-│  ├─ CHANGELOG.md                （CN-001..CN-025）
+│  ├─ CHANGELOG.md                （CN-001..CN-026）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 └─ code/
@@ -190,7 +190,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 
 - 标签（18 个）：`area:*`×8（infra/user/station/task/billing/front/qa/docs）、`type:*`×5（feat/test/docs/chore/bug）、`prio:*`×4（**`prio:critical`（P0 之上）**、P0/P1/P2）、`blocked`；
 - 里程碑（5 个）：M4 骨架可运行、M5 主链路贯通、M6 计酬与仓配完成、M7 测试通过、M8 验收交付；
-- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48）；**I-00/I-06/I-07/I-08 共 4 条已关闭**，其余 44 条 open；**启动/口径 3 条已关闭并标 `prio:critical`（新增标签，P0 之上），I-05/I-63/I-65/I-67 提升为 P0**；**不强制 assign**：Issue 以主责代号 A/B/C/D 标注，认领后自行在 GitHub assign 自己（已清除此前强制 assign）；编号 ↔ `#` 对照表见 `docs/06` §8.5；
+- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48）；**I-00/I-06/I-07/I-08 共 4 条已关闭**，其余 44 条 open；**启动/口径 3 条已关闭并标 `prio:critical`（新增标签，P0 之上），I-05/I-63/I-65/I-67 提升为 P0**；**账号映射（2026-12-18）**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；已 assign 36 条（A 19/C 9/D 8），B 12 条待 Rayrayrayray35 接受邀请后补；启动模块 DDL 细化与统一基本口径冻结（DDL 2026-12-18 24:00）见 #41/#42/#43 评论与 `docs/13`；编号 ↔ `#` 对照表见 `docs/06` §8.5；
 - **2026-12-15 调整**：团队 4 人代号 **A/B/C/D**（原 6 角色合并）、截止 **W1–W4（DDL 2027-01-08）**，已同步到 40 条 Issue 正文与 5 个里程碑描述（详见 `docs/06` §2/§5、CN-018）。
 
 ## 8 文档索引
@@ -202,7 +202,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 | `docs/03-概要设计规约.md` | 模块化单体、28 接口、ER 与 14 张表、错误码；§2.6 已与 `schema.sql` 对齐 |
 | `docs/04-详细设计规约.md` | 类设计 + §5 实现细节（Mapper SQL、DTO/VO、定时任务与事务、配置、Controller 映射） |
 | `docs/05-测试规约.md` | GB/T 8567 骨架、43 条 TC、并发幂等汇总、追踪矩阵 |
-| `docs/06-实施计划与Issue分工.md` | **4 人（A/B/C/D）分工界限（§2.5，不强制 assign）、口径冻结时间（§2.6：接口/写作 12-19 24:00 冻结）**、48 条 Issue、里程碑 M4–M8、**DDL W1–W4（2026-12-15 → 2027-01-08）** |
+| `docs/06-实施计划与Issue分工.md` | **4 人（A/B/C/D）分工界限（§2.5，不强制 assign）、口径冻结时间（§2.6：统一基本口径冻结 DDL 2026-12-18 24:00；20:00 前确认）**、48 条 Issue、里程碑 M4–M8、**DDL W1–W4（2026-12-15 → 2027-01-08）** |
 | `docs/07-I-00-环境构建与自查.md` | **I-00 归档**：环境基线、实测输出、产物清单、启动与自查命令、**自查要求 DoD**、已知限制 |
 | `docs/08-接口约束规约.md` | **接口约束**：统一响应/错误码/HTTP 映射、校验与枚举、鉴权、28 组接口状态与文件对照、幂等与并发、变更流程 |
 | `docs/09-界面设计规约.md` | **界面设计**：设计系统/组件对照、导航与路由、21 页页面设计（含原型截图）、交互弹窗、错误码映射、响应式与可访问性、原型与导出 |
@@ -213,7 +213,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（关联 Issue / 改动 / 验证�
 | `docs/14-四人职责分工表（微信复制版）.md` | **四人职责划分**：A/B/C/D 负责模块、目录、接口编号、数据表、分支、Issue（48 条明细）、不碰/评审、决策边界；§1 微信直接复制版（纯文本） |
 | `docs/ui/界面原型.html` | 可点击界面原型（学生/骑手/站长三视图；hash 路由 `#/login`、`#/s-home`、`#/r-dispatch`、`#/st-inbound` 等） |
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
-| `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；**不强制 assign**：认领后自行在 GitHub assign 自己） |
+| `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
 | `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单）/ 阶段快照 |
 
 ## 9 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
