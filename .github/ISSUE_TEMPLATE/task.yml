@@ -1,0 +1,57 @@
+name: 任务 / 需求 Issue
+description: 按 docs/15 §3.1 提交开发/文档/测试任务；标题格式 [area] 动作：对象
+title: "[area] 动作：对象"
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请阅读 `docs/15-PR与Issue提交反馈规范.md` §3.1。正文首行保留「Issue 编号 / 主责 / 预估 / 截止 / 依赖」；新编号由 A 分配。
+  - type: input
+    id: issue-meta
+    attributes:
+      label: Issue 编号与元信息（必填）
+      description: I-xx ｜ 主责：A/B/C/D ｜ 预估：x 人日 ｜ 截止：日期 ｜ 依赖：I-xx
+      placeholder: "I-xx ｜ 主责：A ｜ 预估：1 人日 ｜ 截止：2026-12-xx ｜ 依赖：—"
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景与目标（必填）
+      description: 解决什么问题/交付什么；关联 UC、接口编号 (n)、表、TC、文档章节
+      placeholder: "问题：…；目标：…；关联：UC-O-02 / 03 §2.3(15) / TC-W-01"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围（做 / 不做）（必填）
+      description: 明确交付边界与不做项，避免范围蔓延
+      placeholder: "- 做：…\n- 不做：…"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准（必填，至少 1 条可验证）
+      description: 写清命令 / TC / 可观察结果
+      placeholder: "- [ ] 标准 1：…（验证：命令 / TC-xx）\n- [ ] 标准 2：…"
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: 依赖与风险（必填）
+      description: 前置 Issue/PR、外部依赖、阻塞条件、风险与应对；无则写「无」
+      placeholder: "依赖：…；风险：…"
+    validations:
+      required: true
+  - type: textarea
+    id: refs
+    attributes:
+      label: 参考文档与关联人（必填）
+      description: 文档章节 + @ 主责/协作人
+      placeholder: "03 §2.3(15)、08 §4、05 TC-W-01；@YigariKalpas"
+    validations:
+      required: true

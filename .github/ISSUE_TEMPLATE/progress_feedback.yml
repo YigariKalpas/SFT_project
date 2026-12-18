@@ -1,0 +1,77 @@
+name: 进展 / 阻塞 / 完成反馈
+description: 按 docs/15 §3.2–§3.4 写 Issue 反馈；可复制内容到已有 Issue 评论，或新建反馈单
+title: "[feedback] 关联 I-xx：<进行中|已完成|阻塞>"
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        按 `docs/15 §3.2`：状态、本轮完成（逐条对应验收标准）、证据、未完成/偏差、阻塞与支持、下一步、口径/文档影响、自检，缺项退回。
+  - type: input
+    id: related-issue
+    attributes:
+      label: 关联 Issue（必填）
+      description: I-xx / #N（主责与当前状态）
+      placeholder: "I-xx / #N；主责：A；当前状态：进行中"
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: 状态（必填）
+      options:
+        - 进行中
+        - 已完成
+        - 阻塞
+        - 风险
+        - 口径争议
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 本轮完成 / 未完成（必填，对应验收标准逐条写）
+      description: 已完成哪些验收标准；未完成什么与原因
+      placeholder: "验收标准 1：完成（…）\n验收标准 2：未完成（原因…）"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据（必填）
+      description: commit/PR、测试输出、TC、截图、接口响应/冒烟输出
+      placeholder: "PR #n（commit abc1234）；mvn.ps1 test tests=14 failures=0；TC-xx 通过"
+    validations:
+      required: true
+  - type: textarea
+    id: blocker
+    attributes:
+      label: 阻塞与需要的支持（必填；无则写「无」）
+      description: 被谁/哪条 Issue/PR 阻塞、已尝试、影响、需要谁在何时前做什么；有阻塞请打 blocked 标签并 @ 到人
+      placeholder: "无 / @账号：需要…，期望 2026-12-xx 前解除；影响…"
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: 下一步与计划（必填）
+      description: 动作 + @负责人 + 具体日期/时点；最多 3 条
+      placeholder: "@Booooyy：完成 I-10 登录接口（2026-12-20 前）"
+    validations:
+      required: true
+  - type: textarea
+    id: caliber
+    attributes:
+      label: 口径 / 文档影响（必填）
+      description: 是否涉及 CN 单、接口/表/错误码/写作口径；需同步的文档章节
+      placeholder: "无 / CN-xxx；同步 03 §…、08 §…"
+    validations:
+      required: true
+  - type: textarea
+    id: dod
+    attributes:
+      label: 自检 / 关闭说明（必填）
+      description: 对照 06 §3.4 四条 DoD；若为完成/关闭反馈，写遗留项、后续 Issue、关闭人/时间
+      placeholder: "DoD：代码合并/TC/接口表一致/PR 写验证；遗留：I-xx；关闭人：@…"
+    validations:
+      required: true

@@ -1,7 +1,7 @@
 # 06 实施计划、Issue 分工与 DDL（截止）规划
 
 > 依据：`01-需求规约.md`（v2.0 冻结）、`02-需求分析规约.md`、`03-概要设计规约.md`、`04-详细设计规约.md`、`05-测试规约.md`
-> 现状：01–12 文档完成；代码骨架 74 个 Java 文件（I-00 第二轮已补全 28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器 + 定时入口，Service 实现以 `TODO(I-xx)` 占位）；**I-00 环境构建已完成**（H2 + MySQL 8 + 自查脚本，12 tests / 冒烟 6 项 PASS）；**团队 4 人（A/B/C/D），DDL 2027-01-08（W1–W4）**；**2026-12-18：新增 I-06~I-08（启动/口径冻结）与 I-63~I-67（文档校验与过程管理控制，见 `12`）；共 48 条 Issue；账号已按主责发派（A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，B 的 12 条待邀请接受后补）；当前 2 closed / 46 open（I-07/I-08 于 CN-027 重新打开，待 2026-12-18 24:00 冻结后关闭）**
+> 现状：01–15 文档完成；代码骨架 74 个 Java 文件（I-00 第二轮已补全 28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器 + 定时入口，Service 实现以 `TODO(I-xx)` 占位）；**I-00 环境构建已完成**（H2 + MySQL 8 + 自查脚本，12 tests / 冒烟 6 项 PASS）；**团队 4 人（A/B/C/D），DDL 2027-01-08（W1–W4）**；**2026-12-18：新增 I-06~I-08（启动/口径冻结）与 I-63~I-67（文档校验与过程管理控制，见 `12`）；共 48 条 Issue；账号已按主责发派（A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，B 的 12 条待邀请接受后补）；当前 2 closed / 46 open（I-07/I-08 于 CN-027 重新打开，待 2026-12-18 24:00 冻结后关闭）；**15-PR与Issue提交反馈规范（CN-028）**
 > 用途：把剩余开发工作拆成可领取的 Issue，明确**谁做、依赖谁、哪天交、验收看哪条 TC**
 
 ## 0 口径说明
@@ -92,11 +92,11 @@
 
 > 原则：**主责唯一、边界清晰、可交叉阅读不可越界修改**。任何人可读全仓库；**修改**限本人名下目录/模块；跨边界改动走 PR + owner 复核。**账号映射（2026-12-18 团队确认）**：**A = YigariKalpas、B = Rayrayrayray35、C = Booooyy、D = zzih1205**；48 条 Issue 已按主责 assign（A 19 条、C 9 条、D 8 条成功；**B 的 12 条待 @Rayrayrayray35 接受协作者邀请后补 assign**）；确需调整由 A 改 assign 并在 #41 公示；逐条 @ 提醒见 #41/#42/#43 与各任务 Issue 评论。
 >
-> **职责分工表（微信复制版）见 `14-四人职责分工表（微信复制版）.md`**：§1 可整段复制发微信群（纯文本），§2 为表格版（职责总表 / Issue 明细 / 周内分布），§3 文件归属速查，§4 决策与审批边界。
+> **职责分工表（微信复制版）见 `14-四人职责分工表（微信复制版）.md`**：§1 可整段复制发微信群（纯文本），§2 为表格版（职责总表 / Issue 明细 / 周内分布），§3 文件归属速查，§4 决策与审批边界；**PR/Issue 提交与反馈最小要素见 `15-PR与Issue提交反馈规范.md`（缺项退回）**。
 
 | 代号 | 独占修改范围（谁写归谁） | 明确不碰（只读/提 Issue） | 跨边界交接与评审 |
 | --- | --- | --- | --- |
-| **A** | `docs/` 全部文档（01–14、CHANGELOG、STATUS、README）、`docs/export/`、`docs/ui/`、`docs/图片/`、`docs/records/`；`code/scripts/`；`code/pom.xml`；`code/src/main/resources/application*.yml`、`schema*.sql`、`data-*.sql`；`code/src/main/java/com/didian/common/**`、`config/**`；`.github/**`；`src/test/java/com/didian/ApiContractTest.java`、`EnvSmokeTest.java`；I-32 算法实现文件 | B/C/D 的模块业务实现（task/station/user/billing/notify 源码）；`code/frontend/**`；D 的 QA 测试目录 | B/C/D 的 PR 由 A 批准（`main` 合入需 1 review）；A 的 PR 由 B/C/D 任一 review。表/字段/种子变更由 A 统一提交（B/C/D 提需求 + 影响面） |
+| **A** | `docs/` 全部文档（01–15、CHANGELOG、STATUS、README）、`docs/export/`、`docs/ui/`、`docs/图片/`、`docs/records/`；`code/scripts/`；`code/pom.xml`；`code/src/main/resources/application*.yml`、`schema*.sql`、`data-*.sql`；`code/src/main/java/com/didian/common/**`、`config/**`；`.github/**`；`src/test/java/com/didian/ApiContractTest.java`、`EnvSmokeTest.java`；I-32 算法实现文件 | B/C/D 的模块业务实现（task/station/user/billing/notify 源码）；`code/frontend/**`；D 的 QA 测试目录 | B/C/D 的 PR 由 A 批准（`main` 合入需 1 review）；A 的 PR 由 B/C/D 任一 review。表/字段/种子变更由 A 统一提交（B/C/D 提需求 + 影响面） |
 | **B** | `code/src/main/java/com/didian/station/**`（**全部**）；`code/src/main/java/com/didian/task/**`（**除 I-32 算法文件**：A 实现，B 复核）；`src/test/java/com/didian/station/**`、`task/DispatchServiceTest.java` 及 task 模块单测 | user/billing/notify 源码；common/config、pom/yml、schema/种子、scripts；`code/frontend/**`；文档正文（可评论/提 PR 建议，A 提交） | 跨模块调用只走对方 Service 公开方法（不改对方源码）；I-32 的 A PR 由 B 复核；测试数据/种子缺由 B 提给 A；接口字段疑问以 `08` 为准、变更走 CN（A 批准） |
 | **C** | `code/src/main/java/com/didian/user/**`；`billing/**`；`notify/**`；`src/test/java/com/didian/user/**`、`billing/**`（`WorkdayServiceTest` 归 C 维护，A 可加 API 级断言） | station/task 源码；common/config、pom/yml、schema/种子、scripts；`code/frontend/**`；文档正文 | 金额/有效日口径变更 = C 提 CN + A 复核；登录成功后 **通知 A 把 `didian.auth.enabled` 改 true 并删过渡参数**（C 不改 yml）；表/种子由 A 改 |
 | **D** | `code/frontend/**`（新建：Vue 3 + Vite + Element Plus）；`docs/图片/ui/**`（新截图）；QA 产物：`src/test/java/com/didian/qa/**`（新建，集成/并发/回归测试）、`05` TC 映射与测试报告素材 | **Java 业务源码**（只读；问题提 Issue `type:bug` 给 owner，附最小复现）；后端配置/表/种子；文档正文 | 前端接口按 `08` 契约、页面按 `09` 原型，不等后端（mock 先行）；后端字段/错误码不一致 → 提 Issue 给对应 owner（B/C）并抄 A；PR 需 A 批准 |
@@ -104,10 +104,11 @@
 **共同规则**：
 1. **分支归属与推送限制**：任务分支从对应 `feature/<area>` 切出（`infra`/`docs`→A；`station`/`task`→B；`user`/`billing`→C；`front`/`qa`→D），PR 合回所属分支或 `develop`；**`main` 与 `develop` 均禁止直接 push，必须走 PR + 1 个 approving review**（`main` 另需解决对话）；里程碑收口 `develop → PR → main`；`feature/*` 与任务分支可自由 push（`feature/*` 由 ruleset 禁删/禁非快进；任务分支合并后自动删除）；任何分支禁止强推（详见 §8.2）。
 2. **接口/字段/表/错误码**：以 `03 §2.3`、`04 §5.2/§5.5`、`08` 为唯一契约；2026-12-18 24:00 冻结后变更只走 **CN 单** + A 批准 + 影响 owner 确认，只允许向后兼容新增。
-3. **文档**：`01`–`05` 只读（改须 CN 单 + 评审）；`06`–`11`、README、STATUS、CHANGELOG 由 A 统一提交；B/C/D 通过 Issue 评论 / PR 建议提供素材。
+3. **文档**：`01`–`05` 只读（改须 CN 单 + 评审）；`06`–`15`、README、STATUS、CHANGELOG 由 A 统一提交；B/C/D 通过 Issue 评论 / PR 建议提供素材。
 4. **测试**：各 owner 在 PR 内为本模块补单测/接口断言；05 的 43 条 TC 编号映射与 QA 汇总归 D；A 的 I-50 负责 TC 落地协调，不直接改 B/C 模块测试文件。
 5. **阻塞升级**：阻塞超过 4 小时 → 站会上说并在 Issue 打 `blocked` 标签；涉及需求/口径的争议 → A 决定并开 CN 单；不得静默改口径。
 6. **不越界判定**：PR 修改了非本人范围的文件且未获对应 owner 在 PR 中确认 → A 不予批准（先补 review 再合）。
+7. **PR/Issue 反馈最小要素**：PR 提交按 `15 §2.3` 的 P1–P10、PR 评审按 §2.6 的 R1–R8、Issue 进展/阻塞/完成/缺陷反馈按 §3.2–§3.5 的 F1–F8 / B1–B7；缺项由评审退回；模板见 `.github/`。
 
 ### 2.6 口径冻结时间与规则（接口 + 写作，硬约束）
 
@@ -161,17 +162,27 @@
 
 ### 3.4 Issue 完成定义（DoD）
 
-每条 Issue 必须满足 4 条才算关闭：
+每条 Issue 必须满足 5 条才算关闭：
 
 1. 代码合并到 `main`，`mvn test` 全绿；
 2. 对应 TC 编号（见 §4「验收」列）已实现或已手工验证通过；
 3. 涉及接口的，已与 03 §2.3 编号对齐；涉及表的，与 `schema.sql` 一致；
 4. PR 描述里写了「怎么验证」（命令 / 测试类 / 页面路径）。
+5. 按 `15` 填写 PR 描述/评审评论/Issue 反馈的最小要素（缺项退回；完成/关闭反馈见 `15 §3.4`）。
 
 ### 3.5 关联与引用
 
 - 每条 Issue 在正文写：`关联用例：O-02`、`关联 TC：TC-O-04~09`、`关联章节：03 §2.3(13)(14)`；
 - 依赖写 `depends on #I-xx`，未完成不得领取。
+
+### 3.6 PR 提交与 Issue 反馈最小要素（CN-028）
+
+详见 `15-PR与Issue提交反馈规范.md`：
+
+- **PR 提交**（15 §2.3）：P1 关联 Issue、P2 背景与目标、P3 改动内容、P4 验证证据、P5 影响面、P6 口径/CN、P7 风险与回退、P8 评审责任、P9 后续与限制、P10 质量与安全；标题 `<type>(<area>): <动作> (I-xx)`；
+- **PR 评审评论**（15 §2.6）：R1 结论、R2 位置、R3 严重度、R4 问题与依据、R5 期望修复与验证、R6 责任人与截止、R7 复审要求、R8 已核对证据（通过也要写）；禁止只写 LGTM；
+- **Issue 新建/反馈**（15 §3.1–§3.6）：新建至少 I1–I7；进展反馈 F1–F8（状态/完成/证据/未完成/阻塞/下一步/口径/自检）；阻塞、完成关闭、缺陷 B1–B7、提问/争议各有最小要素；
+- **模板**：`.github/PULL_REQUEST_TEMPLATE.md`、`.github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml`；缺项由评审退回（Request changes）。
 
 ---
 
@@ -362,7 +373,7 @@ I-50 依赖 I-10~I-45 全部完成（W3 末 → W4 集成测试）
 - **`required_status_checks`**：待 I-05（CI：`mvn test`）落地后，在 classic branch protection 与 ruleset「main/develop 分支保护」中同步追加「`mvn test` 必过」；当前两处均未启用；
 - **绕过规则**：仅 owner（YigariKalpas，仓库 admin）作为应急通道：classic protection 为 `enforce_admins=false`，ruleset 的 bypass_actors 为 RepositoryRole admin（actor_id 5，bypass_mode=always）；事后必须在 Issue/CN 中补记；普通 collaborator（写权限）对 `main`/`develop` 的直推会被 GitHub 拒绝。任务分支（`feat/I-xx-…` 等）可自由 push，合并后自动删除。
 - **规则叠加**：`main`/`develop` 同时受 classic branch protection 与 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」约束；`feature/*` 由「feature 分区分支保护」ruleset 约束；`delete_branch_on_merge=true`。
-- 推荐 PR 流程：`feature/<area>` 切 `feat/I-xx-…` → 开发并 `scripts/mvn.ps1 test` → PR（模板 `.github/PULL_REQUEST_TEMPLATE.md`：关联 Issue、改动、验证方式、DoD 检查）→ 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`（1 人评审）。
+- 推荐 PR 流程：`feature/<area>` 切 `feat/I-xx-…` → 开发并 `scripts/mvn.ps1 test` → PR（模板 `.github/PULL_REQUEST_TEMPLATE.md`：关联 Issue、改动、验证方式、DoD 检查）→ 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`（1 人评审）。PR 必填要素见 `15 §2.3`，模板已同步 `.github/PULL_REQUEST_TEMPLATE.md`。
 
 ### 8.3 标签（18 个，已创建）
 
