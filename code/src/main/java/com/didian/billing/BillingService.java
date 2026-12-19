@@ -13,6 +13,9 @@ import java.util.List;
  */
 @Service
 public class BillingService {
+    private static final List<BigDecimal> ALLOWED_PRICES = List.of(
+            BigDecimal.valueOf(3), BigDecimal.valueOf(5), BigDecimal.valueOf(6),
+            BigDecimal.valueOf(8), BigDecimal.TEN);
 
     private final PricingRuleMapper rules;
 
@@ -32,10 +35,17 @@ public class BillingService {
                 if (hit == null || r.tierNo < hit.tierNo) hit = r;
             }
         }
-        if (hit == null) throw new BizException(ErrorCode.BAD_PARAM, "未匹配到计费档位，请检查件型/距离/易损条件");
+        // 非法价格的专用错误码待确认，暂复用无可用档位的异常路径。
+        if (hit == null || !isAllowedPrice(hit.tierPrice)) {
+            throw new BizException(ErrorCode.BAD_PARAM, "未匹配到计费档位，请检查件型/距离/易损条件");
+        }
         QuoteVO v = new QuoteVO();
         v.tierNo = hit.tierNo;
-        v.price = hit.tierPrice == null ? BigDecimal.ZERO : hit.tierPrice;
+        v.price = hit.tierPrice;
         return v;
+    }
+
+    private static boolean isAllowedPrice(BigDecimal price) {
+        return price != null && ALLOWED_PRICES.stream().anyMatch(p -> p.compareTo(price) == 0);
     }
 }
