@@ -62,6 +62,8 @@
 - **启动项关闭与优先级（CN-023，2026-12-18）**：I-06/I-07/I-08 状态 open → closed（完成评论；口径 12-18 提前冻结生效）；新增 `prio:critical` 标签并标注三条；I-05/I-63/I-65/I-67 由 P1 → P0；当时 Issue 48 条（4 关闭/44 open），剩余 75.0 人日，W1 剩余 8.0，容量余量 -3.0（裁剪后保底 ≈66.0）；后经 CN-027 更正，见下。
 - **分支规则与 Issue 状态（CN-027，2026-12-18）**：`main`/`develop` 新增 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（id 29889398：deletion、non_fast_forward、pull_request 1 approval / dismiss stale / thread resolution；RepositoryRole admin bypass_mode=always）；I-07(#42)/I-08(#43) 由 closed → open（待今晚 24:00 冻结后关闭）；I-06(#41) 保持 closed；现为 **2 closed / 46 open**，剩余 **76.5 人日**（A 22.0 / B 20 / C 16 / D 18.5），W1 9.5，容量余量 -4.5（裁剪后保底 ≈67.5）。
 
+- **启动反馈盘点与再次提醒（CN-029，2026-12-19）**：C @Booooyy 已在 #43（4 项必须修改 + 1 项建议）、#7（4 项协助请求 + 本地 17 测试通过/真实 bcrypt 待接入）、#27（I-40 计价 3 问）反馈；B @Rayrayrayray35 **无反馈**（协作者邀请仍 pending，12 条 Issue 未 assign）；D @zzih1205 **无反馈**；A 尚未逐条回复 C。已在 #41 发汇总评论，并在 #42/#43/#12/#11/#33 再次 @Rayrayrayray35、@zzih1205（要求 2026-12-19 18:00 前回复）。冻结 DDL 2026-12-18 24:00 已过，#42/#43 仍待确认/处理；Issue 仍 2 closed / 46 open（本次未改状态/标签/assignee）。
+
 ## 5 待办（按优先级）
 
 1. **I-10/I-14**：登录（bcrypt + JWT 签发）+ 开启 `AuthInterceptor`（移除过渡参数）+ 前端骨架与登录页；
