@@ -1,6 +1,8 @@
 package com.didian.user;
 
+import com.didian.common.ErrorCode;
 import com.didian.common.Result;
+import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,5 +25,10 @@ public class AuthController {
     @PostMapping("/login")
     public Result<LoginVO> login(@Valid @RequestBody LoginDTO d) {
         return Result.ok(auth.login(d));
+    }
+    @ExceptionHandler(LoginAttempts.Locked.class)
+    public ResponseEntity<Result<Void>> locked(LoginAttempts.Locked e) {
+        return ResponseEntity.status(429).header("Retry-After", Long.toString(e.seconds))
+                .body(Result.fail(ErrorCode.BAD_PARAM, "登录已锁定，请在 " + e.seconds + " 秒后重试"));
     }
 }

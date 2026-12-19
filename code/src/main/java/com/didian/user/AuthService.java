@@ -3,36 +3,68 @@ package com.didian.user;
 import com.didian.common.BizException;
 import com.didian.common.ErrorCode;
 import com.didian.config.JwtUtil;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 认证服务骨架：注册/登录签名保留，bcrypt 与 JWT 签发逻辑属 I-10。 */
+import java.util.Optional;
+
 @Service
 public class AuthService {
-
     private final UserMapper users;
     private final JwtUtil jwt;
+    private final Optional<PasswordHasher> passwords;
+    private final LoginAttempts attempts = new LoginAttempts();
 
-    public AuthService(UserMapper users, JwtUtil jwt) {
+    public AuthService(UserMapper users, JwtUtil jwt, Optional<PasswordHasher> passwords) {
         this.users = users;
         this.jwt = jwt;
+        this.passwords = passwords;
+    }
+
+    private PasswordHasher hasher() {
+        return passwords.orElseThrow(() ->
+                new BizException(ErrorCode.SYSTEM_ERROR, "密码服务暂不可用"));
     }
 
     @Transactional
     public Long register(RegisterDTO d) {
-        if (users.byName(d.username) != null) {
-            throw new BizException(ErrorCode.BAD_PARAM, "用户名已存在");
+        // 骑手需审核，管理权限不能由公开注册自行授予。
+        if (d.role != null && !"STUDENT".equals(d.role)) {
+            throw new BizException(ErrorCode.BAD_PARAM, "公开注册仅支持学生账号");
         }
-        // TODO(I-10): 使用 bcrypt 哈希口令后写入 user（骨架不落明文口令）
-        throw new BizException(ErrorCode.SYSTEM_ERROR, "TODO(I-10): 注册（bcrypt 哈希）尚未实现");
+        if (users.byName(d.username) != null) {
+            throw duplicate();
+        }
+        User user = new User();
+        user.username = d.username;
+        user.role = "STUDENT";
+        user.passwordHash = hasher().hash(d.password);
+        try {
+            users.insert(user);
+        } catch (DuplicateKeyException e) {
+            // 并发注册时由数据库唯一键兜底。
+            throw duplicate();
+        }
+        return user.id;
+    }
+
+    private BizException duplicate() {
+        return new BizException(ErrorCode.BAD_PARAM, "用户名已存在");
     }
 
     public LoginVO login(LoginDTO d) {
-        User u = users.byName(d.username);
-        if (u == null) {
-            throw new BizException(ErrorCode.BAD_PARAM, "用户名或密码错误");
-        }
-        // TODO(I-10): 校验 bcrypt 哈希后签发 JWT（JwtUtil.issue(u.id, u.role)），expiresIn 取 jwt.getExpireSeconds()
-        throw new BizException(ErrorCode.SYSTEM_ERROR, "TODO(I-10): 登录（bcrypt 校验 + JWT 签发）尚未实现");
+        PasswordHasher verifier = hasher();
+        User user = users.byName(d.username);
+        if (user == null) throw invalid();
+        attempts.check(user.id);
+        boolean valid = verifier.matches(d.password, user.passwordHash);
+        attempts.record(user.id, valid);
+        if (!valid) throw invalid();
+        return LoginVO.of(jwt.issue(user.id, user.role), user.role, jwt.getExpireSeconds());
+    }
+
+    private BizException invalid() {
+        return new BizException(ErrorCode.BAD_PARAM, "用户名或密码错误");
     }
 }
