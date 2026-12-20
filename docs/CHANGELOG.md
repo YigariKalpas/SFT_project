@@ -1191,6 +1191,47 @@
 
 **回退点**：移除 ErrorCode/Handler/Result/BizException/TaskOrder/TaskMapper 改动与 schema/data 的 parcel_id/1003 相关变更；删除 dashboard 脚本/模板与 docs/dashboard 生成物；还原 README/03/04/06/08/09/10/12/STATUS/CHANGELOG；删除 #42 状态标签与 #41 评论；回到 CN-031 状态。
 
+### CN-033 · 冻结前最终核对（接口 / UC / 文档）与剩余 MUST 项回写
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-033 |
+| 日期 | 2026-12-20 |
+| 提出人 | 项目组（冻结前核对） |
+| 类型 | 口径核对（最终）+ 文档回写 + 框架 DTO 对齐 |
+| 状态 | 已实施（冻结确认仍按 2026-12-20 18:00） |
+
+**背景与动因**：冻结前按 B/C/D 在 #42/#43/#7/#27 的评论与 A 的 CN-030 决议（F-01..F-19）做最后一次核对：以**四人 Issue 讨论形成的设计裁决为最高优先级**，其下按 06 §2.6（01 > 03 > 04 > 08 示例），核对 28 组接口、相关 UC 与文档的一致性，并补齐上次未回写的 MUST 项。
+
+**变更内容**：
+
+1. 新增 **`docs/records/口径冻结前最终核对-2026-12-20.md`**：28 组接口计数/路由核对（03 §2.3 28 唯一、08 §7 28 唯一、Controller 全覆盖）、关键接口逐项裁决表、UC 设计核对表（U-01/U-02/U-03/O-01/O-02/O-04/O-05/W/B-01/B-02）、残余与不阻塞项、验证记录；
+2. **回写剩余 MUST 项**：
+   - 01：O-01 单件裁剪、O-04 去挂起/撤回、O-05 仅 PENDING 取消、FP-U-05/U-02 改角色仅 ADMIN、B-01 按送达、U-01 注册边界、附录 A 补 U-03/B-02、附录 B 术语引用；
+   - 02：UR-03/S-02 拼单裁剪、U-01/U-02 角色、O-04/O-05、PricingRule 类图 timeFactor、Parcel–TaskOrder 1:1、Settlement 去 DRAFT/状态图、约束名 `uk_settlement_rider_month`、有效日 delivered_at、F-0 图补 U-03/B-02；
+   - 03：AdminUserController 仅 ADMIN、(18) 角色/人工字段、(13) ADMIN、今日进度按送达、UI 操作清单与 09 对齐、task_order 1:1、workday 字段文案；
+   - 04：RegisterDTO.role 仅 STUDENT、PickupDTO 人工字段、有效日 SQL 按送达、listAvailable 文案；
+   - 05：TC-U-04（1003/429/retryAfterSeconds）、TC-O-15（仅 PENDING）、TC-B-01/TC-B-08（delivered_at）；
+   - 08：§5.2 phoneTail、§7 (1)/(12)/(18)、§8 有效日 delivered_at；
+   - 09：UI-04/05/09/10/11/12/15/18/20/21 与弹窗表按 CN-030 标注（取消仅 PENDING、无挂起/撤回、10 分钟限流规则、异议/复核/停单/统计顺延、库位页降级）；
+3. **代码 DTO 对齐**：`RegisterDTO.role` 仅允许 STUDENT；`PickupDTO` 增 `waybillTail`/`phoneTail`（与 04/08/CN-030 一致）；`mvn.ps1 test` 12/12 BUILD SUCCESS；
+4. 文档索引/状态同步：README（目录/索引/CN 范围 CN-001..CN-033）、06 §2.6 引用核对报告、STATUS 增 CN-033 条目。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01/02/03/04/05/08/09 | 剩余 MUST 项回写（上述） |
+| `code/src/main/java/com/didian/{user/RegisterDTO,station/PickupDTO}.java` | 注册角色/人工核销字段对齐 |
+| README/06/STATUS/CHANGELOG | 报告索引、冻结引用、快照与 CN |
+| `docs/records/口径冻结前最终核对-2026-12-20.md` | 新增 |
+
+**不做的事**：不新增 28 组接口；不改变 CN-030 已裁决的冻结口径；不实现 I-10/I-32 等业务代码；不重绘 UI 原型/截图/导出件（D 后续）；不修改 Issue 状态/数量（仍 2 closed / 46 open）。
+
+**验证方式**：03 §2.3 编号 28/28 唯一、08 §7 28/28 唯一；Controller 路由覆盖 28 组（41 方法映射 + 兼容别名）；冲突词 `git grep` 仅剩带“本期裁剪/已废除/范围外”标注文字；`mvn.ps1 test` 12/12 BUILD SUCCESS；已确认代码中使用 1003 映射 429、parcel_id + delivered_at SQL、RegisterDTO/PickupDTO 校验。
+
+**回退点**：删除 `docs/records/口径冻结前最终核对-2026-12-20.md`；回退 01/02/03/04/05/08/09 与 RegisterDTO/PickupDTO 至 CN-032 版本；还原 README/06/STATUS/CHANGELOG 引用；保留 CN-030/032。
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
