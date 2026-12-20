@@ -22,7 +22,7 @@
 | 工程 | `pom.xml`（Spring Boot 3.3 / JDK 17 / MyBatis / MySQL / H2 / validation）、`application.yml`（含 `mybatis.map-underscore-to-camel-case`、`didian.auth.*`、`didian.schedule.*`、`overdue.*`）、`application-h2.yml`、`schema.sql`（14 张表 + 唯一约束）、`schema-h2.sql`、`data-h2.sql`、`data-mysql.sql`、根 `README.md` |
 | 环境自查（I-00） | `scripts/check-env.ps1`、`scripts/mvn.ps1`（任意目录可执行，自动切到 `code/`）、`scripts/smoke.ps1`（`-Profile h2|mysql`，6 项检查）、`scripts/mysql-start.ps1`、`mysql-stop.ps1`、`mysql-init.ps1`；`EnvSmokeTest`（4 条）、`ApiContractTest`（3 条）；测试 `src/test/resources/application.yml`（默认 `h2` profile） |
 | 主应用 | `DidianApplication`（`@EnableScheduling`、`@MapperScan`） |
-| common | `Result<T>`、`BizException`、`PageResult<T>`、`ErrorCode`（15 个错误码）、`GlobalExceptionHandler`（400/401/403/429/500 映射） |
+| common | `Result<T>`、`BizException`、`PageResult<T>`、`ErrorCode`（16 个错误码；CN-030 新增 1003 登录锁定）、`GlobalExceptionHandler`（400/401/403/429/500 映射） |
 | config | `JwtUtil`（HS256 签发/校验）、`AuthInterceptor`（`didian.auth.enabled` 开关，默认关）、`WebConfig`、`ScheduleTasks`（4 个定时入口，仅打印 TODO） |
 | user | 实体 `User/Address/RiderProfile/Shift`；Mapper `UserMapper/AddressMapper/RiderMapper`；Service `AuthService`（占位）/`RiderService`；Controller `AuthController`、`UserController`（资料/地址簿，可运行）、`AdminUserController`、`RiderController`；DTO/VO `RegisterDTO/LoginDTO/LoginVO/ProfileDTO/AddressDTO/ApplyDTO/ReviewDTO/ShiftDTO/RoleDTO` |
 | task | 实体 `TaskOrder/Batch`；`TaskMapper`、`DispatchService`（轮询版，批次幂等 + 条件更新确认）；`TaskService`（占位）、`TaskController`（(6)–(12) 路由 + 兼容 `/api/task/batch/run`）、`BatchController`（(13)(14)）；DTO/VO `TaskPublishDTO/TaskActionDTO/TaskVO/BatchRunDTO` |
@@ -75,6 +75,8 @@
 | 评审 | W2 中、W3 中 | 设计评审（接口/表/算法）+ 代码走查（交叉模块） |
 | 演示 | 每周五 | 可运行增量：W1 登录+入库、W2 派发主链、W3 计酬/仓配、W4 全链路彩排 |
 
+> **协作看板（A 端）**：`docs/dashboard/index.html`（由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 实时状态生成；状态由 `状态：推进中/待评审/已收尾` 与 `blocked` 标签驱动）。
+
 ### 2.3 代号 → Issue 速查
 
 - **A**：I-00、I-01、I-02、I-03、I-04、I-05、I-06、I-07、I-08、I-32、I-50、I-60、I-61、I-62、I-63、I-64、I-65、I-66、I-67
@@ -122,7 +124,7 @@
 **写作口径冻结清单（8 类）**：
 1. **术语表**：递点（DiDian）、驿站（station）、学生、骑手（rider，勤工助学岗位）、站长（station master，单级审核）、代取任务（task_order）、批次（batch，15 分钟窗口）、件型（M 中件 / L 大件 / F 易损件；普通小件不自建代取）、档位（五档 3/5/6/8/10 元）、有效工作日（VALID；≥20 kg 或 ≥10 件）、结算单（settlement，月度）、待派发/已派发/已接单（确认）/已取件/配送中/已送达/已完成/已取消/MANUAL。
 2. **编号规则**：需求/用例 `UC`/`U-01`、`O-01`…（01/02）；接口编号 `(1)–(28)`（03/08）；Issue `I-00`…（06/CSV）；TC `TC-U/O/W/B nn`（05）；变更单 `CN-xxx`（CHANGELOG）；表 `uk_*`/`idx_*`；文档 `01`–`11`。
-3. **状态与枚举**：全大写字符串，任务/结算/骑手状态与 01/03 一致；`WORKDAY` 仅 `VALID`；错误码只用 08 §4 的 15 个码，新增须 CN。
+3. **状态与枚举**：全大写字符串，任务/结算/骑手状态与 01/03 一致；`WORKDAY` 仅 `VALID`；错误码只用 08 §4 的 16 个码（含 1003 登录锁定），新增须 CN。
 4. **金额与时间格式**：金额两位小数、单位元；日期 `yyyy-MM-dd`、时间 `HH:mm`、时间戳 ISO-8601 `yyyy-MM-ddTHH:mm:ss`、月份 `yyyy-MM`；时区 Asia/Shanghai；ID 用 long。
 5. **文档结构与模板**：四份规约 + 05 沿用 demo 结构（修订历史、六段式用例、接口三段式、数据库四段式）；新增文档按本系列风格（头部：依据/状态/关联；表格化；可追溯引用）。
 6. **图表规范**：Mermaid 源码入文档（`curve: linear` + 统一配色 classDef）；图必须有标题、要素说明与"结论句"；导出时保留源（PNG 放 `docs/图片/ui|uml|survey`）。

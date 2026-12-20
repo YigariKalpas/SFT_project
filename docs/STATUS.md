@@ -65,6 +65,7 @@
 - **启动反馈盘点与再次提醒（CN-029，2026-12-19）**：C @Booooyy 已在 #43（4 项必须修改 + 1 项建议）、#7（4 项协助请求 + 本地 17 测试通过/真实 bcrypt 待接入）、#27（I-40 计价 3 问）反馈；B @Rayrayrayray35 当时无反馈（协作者邀请仍 pending，12 条 Issue 未 assign）；D @zzih1205 当时无反馈；已在 #41/#42/#43/#12/#11/#33 再次 @。
 - **全员反馈与冻结决议（CN-030，2026-12-20）**：B/C/D 均已反馈（C 4+1、D 12 项、B 7 项 + #42 接口确认）；B 已接受邀请，48/48 已 assign；A 发布 `docs/records/口径冻结决议-2026-12-20.md`（拟 12-20 18:00 冻结生效，含 F-01..F-19 裁决与回写清单）；快速回写 01/02/03/04/05/09 若干 MUST 项。
 - **W1 起步（CN-031，2026-12-20）**：`code/pom.xml` 增加 `spring-security-crypto`；H2/MySQL 种子 6 账号 `password_hash` 替换为 `Dd#123456` 的 bcrypt 哈希（每账号独立 salt）；`mvn.ps1 test` 12/12 通过；现有库需重置/同步种子（见 CN-031）。
+- **A 端框架与协作看板（CN-032，2026-12-20）**：common 框架新增 `ErrorCode.LOGIN_LOCKED=1003`（HTTP 429）与 `BizException/Result` data 载荷；schema/schema-h2 增加 `task_order.parcel_id` + `uk_task_parcel`，种子 task_order 补 parcel_id；`TaskMapper.weightOfDay/countOfDay` 改 `parcel_id` + `delivered_at`；新增 `code/scripts/dashboard.mjs` / `dashboard.ps1` / `code/dashboard/template.html` 与生成物 `docs/dashboard/index.html` + `data.json`（48 Issue 实时看板、筛选、里程碑/成员负载、状态列）；`mvn.ps1 test` 12/12 通过。
 
 ## 5 待办（按优先级）
 

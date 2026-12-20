@@ -116,6 +116,9 @@ java -jar code/target/didian-0.1.0.jar
 | `mysql-start.ps1` | 启动本机 MySQL（隐藏窗口、等待 3306 就绪） |
 | `mysql-stop.ps1` | 停止本机 MySQL（`mysqladmin shutdown`，失败时结束 `mysqld`） |
 | `mysql-init.ps1` | 建库 `didian` 并执行 `schema.sql` + `data-mysql.sql`（`-Reset` 先删库重建） |
+| `dashboard.ps1` | A 端协作看板：拉取 GitHub Issue 状态并生成 `docs/dashboard/index.html`（`-Offline` 用上次快照）；配套 `dashboard.mjs` + `code/dashboard/template.html` |
+
+> **协作看板（A 端）**：执行 `powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/dashboard.ps1` 刷新 `docs/dashboard/index.html`；协作者按 `docs/15` 维护 `状态：推进中/待评审/已收尾` 与 `blocked` 标签即可在看板自动归类。
 
 ## 5 目录结构
 
@@ -125,6 +128,7 @@ SFT_project/
 ├─ 项目骨架.md
 ├─ docs/                          ← 课程交付文档（01–15、issues.csv、CHANGELOG、STATUS）
 │  ├─ records/口径冻结决议-2026-12-20.md ← 统一基本口径冻结决议（CN-030）
+│  ├─ dashboard/index.html        ← A 端协作看板（+ data.json 快照；dashboard.ps1 刷新）
 │  ├─ 01-需求规约.md               （v2.0 冻结）
 │  ├─ 02-需求分析规约.md
 │  ├─ 03-概要设计规约.md
@@ -144,13 +148,14 @@ SFT_project/
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
-│  ├─ CHANGELOG.md                （CN-001..CN-031）
+│  ├─ CHANGELOG.md                （CN-001..CN-032）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 ├─ .github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml ← Issue 表单（15 §3.1/§3.5/§3.2）
 └─ code/
    ├─ pom.xml
-   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init
+   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init / dashboard
+   ├─ dashboard/template.html      ← 协作看板前端模板（无外部依赖，A 端）
    └─ src/
       ├─ main/java/com/didian/    ← common(5) / config(4) / user(22) / task(11) / station(11) / billing(16) / notify(4) / DidianApplication（共 74 个 Java 文件，含 DTO/VO）
       ├─ main/resources/          ← application.yml、application-h2.yml、schema.sql、schema-h2.sql、data-h2.sql、data-mysql.sql
@@ -219,7 +224,8 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/ui/界面原型.html` | 可点击界面原型（学生/骑手/站长三视图；hash 路由 `#/login`、`#/s-home`、`#/r-dispatch`、`#/st-inbound` 等） |
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
-| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-031）/ 阶段快照 |
+| `docs/dashboard/index.html` | **A 端协作看板**：Issue 看板（待开始/推进中/待评审/阻塞/已完成）、筛选、里程碑/成员负载、逾期与冻结口径入口；数据由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 生成（CN-032） |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-032）/ 阶段快照 |
 | `docs/records/口径冻结决议-2026-12-20.md` | 统一基本口径冻结决议（全员反馈汇总 + A 裁决；CN-030，拟 2026-12-20 18:00 生效） |
 
 ## 9 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）

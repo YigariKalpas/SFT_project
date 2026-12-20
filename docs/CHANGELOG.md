@@ -1147,6 +1147,50 @@
 
 **回退点**：移除 pom 依赖；将两个种子文件 6 处哈希还原为 `ADMIN-PLACEHOLDER` 与旧注释；删除 §3 中 bcrypt 记录；回到 CN-030 状态。
 
+### CN-032 · A 端框架（1003 / parcel_id / 有效日 SQL）与协作看板 Dashboard
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-032 |
+| 日期 | 2026-12-20 |
+| 提出人 | 项目组（A 端接管） |
+| 类型 | 工程框架（按 CN-030 口径）+ 协作看板（工具化） |
+| 状态 | 已实施 |
+
+**背景与动因**：A 端接管后，按已确认的统一基本口径（CN-030）先落地公共框架的共享契约（登录锁定码、任务↔包裹关联、有效日 SQL），并实现一个协作者可直接使用的看板（Issue 状态、DDL、里程碑、成员负载、逾期与冻结口径入口），方便 B/C/D 按同一口径推进与反馈。
+
+**变更内容**：
+
+1. **公共框架（A 端）**：
+   - `ErrorCode` 新增 `LOGIN_LOCKED = 1003`；`GlobalExceptionHandler` 将 1003 映射 HTTP 429；`BizException`/`Result` 支持 `data` 载荷（登录锁定 `data.retryAfterSeconds`）；
+   - `schema.sql`/`schema-h2.sql` 的 `task_order` 增加 `parcel_id bigint` 与唯一键 `uk_task_parcel (parcel_id)`（H2 为 `unique (parcel_id)`）；`TaskOrder` 增加 `parcelId`；种子 task_order 1/2 补 `parcel_id=1/2`；
+   - `TaskMapper.weightOfDay/countOfDay` 由 `p.id=t.id + confirmed_at` 改为 `p.id=t.parcel_id + status IN ('DELIVERED','DONE') + cast(delivered_at as date)=day`（按 CN-030 F-07/F-08）；
+   - 文档同步：03 §2.6.2.6/§2.6.4.6（parcel_id、索引）、04 §4.2.1/附录 B/§5.1、08 §3.2/§4（1003）与 §7 (1)/(18)、09 UI-01、06/10（错误码 16）。
+2. **协作看板（A 端 Dashboard）**：
+   - 新增 `code/scripts/dashboard.mjs`（Node 无外部依赖；读 `docs/issues.csv` + GitHub API；无 token/离线回退 `docs/dashboard/data.json`）、`code/scripts/dashboard.ps1`（自动取 GitHub 凭据，支持 `-Offline`）、`code/dashboard/template.html`（原生 HTML/CSS/JS 前端模板）；
+   - 生成 `docs/dashboard/index.html` 与 `docs/dashboard/data.json`（当前 48 Issue：2 closed / 46 open；状态列 待开始44/推进中0/待评审2/阻塞0/已完成2；KPI、里程碑进度、A/B/C/D 负载、逾期 7、剩余 76.5 人日）；
+   - 看板支持：搜索/成员/优先级/里程碑/只看逾期/只看阻塞；卡片详情（验收标准、依赖、DDL、预估、状态标签、GitHub 链接）；冻结决议与反馈规范快捷入口；状态由 GitHub 标签 `状态：推进中/待评审/已收尾` 与 `blocked` 驱动；
+   - 同时给 #42 补 `状态：待评审` 标签（与 #43 一致，看板归入待评审列）。
+3. **文档**：README（§4.4 脚本、§5 目录、§8 索引、CHANGELOG 范围 CN-001..CN-032）、06/10/12/STATUS 同步。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `code/src/main/java/com/didian/common/*` | ErrorCode 1003、Result/BizException/Handler data 支持 |
+| `code/src/main/java/com/didian/task/{TaskOrder,TaskMapper}.java` | parcelId 字段；有效日 SQL 改 parcel_id/delivered_at |
+| `code/src/main/resources/schema*.sql`、`data-*.sql` | task_order.parcel_id + 唯一键 + 种子 parcel_id |
+| `code/scripts/dashboard.{mjs,ps1}`、`code/dashboard/template.html` | 新增看板生成器/模板 |
+| `docs/dashboard/index.html`、`data.json` | 新增生成物（快照） |
+| README、03/04/06/08/09/10/12/STATUS/CHANGELOG | 错误码/字段/看板/索引/快照同步 |
+| GitHub | #42 标签 `状态：待评审`；#41 评论（看板入口，另见） |
+
+**不做的事**：不改 01 需求/03 接口 28 组数量；不做产品运营后台（UI-20 仍按 CN-030 顺延）；不引入前端构建依赖（看板为离线静态页）；不开启鉴权（I-02/I-10 后续）；不更改 Issue 状态/数量（48 条：2 closed / 46 open）。
+
+**验证方式**：`mvn.ps1 test` → 12/12 BUILD SUCCESS（含 H2 schema 新列/唯一键与种子）；`node --check` 校验看板模板脚本通过；`dashboard.ps1` 实时拉取 GitHub：`issues=48 closed=2 open=46 source=docs/issues.csv + GitHub API（实时）`；Edge headless 截图查看板（1560×1300）渲染正常；生成 HTML 无 `/*__DATA__*/null` 占位；data.json 48 条 issue、A/B/C/D 账号正确（C=Booooyy）、看板筛选/详情/链接均为相对/绝对正确路径。
+
+**回退点**：移除 ErrorCode/Handler/Result/BizException/TaskOrder/TaskMapper 改动与 schema/data 的 parcel_id/1003 相关变更；删除 dashboard 脚本/模板与 docs/dashboard 生成物；还原 README/03/04/06/08/09/10/12/STATUS/CHANGELOG；删除 #42 状态标签与 #41 评论；回到 CN-031 状态。
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 

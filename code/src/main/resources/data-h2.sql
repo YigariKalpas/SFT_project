@@ -37,9 +37,9 @@ merge into pricing_rule(id, station_id, tier_no, tier_price, cond_size, cond_dis
 (4, 1, 4, 8.00, 'L', 'CROSS_CAMPUS', 0, '2025-01-01 00:00:00'),
 (5, 1, 5, 10.00, 'F', 'ANY', 1, '2025-01-01 00:00:00');
 
-merge into task_order(id, student_id, station_id, building, room, size_tier, price, status, created_at) key(id) values
-(1, 4, 1, '3号楼', '302', 'M', 5.00, 'PENDING', current_timestamp),
-(2, 5, 1, '5号楼', '508', 'L', 8.00, 'PENDING', current_timestamp);
+merge into task_order(id, student_id, station_id, parcel_id, building, room, size_tier, price, status, created_at) key(id) values
+(1, 4, 1, 1, '3号楼', '302', 'M', 5.00, 'PENDING', current_timestamp),
+(2, 5, 1, 2, '5号楼', '508', 'L', 8.00, 'PENDING', current_timestamp);
 
 merge into message(id, user_id, type, content, is_read) key(id) values
 (1, 4, 'TASK', '欢迎使用递点：自查种子数据已加载。', 0);
