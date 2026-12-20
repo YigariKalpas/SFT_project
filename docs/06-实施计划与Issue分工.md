@@ -1,7 +1,7 @@
 # 06 实施计划、Issue 分工与 DDL（截止）规划
 
 > 依据：`01-需求规约.md`（v2.0 冻结）、`02-需求分析规约.md`、`03-概要设计规约.md`、`04-详细设计规约.md`、`05-测试规约.md`
-> 现状：01–15 文档完成；代码骨架 74 个 Java 文件（I-00 第二轮已补全 28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器 + 定时入口，Service 实现以 `TODO(I-xx)` 占位）；**I-00 环境构建已完成**（H2 + MySQL 8 + 自查脚本，12 tests / 冒烟 6 项 PASS）；**团队 4 人（A/B/C/D），DDL 2027-01-08（W1–W4）**；**2026-12-18：新增 I-06~I-08（启动/口径冻结）与 I-63~I-67（文档校验与过程管理控制，见 `12`）；共 48 条 Issue；账号已按主责发派（A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，B 的 12 条待邀请接受后补）；当前 2 closed / 46 open（I-07/I-08 于 CN-027 重新打开，待 2026-12-18 24:00 冻结后关闭）；**15-PR与Issue提交反馈规范（CN-028）**
+> 现状：01–15 文档完成；代码骨架 74 个 Java 文件（I-00 第二轮已补全 28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器 + 定时入口，Service 实现以 `TODO(I-xx)` 占位）；**I-00 环境构建已完成**（H2 + MySQL 8 + 自查脚本，12 tests / 冒烟 6 项 PASS）；**团队 4 人（A/B/C/D），DDL 2027-01-08（W1–W4）**；**2026-12-18：新增 I-06~I-08（启动/口径冻结）与 I-63~I-67（文档校验与过程管理控制，见 `12`）；共 48 条 Issue；账号已按主责发派（A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，A 19 / B 12 / C 9 / D 8 全部已 assign）；当前 2 closed / 46 open（I-07/I-08 于 CN-027 重新打开，待 2026-12-18 24:00 冻结后关闭）；**15-PR与Issue提交反馈规范（CN-028）**
 > 用途：把剩余开发工作拆成可领取的 Issue，明确**谁做、依赖谁、哪天交、验收看哪条 TC**
 
 ## 0 口径说明
@@ -22,7 +22,7 @@
 | 工程 | `pom.xml`（Spring Boot 3.3 / JDK 17 / MyBatis / MySQL / H2 / validation）、`application.yml`（含 `mybatis.map-underscore-to-camel-case`、`didian.auth.*`、`didian.schedule.*`、`overdue.*`）、`application-h2.yml`、`schema.sql`（14 张表 + 唯一约束）、`schema-h2.sql`、`data-h2.sql`、`data-mysql.sql`、根 `README.md` |
 | 环境自查（I-00） | `scripts/check-env.ps1`、`scripts/mvn.ps1`（任意目录可执行，自动切到 `code/`）、`scripts/smoke.ps1`（`-Profile h2|mysql`，6 项检查）、`scripts/mysql-start.ps1`、`mysql-stop.ps1`、`mysql-init.ps1`；`EnvSmokeTest`（4 条）、`ApiContractTest`（3 条）；测试 `src/test/resources/application.yml`（默认 `h2` profile） |
 | 主应用 | `DidianApplication`（`@EnableScheduling`、`@MapperScan`） |
-| common | `Result<T>`、`BizException`、`PageResult<T>`、`ErrorCode`（15 个错误码）、`GlobalExceptionHandler`（400/401/403/429/500 映射） |
+| common | `Result<T>`、`BizException`、`PageResult<T>`、`ErrorCode`（16 个错误码；CN-030 新增 1003 登录锁定）、`GlobalExceptionHandler`（400/401/403/429/500 映射） |
 | config | `JwtUtil`（HS256 签发/校验）、`AuthInterceptor`（`didian.auth.enabled` 开关，默认关）、`WebConfig`、`ScheduleTasks`（4 个定时入口，仅打印 TODO） |
 | user | 实体 `User/Address/RiderProfile/Shift`；Mapper `UserMapper/AddressMapper/RiderMapper`；Service `AuthService`（占位）/`RiderService`；Controller `AuthController`、`UserController`（资料/地址簿，可运行）、`AdminUserController`、`RiderController`；DTO/VO `RegisterDTO/LoginDTO/LoginVO/ProfileDTO/AddressDTO/ApplyDTO/ReviewDTO/ShiftDTO/RoleDTO` |
 | task | 实体 `TaskOrder/Batch`；`TaskMapper`、`DispatchService`（轮询版，批次幂等 + 条件更新确认）；`TaskService`（占位）、`TaskController`（(6)–(12) 路由 + 兼容 `/api/task/batch/run`）、`BatchController`（(13)(14)）；DTO/VO `TaskPublishDTO/TaskActionDTO/TaskVO/BatchRunDTO` |
@@ -75,6 +75,8 @@
 | 评审 | W2 中、W3 中 | 设计评审（接口/表/算法）+ 代码走查（交叉模块） |
 | 演示 | 每周五 | 可运行增量：W1 登录+入库、W2 派发主链、W3 计酬/仓配、W4 全链路彩排 |
 
+> **协作看板（A 端）**：`docs/dashboard/index.html`（由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 实时状态生成；状态由 `状态：推进中/待评审/已收尾` 与 `blocked` 标签驱动）。
+
 ### 2.3 代号 → Issue 速查
 
 - **A**：I-00、I-01、I-02、I-03、I-04、I-05、I-06、I-07、I-08、I-32、I-50、I-60、I-61、I-62、I-63、I-64、I-65、I-66、I-67
@@ -90,7 +92,7 @@
 
 ### 2.5 四人分工界限（谁负责 / 谁不碰 / 交接与评审）
 
-> 原则：**主责唯一、边界清晰、可交叉阅读不可越界修改**。任何人可读全仓库；**修改**限本人名下目录/模块；跨边界改动走 PR + owner 复核。**账号映射（2026-12-18 团队确认）**：**A = YigariKalpas、B = Rayrayrayray35、C = Booooyy、D = zzih1205**；48 条 Issue 已按主责 assign（A 19 条、C 9 条、D 8 条成功；**B 的 12 条待 @Rayrayrayray35 接受协作者邀请后补 assign**）；确需调整由 A 改 assign 并在 #41 公示；逐条 @ 提醒见 #41/#42/#43 与各任务 Issue 评论。
+> 原则：**主责唯一、边界清晰、可交叉阅读不可越界修改**。任何人可读全仓库；**修改**限本人名下目录/模块；跨边界改动走 PR + owner 复核。**账号映射（2026-12-18 团队确认）**：**A = YigariKalpas、B = Rayrayrayray35、C = Booooyy、D = zzih1205**；48 条 Issue 已按主责 assign（A 19 / B 12 / C 9 / D 8；B 已于 2026-12-19 接受邀请并由 A 补 assign，CN-030）；确需调整由 A 改 assign 并在 #41 公示；逐条 @ 提醒见 #41/#42/#43 与各任务 Issue 评论。
 >
 > **职责分工表（微信复制版）见 `14-四人职责分工表（微信复制版）.md`**：§1 可整段复制发微信群（纯文本），§2 为表格版（职责总表 / Issue 明细 / 周内分布），§3 文件归属速查，§4 决策与审批边界；**PR/Issue 提交与反馈最小要素见 `15-PR与Issue提交反馈规范.md`（缺项退回）**。
 
@@ -122,7 +124,7 @@
 **写作口径冻结清单（8 类）**：
 1. **术语表**：递点（DiDian）、驿站（station）、学生、骑手（rider，勤工助学岗位）、站长（station master，单级审核）、代取任务（task_order）、批次（batch，15 分钟窗口）、件型（M 中件 / L 大件 / F 易损件；普通小件不自建代取）、档位（五档 3/5/6/8/10 元）、有效工作日（VALID；≥20 kg 或 ≥10 件）、结算单（settlement，月度）、待派发/已派发/已接单（确认）/已取件/配送中/已送达/已完成/已取消/MANUAL。
 2. **编号规则**：需求/用例 `UC`/`U-01`、`O-01`…（01/02）；接口编号 `(1)–(28)`（03/08）；Issue `I-00`…（06/CSV）；TC `TC-U/O/W/B nn`（05）；变更单 `CN-xxx`（CHANGELOG）；表 `uk_*`/`idx_*`；文档 `01`–`11`。
-3. **状态与枚举**：全大写字符串，任务/结算/骑手状态与 01/03 一致；`WORKDAY` 仅 `VALID`；错误码只用 08 §4 的 15 个码，新增须 CN。
+3. **状态与枚举**：全大写字符串，任务/结算/骑手状态与 01/03 一致；`WORKDAY` 仅 `VALID`；错误码只用 08 §4 的 16 个码（含 1003 登录锁定），新增须 CN。
 4. **金额与时间格式**：金额两位小数、单位元；日期 `yyyy-MM-dd`、时间 `HH:mm`、时间戳 ISO-8601 `yyyy-MM-ddTHH:mm:ss`、月份 `yyyy-MM`；时区 Asia/Shanghai；ID 用 long。
 5. **文档结构与模板**：四份规约 + 05 沿用 demo 结构（修订历史、六段式用例、接口三段式、数据库四段式）；新增文档按本系列风格（头部：依据/状态/关联；表格化；可追溯引用）。
 6. **图表规范**：Mermaid 源码入文档（`curve: linear` + 统一配色 classDef）；图必须有标题、要素说明与"结论句"；导出时保留源（PNG 放 `docs/图片/ui|uml|survey`）。
@@ -130,6 +132,10 @@
 8. **协作写法**：Issue 标题 `[area] 动作：对象`；commit `<type>(<area>): <动作> (I-xx)`；分支 `feature/<area>` + `feat|fix|docs|test/I-xx-<slug>`；PR 描述必含"关联 Issue / 改动 / 验证方式 / DoD 检查"；讨论结论落到 Issue 评论或文档 CN，不只在群里说。
 
 > **逾期规则**：12-18 24:00 未提出异议即视为确认冻结（I-07/I-08 已重新打开 open，冻结生效后关闭；CN-027）；此后任何接口/字段/写作口径变更都必须走 CN 单（不接受"先做后补"）；因冻结产生返工由提出方负责。
+>
+> **2026-12-20 冻结决议**：全员反馈（C/D/B）已汇总并裁决，见 `docs/records/口径冻结决议-2026-12-20.md`（CN-030）；拟 **2026-12-20 18:00** 无异议即冻结生效，之后按本规则走 CN 单。
+>
+> **2026-12-20 冻结前最终核对**：接口/UC/文档一致性核对结果见 `docs/records/口径冻结前最终核对-2026-12-20.md`（CN-033）：28 组接口编号一致、MUST 冲突清零、采用“Issue 四人设计裁决优先”规则。
 
 ---
 
@@ -188,7 +194,7 @@
 
 ## 4 Issue 清单（48 条，4 人分区）
 
-> 预估单位：人日（d）。**负责人代号与 GitHub 账号：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205（2026-12-18 团队确认；48 条已按主责 assign：A 19 / C 9 / D 8；B 的 12 条待 @Rayrayrayray35 接受邀请后补）**；「截止」为周次（W1–W4）或具体日期（启动模块 2026-12-18 ~ 12-29）；`验收` 列对应 05 测试规约的 TC 编号。
+> 预估单位：人日（d）。**负责人代号与 GitHub 账号：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205（2026-12-18 团队确认；48 条已按主责 assign：A 19 / B 12 / C 9 / D 8）**；「截止」为周次（W1–W4）或具体日期（启动模块 2026-12-18 ~ 12-29）；`验收` 列对应 05 测试规约的 TC 编号。
 > 依赖列为前置 Issue（未完成不得领取）；**I-06 已关闭（12-18，prio:critical）；I-07/I-08 重新打开（open，待 12-18 24:00 冻结生效后关闭；CN-027）**；**统一基本口径冻结 DDL：2026-12-18（今晚）24:00 生效**（20:00 前 B/C/D 在 #42/#43 确认或提修正 PR；冻结后变更走 CN 单）；启动模块 DDL 细化见 §5 与 `13`。
 
 ### 4.1 A · 组长（工程/架构/集成测试/文档与过程控制）
@@ -203,7 +209,7 @@
 | I-03 | [infra] 配置项校验：派发/有效日/日薪/取件码参数 | A | I-01 | 0.5 | 2026-12-19 | 改配置不改代码即生效 |
 | I-04 | [infra] 状态流水切面（status_flow）与操作日志 | A | I-02 | 1.5 | W2 | 核销/结算/审核均有流水 |
 | I-05 | [infra] CI：mvn test + 构建脚本 | A | — | 1 | 2026-12-19 | 每次推送自动跑测试 |
-| I-06 | [infra] 项目启动：启动会、协作基线与账号/看板确认 | A | — | 0.5 | 2026-12-18 | 启动会完成；4 人分工界限与口径冻结时间确认；账号已发派（A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205；B 待邀请接受后补）；GitHub 看板/里程碑确认；飞书启动说明已发（见 11） |
+| I-06 | [infra] 项目启动：启动会、协作基线与账号/看板确认 | A | — | 0.5 | 2026-12-18 | 启动会完成；4 人分工界限与口径冻结时间确认；账号已发派（A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205；48/48 已 assign）；GitHub 看板/里程碑确认；飞书启动说明已发（见 11） |
 | I-07 | [docs] 接口口径冻结：03 §2.3 / 04 §5.2 / 08 复核并评审签字 | A | I-06 | 1 | 2026-12-18 | 28 组接口路径/方法/字段/错误码/鉴权/幂等与 08 一致；B/C/D 于 2026-12-18 20:00 前评审确认；2026-12-18 24:00 冻结，之后变更走 CN 单；附加强化：I-67 |
 | I-08 | [docs] 写作口径冻结：术语/编号/模板/格式与写作规范 | A | I-06 | 0.5 | 2026-12-18 | 术语表/编号规则/状态名/金额时间格式/图表引用/模板与修订历史规范完成；B/C/D 于 2026-12-18 20:00 前评审确认；2026-12-18 24:00 冻结；附加强化：I-63/I-64/I-66（W2）、I-65（W3） |
 | I-32 | [task] 分配算法：件型分组合并 + 楼栋聚类 + 容量/公平排序 | A | I-31 | 3 | W3 | TC-O-04 分配正确；容量 6 分不超 |
@@ -219,7 +225,7 @@
 
 ### 4.2 B · 后端-驿站与任务
 
-> station（入库/上架/取件码/核销/滞留）+ task（发布/批次/确认改派/状态流转）；**12 条 · 20 人日**（B 12 条 issue 待 Rayrayrayray35 接受协作者邀请后补 assign；@ 提醒见 #41/#42/#43 评论）
+> station（入库/上架/取件码/核销/滞留）+ task（发布/批次/确认改派/状态流转）；**12 条 · 20 人日**（B 12 条已由 A 补 assign；@ 提醒见 #41/#42/#43 评论）
 
 | ID | 标题 | 主责 | 依赖 | d | 截止 | 验收 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -430,7 +436,7 @@ I-50 依赖 I-10~I-45 全部完成（W3 末 → W4 集成测试）
 ## 9 下一步（12-18 起，W1 收尾 → W2）
 
 1. **已完成（12-18）**：`I-06`（启动会/协作基线/看板）**已关闭**（GitHub #41，priority `prio:critical`）；`I-07`/`I-08` 于 CN-027 **重新打开（#42/#43，open）**，待 **2026-12-18 24:00** 统一基本口径冻结生效后关闭；**后续接口/字段/错误码/写作口径变更一律走 CN 单**（A 批准 + 影响 owner 确认，仅向后兼容新增）；
-2. **账号与发派（2026-12-18）**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；已 assign 36 条（A/C/D），B 的 12 条待 Rayrayrayray35 接受邀请后补；启动模块 DDL：I-02 12-18（今天）、I-01/I-03/I-05/I-20 12-19、I-10 12-20、I-63/I-64/I-66/I-67 12-23、I-65 12-29；**统一基本口径冻结 DDL 2026-12-18 24:00**（20:00 前在 #42/#43 确认；之后变更走 CN 单）；
+2. **账号与发派（2026-12-18）**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；已 assign 48 条（A 19/B 12/C 9/D 8；B 已于 12-19 接受邀请并由 A 补 assign）；启动模块 DDL：I-02 12-18（今天）、I-01/I-03/I-05/I-20 12-19、I-10 12-20、I-63/I-64/I-66/I-67 12-23、I-65 12-29；**统一基本口径冻结 DDL 2026-12-18 24:00**（20:00 前在 #42/#43 确认；之后变更走 CN 单）；
 3. **W1 剩余（12-18~12-20）**：A 于 20:00 前确认 I-07/I-08（24:00 冻结后关闭）并关 I-01/I-02/I-03/I-05（I-05 已提 P0，CI workflow）；B 完成 I-20；C 待 I-02 后开 I-10；D 接受协作者邀请、建前端工程壳、做 TC↔测试映射；
 4. **12-20（W1 末，M4）**：演示「登录（I-10）→ 入库 + 推荐库位（I-20）」，确认 I-01/I-03/I-05 已合入；Gate 评审 REV-M4 + SQA-M4；首次手工跑文档校验；
 5. **W2（12-21~12-27）文档强化与过程控制**：A 完成 I-63（check-docs 脚本，P0）、I-64（评审/缺陷/周报模板）、I-66（Gate 与 SQA 审计检查单）、I-67（接口-文档一致性脚本，P0）；W3 完成 I-65（度量脚本，P0）——模板与 Gate 见 `docs/12-过程管理与质量控制.md`；

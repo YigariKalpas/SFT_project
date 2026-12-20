@@ -10,6 +10,6 @@ public class RegisterDTO {
     public String username;
     @NotBlank @Size(min = 6, max = 64)
     public String password;
-    @Pattern(regexp = "STUDENT|RIDER|STATION", message = "角色须为 STUDENT/RIDER/STATION")
+    @Pattern(regexp = "STUDENT", message = "公开注册仅支持 STUDENT；骑手请走申请审核")
     public String role;
 }

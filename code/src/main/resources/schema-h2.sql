@@ -28,11 +28,11 @@ create table if not exists batch(
   task_count int not null default 0, capacity_score int not null default 0, status varchar(16) not null default 'GENERATED',
   created_at datetime not null default current_timestamp, unique (station_id, window_start));
 create table if not exists task_order(
-  id bigint auto_increment primary key, student_id bigint not null, rider_id bigint, station_id bigint not null, batch_id bigint,
+  id bigint auto_increment primary key, student_id bigint not null, rider_id bigint, station_id bigint not null, batch_id bigint, parcel_id bigint,
   building varchar(32) not null, room varchar(16) not null, size_tier char(1) not null, price decimal(10,2) not null,
   status varchar(16) not null default 'PENDING', version int not null default 0, reassign_count int not null default 0,
   ack_deadline datetime, dispatched_at datetime, accepted_at datetime, delivered_at datetime, confirmed_at datetime,
-  created_at datetime not null default current_timestamp);
+  created_at datetime not null default current_timestamp, unique (parcel_id));
 create table if not exists pricing_rule(
   id bigint auto_increment primary key, station_id bigint not null, tier_no tinyint not null, tier_price decimal(6,2) not null,
   cond_size varchar(16) not null, cond_distance varchar(16) not null, cond_fragile tinyint not null default 0,
