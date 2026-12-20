@@ -1045,6 +1045,230 @@
 
 **回退点**：删除 `docs/15` 与 `.github/ISSUE_TEMPLATE/`；还原 `.github/PULL_REQUEST_TEMPLATE.md`；还原 06/11/12/13/14/README/STATUS/CHANGELOG 至 CN-027 状态（保留 CN-028 记录）。
 
+### CN-029 · 启动相关 Issue 反馈盘点与再次 @ 无反馈个人
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-029 |
+| 日期 | 2026-12-19 |
+| 提出人 | 项目组 |
+| 类型 | 过程管理（反馈跟踪 / 提醒）+ 状态盘点记录 |
+| 状态 | 已实施 |
+
+**背景与动因**：2026-12-19 13:56 检查启动相关 Issue 的反馈：C（@Booooyy）已在 #43、#7、#27 给出详细反馈；B（@Rayrayrayray35）无任何反馈且协作者邀请仍 pending、12 条 Issue 未 assign；D（@zzih1205）无反馈。统一基本口径冻结 DDL 2026-12-18 24:00 已过，#42/#43 仍待确认/处理。本次按要求忽略 #21 任务，只做反馈分析、启动 Issue 总结与再次 @ 提醒。
+
+**变更内容**：
+
+1. **GitHub 评论**：在 #41 发布《启动相关 Issue 反馈盘点与再次提醒（截至 2026-12-19 13:56）》；在 #42/#43 发布口径冻结确认再次提醒；在 #12（I-20）、#11（I-14 前置）、#33（I-50 前置）发布 @Rayrayrayray35 / @zzih1205 的再次提醒（要求 2026-12-19 18:00 前回复）；
+2. **反馈分析要点**：C 在 #43 提出 4 项必须修改 + 1 项建议（用户名/密码长度 01/02 vs 08/09；03 §2.3(1) 注册返回 data.userId vs 08 数值 data；登录 5 次锁定 10 分钟 429 业务码/剩余秒数；03 第 253 行 3.50 示例；注册站长边界建议）；#7 提出 4 项协助请求（bcrypt 依赖、种子哈希、#3 鉴权联调、登录锁定/注册口径）并说明本地 17 项测试通过（bcrypt 待接入）；#27 提出 I-40 计价 3 问；A 尚未逐条回复；
+3. **启动 Issue 盘点**：2 closed（#1、#41）/ 启动相关 open：#42/#43（待确认/处理）、#3（DDL 12-18 已逾期）、#2/#4/#6/#12（DDL 12-19）、#7（DDL 12-20，C 已反馈）、#44/#45/#47/#48（DDL 12-23）、#46（DDL 12-29）；D 启动准备 #11/#33 无反馈；
+4. **文档同步**：`docs/13` 新增 §7 反馈跟踪与 §8 变更记录（原 §7 顺延）；`docs/STATUS` 增加 CN-029 快照；本 CN。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 代码、01–12、14–15、issues.csv | 不改 |
+| `docs/13` | 新增反馈跟踪章节与 CN-029 记录 |
+| `docs/STATUS`、`docs/CHANGELOG` | 快照/CN 同步 |
+| 远端 GitHub | #41/#42/#43/#12/#11/#33 新增评论；Issue 状态/标签/assignee/数量未改 |
+
+**不做的事**：不修改 Issue 状态/标签/assignee（仍 48 条：2 closed / 46 open）；不在本次实现 #21 或 C 提出的代码/口径修改；不改变冻结口径（C 的反馈仅记录，处理结论待 A 按 06 §2.6 逐条给出）；不重新发送邀请（仅在评论中提醒 B 接受）。
+
+**验证方式**：GitHub 上 #41 评论 id=7861945193、#42=7861945462、#43=7861945738、#12=7861945980、#11=7861946203、#33=7861946455；评论均含 @Rayrayrayray35 / @zzih1205 与 2026-12-19 18:00 截止；#43 已有 Booooyy 评论（12-19 02:41 UTC）、#7 已有 Booooyy 评论（03:02 UTC）；协作者列表缺 Rayrayrayray35 且邀请 pending；Issue 列表仍 48 条（closed=2）。
+
+**回退点**：删除上述 6 条评论（GitHub UI 或 API delete）；还原 `docs/13` §7/§8、`docs/STATUS` CN-029 行与本 CN（保留其他记录）；回到 CN-028 状态。
+
+### CN-030 · 全员反馈汇总与统一基本口径冻结决议（2026-12-20，拟 18:00 生效）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-030 |
+| 日期 | 2026-12-20 |
+| 提出人 | 项目组（反馈：C/D/B） |
+| 类型 | 口径冻结（裁决草案）+ 文档快速回写 + 任务发派收尾 |
+| 状态 | 拟冻结（2026-12-20 18:00 无异议即生效） |
+
+**背景与动因**：截至 2026-12-19，B/C/D 已全部在 #43/#42/#7/#27 给出反馈：C（4 项必须修改 + 1 项建议 + #7 协助请求 + #27 计价问题）、D（12 项）、B（7 项 + #42 接口确认，并同意 C 的 4 项与 D 的 1/2/3/4/8/10/11/12）。A 汇总裁决，准备冻结口径，并同步补 assign B 的 12 条 Issue（B 已接受邀请）。
+
+**变更内容**：
+
+1. 新增 **`docs/records/口径冻结决议-2026-12-20.md`**（拟冻结）：逐项给出 **F-01..F-19** 决议——用户名/密码 3–32/6–64；注册返回数值 data；新增 1003 登录锁定码（429，data.retryAfterSeconds，不复用 3003）；注册仅 STUDENT、RIDER 走申请审核；有效日阈值 20kg/10 件且按 **delivered_at** 统计；增加 `task_order.parcel_id` 单件 1:1 关联；**本期裁剪拼单/多件为单件**、**裁剪“挂起/2 小时撤回”**、**裁剪“已派发后取消需站长审批”（仅 PENDING 可取消）**；结算无 DRAFT/约束名统一；取件码查询角色扩为 STUDENT 本人+STATION 并补人工核销字段；UI 无接口动作降级/顺延；Token 2 小时；计价左闭右开/非法配置 1101/不做管理接口；I-32 验收前置（容量分/排序/楼栋聚类/有效日 delivered_at + parcel_id）；清理项清单；
+2. **文档快速回写**（按决议已即时修改）：01（有效日阈值 20/10、U-01 用户名 3–32/密码 6–64）、02（输入约束、PricingRule 旧字段改五档模型、距离档、28 组、金额示例 5.00）、03（注册返回数值 data、示例价 5.00、CSV S→M、4 人/W1–W4）、04（M>10kg 拒收）、05（TC-U-01/02 合规账号 stu01）、09（公开注册仅 STUDENT、Token 2 小时）；
+3. **B 的 12 条 Issue 补 assign**：B 于 12-19 接受邀请，A 将 #12/#13/#14/#15/#16/#17/#19/#20/#22/#23/#24/#25 全部 assign 给 @Rayrayrayray35；现 **48/48 已 assign**（A 19/B 12/C 9/D 8）；
+4. 文档同步：06 §2.6 引用冻结决议、06/11/13/14/README/STATUS 的 B 邀请/assign 状态与最新快照更新。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01/02/03/04/05/09 | MUST 项快速回写（见上）；其余回写清单在冻结决议 §4 |
+| 06/11/13/14/README/STATUS | 冻结决议引用、48/48 assign、最新快照 |
+| `docs/records/口径冻结决议-2026-12-20.md` | 新增 |
+| 远端 GitHub | B 12 条 Issue assign；另见评论（#42/#43 决议、#41 汇总、#7/#27 回复） |
+
+**不做的事**：不改需求核心范围（仅按决议裁剪拼单/挂起/取消审批等并在回写中体现）；不新增 28 组之外接口；不改 Issue 状态/标签；不修改已冻结的 01 核心目标（仅按 CN 修订冲突/口径）；冻结后未走 CN 不得再改口径。
+
+**验证方式**：对照 #43 C/D/B 与 #42 B 评论逐项映射到 F-01..F-19（无遗漏）；快速回写项 grep 确认（01 20/10、02 LicensingRule、03 data 数值/5.00/M、04 M>10kg、05 stu01、09 2 小时/角色）；B 12 条 Issue assignee 均为 Rayrayrayray35（48/48）；冻结决议状态/确认窗口（2026-12-20 18:00）已在 #42/#43 公告。
+
+**回退点**：删除 `docs/records/口径冻结决议-2026-12-20.md`；回退 01/02/03/04/05/09 与 06/11/13/14/README/STATUS 至 CN-029 版本；移除 B 12 条 assign（如需）；删除相关评论；保留 CN-031。
+
+---
+
+### CN-031 · 下一阶段起步（W1/M4）：bcrypt 依赖与种子账号哈希（回应 #7）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-031 |
+| 日期 | 2026-12-20 |
+| 提出人 | C（#7）+ A（W1 起步） |
+| 类型 | 工程化（W1 起步，密码哈希依赖与种子数据） |
+| 状态 | 已实施 |
+
+**背景与动因**：C 在 #7 指出为赶上 12-20 登录演示，需 A 先在 `code/pom.xml` 增加 `org.springframework.security:spring-security-crypto`，并把 H2/MySQL 种子 6 个账号的占位哈希替换为初始口令 `Dd#123456` 的 bcrypt 哈希。A 在冻结口径的同时开始下一阶段（W1/M4）起步。
+
+**变更内容**：
+
+1. `code/pom.xml`：新增 `org.springframework.security:spring-security-crypto`（版本由 Spring Boot 3.3.5 管理）；`mvn.ps1 test` 仍 **12/12**；
+2. `code/src/main/resources/data-h2.sql`、`data-mysql.sql`：6 个账号 `password_hash` 由 `ADMIN-PLACEHOLDER` 替换为 `Dd#123456` 的 bcrypt 哈希（每账号独立 salt；`BCryptPasswordEncoder` 生成并校验 matches=true）；更新注释（已有库需 `mysql-init.ps1 -Reset` 或执行对应 update 同步）；
+3. 文档：`docs/records/口径冻结决议-2026-12-20.md` §3 记录同步方式；本 CN。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `code/pom.xml` | 新增 spring-security-crypto 依赖 |
+| `data-h2.sql`、`data-mysql.sql` | 6 账号 bcrypt 哈希（占位串清除） |
+| 其余文档/代码 | 不改（C 的 AuthService/注册登录逻辑在 I-10 实现） |
+
+**不做的事**：不实现 AuthService 注册/登录、不开启鉴权拦截器（I-02/I-10 继续）、不修改种子账号用户名/角色/口令本身（仍 `Dd#123456`）、不改 schema。
+
+**验证方式**：`mvn.ps1 test` 12/12 BUILD SUCCESS；两个种子文件 grep 无 `ADMIN-PLACEHOLDER`；6 条哈希均为 `$2a$10$` 格式且长度 60；生成时 `enc.matches("Dd#123456", hash)=true`。
+
+**回退点**：移除 pom 依赖；将两个种子文件 6 处哈希还原为 `ADMIN-PLACEHOLDER` 与旧注释；删除 §3 中 bcrypt 记录；回到 CN-030 状态。
+
+### CN-032 · A 端框架（1003 / parcel_id / 有效日 SQL）与协作看板 Dashboard
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-032 |
+| 日期 | 2026-12-20 |
+| 提出人 | 项目组（A 端接管） |
+| 类型 | 工程框架（按 CN-030 口径）+ 协作看板（工具化） |
+| 状态 | 已实施 |
+
+**背景与动因**：A 端接管后，按已确认的统一基本口径（CN-030）先落地公共框架的共享契约（登录锁定码、任务↔包裹关联、有效日 SQL），并实现一个协作者可直接使用的看板（Issue 状态、DDL、里程碑、成员负载、逾期与冻结口径入口），方便 B/C/D 按同一口径推进与反馈。
+
+**变更内容**：
+
+1. **公共框架（A 端）**：
+   - `ErrorCode` 新增 `LOGIN_LOCKED = 1003`；`GlobalExceptionHandler` 将 1003 映射 HTTP 429；`BizException`/`Result` 支持 `data` 载荷（登录锁定 `data.retryAfterSeconds`）；
+   - `schema.sql`/`schema-h2.sql` 的 `task_order` 增加 `parcel_id bigint` 与唯一键 `uk_task_parcel (parcel_id)`（H2 为 `unique (parcel_id)`）；`TaskOrder` 增加 `parcelId`；种子 task_order 1/2 补 `parcel_id=1/2`；
+   - `TaskMapper.weightOfDay/countOfDay` 由 `p.id=t.id + confirmed_at` 改为 `p.id=t.parcel_id + status IN ('DELIVERED','DONE') + cast(delivered_at as date)=day`（按 CN-030 F-07/F-08）；
+   - 文档同步：03 §2.6.2.6/§2.6.4.6（parcel_id、索引）、04 §4.2.1/附录 B/§5.1、08 §3.2/§4（1003）与 §7 (1)/(18)、09 UI-01、06/10（错误码 16）。
+2. **协作看板（A 端 Dashboard）**：
+   - 新增 `code/scripts/dashboard.mjs`（Node 无外部依赖；读 `docs/issues.csv` + GitHub API；无 token/离线回退 `docs/dashboard/data.json`）、`code/scripts/dashboard.ps1`（自动取 GitHub 凭据，支持 `-Offline`）、`code/dashboard/template.html`（原生 HTML/CSS/JS 前端模板）；
+   - 生成 `docs/dashboard/index.html` 与 `docs/dashboard/data.json`（当前 48 Issue：2 closed / 46 open；状态列 待开始44/推进中0/待评审2/阻塞0/已完成2；KPI、里程碑进度、A/B/C/D 负载、逾期 7、剩余 76.5 人日）；
+   - 看板支持：搜索/成员/优先级/里程碑/只看逾期/只看阻塞；卡片详情（验收标准、依赖、DDL、预估、状态标签、GitHub 链接）；冻结决议与反馈规范快捷入口；状态由 GitHub 标签 `状态：推进中/待评审/已收尾` 与 `blocked` 驱动；
+   - 同时给 #42 补 `状态：待评审` 标签（与 #43 一致，看板归入待评审列）。
+3. **文档**：README（§4.4 脚本、§5 目录、§8 索引、CHANGELOG 范围 CN-001..CN-032）、06/10/12/STATUS 同步。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `code/src/main/java/com/didian/common/*` | ErrorCode 1003、Result/BizException/Handler data 支持 |
+| `code/src/main/java/com/didian/task/{TaskOrder,TaskMapper}.java` | parcelId 字段；有效日 SQL 改 parcel_id/delivered_at |
+| `code/src/main/resources/schema*.sql`、`data-*.sql` | task_order.parcel_id + 唯一键 + 种子 parcel_id |
+| `code/scripts/dashboard.{mjs,ps1}`、`code/dashboard/template.html` | 新增看板生成器/模板 |
+| `docs/dashboard/index.html`、`data.json` | 新增生成物（快照） |
+| README、03/04/06/08/09/10/12/STATUS/CHANGELOG | 错误码/字段/看板/索引/快照同步 |
+| GitHub | #42 标签 `状态：待评审`；#41 评论（看板入口，另见） |
+
+**不做的事**：不改 01 需求/03 接口 28 组数量；不做产品运营后台（UI-20 仍按 CN-030 顺延）；不引入前端构建依赖（看板为离线静态页）；不开启鉴权（I-02/I-10 后续）；不更改 Issue 状态/数量（48 条：2 closed / 46 open）。
+
+**验证方式**：`mvn.ps1 test` → 12/12 BUILD SUCCESS（含 H2 schema 新列/唯一键与种子）；`node --check` 校验看板模板脚本通过；`dashboard.ps1` 实时拉取 GitHub：`issues=48 closed=2 open=46 source=docs/issues.csv + GitHub API（实时）`；Edge headless 截图查看板（1560×1300）渲染正常；生成 HTML 无 `/*__DATA__*/null` 占位；data.json 48 条 issue、A/B/C/D 账号正确（C=Booooyy）、看板筛选/详情/链接均为相对/绝对正确路径。
+
+**回退点**：移除 ErrorCode/Handler/Result/BizException/TaskOrder/TaskMapper 改动与 schema/data 的 parcel_id/1003 相关变更；删除 dashboard 脚本/模板与 docs/dashboard 生成物；还原 README/03/04/06/08/09/10/12/STATUS/CHANGELOG；删除 #42 状态标签与 #41 评论；回到 CN-031 状态。
+
+### CN-033 · 冻结前最终核对（接口 / UC / 文档）与剩余 MUST 项回写
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-033 |
+| 日期 | 2026-12-20 |
+| 提出人 | 项目组（冻结前核对） |
+| 类型 | 口径核对（最终）+ 文档回写 + 框架 DTO 对齐 |
+| 状态 | 已实施（冻结确认仍按 2026-12-20 18:00） |
+
+**背景与动因**：冻结前按 B/C/D 在 #42/#43/#7/#27 的评论与 A 的 CN-030 决议（F-01..F-19）做最后一次核对：以**四人 Issue 讨论形成的设计裁决为最高优先级**，其下按 06 §2.6（01 > 03 > 04 > 08 示例），核对 28 组接口、相关 UC 与文档的一致性，并补齐上次未回写的 MUST 项。
+
+**变更内容**：
+
+1. 新增 **`docs/records/口径冻结前最终核对-2026-12-20.md`**：28 组接口计数/路由核对（03 §2.3 28 唯一、08 §7 28 唯一、Controller 全覆盖）、关键接口逐项裁决表、UC 设计核对表（U-01/U-02/U-03/O-01/O-02/O-04/O-05/W/B-01/B-02）、残余与不阻塞项、验证记录；
+2. **回写剩余 MUST 项**：
+   - 01：O-01 单件裁剪、O-04 去挂起/撤回、O-05 仅 PENDING 取消、FP-U-05/U-02 改角色仅 ADMIN、B-01 按送达、U-01 注册边界、附录 A 补 U-03/B-02、附录 B 术语引用；
+   - 02：UR-03/S-02 拼单裁剪、U-01/U-02 角色、O-04/O-05、PricingRule 类图 timeFactor、Parcel–TaskOrder 1:1、Settlement 去 DRAFT/状态图、约束名 `uk_settlement_rider_month`、有效日 delivered_at、F-0 图补 U-03/B-02；
+   - 03：AdminUserController 仅 ADMIN、(18) 角色/人工字段、(13) ADMIN、今日进度按送达、UI 操作清单与 09 对齐、task_order 1:1、workday 字段文案；
+   - 04：RegisterDTO.role 仅 STUDENT、PickupDTO 人工字段、有效日 SQL 按送达、listAvailable 文案；
+   - 05：TC-U-04（1003/429/retryAfterSeconds）、TC-O-15（仅 PENDING）、TC-B-01/TC-B-08（delivered_at）；
+   - 08：§5.2 phoneTail、§7 (1)/(12)/(18)、§8 有效日 delivered_at；
+   - 09：UI-04/05/09/10/11/12/15/18/20/21 与弹窗表按 CN-030 标注（取消仅 PENDING、无挂起/撤回、10 分钟限流规则、异议/复核/停单/统计顺延、库位页降级）；
+3. **代码 DTO 对齐**：`RegisterDTO.role` 仅允许 STUDENT；`PickupDTO` 增 `waybillTail`/`phoneTail`（与 04/08/CN-030 一致）；`mvn.ps1 test` 12/12 BUILD SUCCESS；
+4. 文档索引/状态同步：README（目录/索引/CN 范围 CN-001..CN-033）、06 §2.6 引用核对报告、STATUS 增 CN-033 条目。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| 01/02/03/04/05/08/09 | 剩余 MUST 项回写（上述） |
+| `code/src/main/java/com/didian/{user/RegisterDTO,station/PickupDTO}.java` | 注册角色/人工核销字段对齐 |
+| README/06/STATUS/CHANGELOG | 报告索引、冻结引用、快照与 CN |
+| `docs/records/口径冻结前最终核对-2026-12-20.md` | 新增 |
+
+**不做的事**：不新增 28 组接口；不改变 CN-030 已裁决的冻结口径；不实现 I-10/I-32 等业务代码；不重绘 UI 原型/截图/导出件（D 后续）；不修改 Issue 状态/数量（仍 2 closed / 46 open）。
+
+**验证方式**：03 §2.3 编号 28/28 唯一、08 §7 28/28 唯一；Controller 路由覆盖 28 组（41 方法映射 + 兼容别名）；冲突词 `git grep` 仅剩带“本期裁剪/已废除/范围外”标注文字；`mvn.ps1 test` 12/12 BUILD SUCCESS；已确认代码中使用 1003 映射 429、parcel_id + delivered_at SQL、RegisterDTO/PickupDTO 校验。
+
+**回退点**：删除 `docs/records/口径冻结前最终核对-2026-12-20.md`；回退 01/02/03/04/05/08/09 与 RegisterDTO/PickupDTO 至 CN-032 版本；还原 README/06/STATUS/CHANGELOG 引用；保留 CN-030/032。
+
+### CN-034 · 接入 Visual Studio 2026 进行项目协作管理
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-034 |
+| 日期 | 2026-12-20 |
+| 提出人 | 项目组（A 端接管） |
+| 类型 | 工程工具（IDE 接入 + 文件管理视图 + 文档） |
+| 状态 | 已实施 |
+
+**背景与动因**：项目为 Java 17 / Spring Boot 3.3 / Maven + Node 看板 + Markdown 文档；本机已安装 Visual Studio Community 2026（18.9.2，E:\VS2026），但 VS 2026 无原生 Java/Maven 项目系统与 Java 调试器。为方便团队在 VS 2026 中管理/浏览文档与源码并执行构建、测试、看板刷新等操作，按 VS 官方 Open Folder + tasks.vs.json 机制完成接入，同时提供 .slnx 文件管理视图与一键打开脚本。
+
+**变更内容**：
+
+1. **`DiDian.slnx`**：VS 2026 解决方案视图（XML 新格式，143 个文件、7 个逻辑文件夹：/文档/、/代码/Java/、/代码/资源与配置/、/脚本与工具/、/看板/、/协作/、/工程配置/）；不执行 MSBuild，仅供浏览/编辑/管理；由 `code/scripts/update-vs-slnx.mjs` 生成；
+2. **`tasks.vs.json`**（根目录入库）：13 项 Open Folder 任务——check-env、mvn test（Build）、mvn package（Rebuild）、smoke（H2/MySQL）、run app（H2/MySQL）、dashboard refresh/offline/open、mysql start/stop/init -Reset；PowerShell 调用 Maven/脚本，输出在 Output 窗口；
+3. **`.editorconfig`**：UTF-8/LF/缩进约定，`*.ps1` UTF-8 BOM；**`.gitignore`** 增加 `.vs/`、`*.suo`、`*.user`；
+4. **脚本**：新增 `code/scripts/run-app.ps1`（按 h2/mysql profile 打包并启动应用，供 VS 任务调用）、`code/scripts/open-vs2026.ps1`（vswhere 定位 VS 2026；默认 Open Folder，`-Solution` 打开 slnx，`-DryRun` 校验）、`code/scripts/update-vs-slnx.mjs`；
+5. **文档**：新增 `docs/16-Visual Studio 2026 接入说明.md`（打开方式、任务表、`.slnx`、限制、验证与回退）；README 4.5/5/8 与目录树、STATUS、本 CN 同步；CHANGELOG 范围 CN-001..CN-034。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `DiDian.slnx`、`tasks.vs.json`、`.editorconfig` | 新增（根目录） |
+| `.gitignore` | 忽略 `.vs/`、`*.suo`、`*.user` |
+| `code/scripts/{run-app,open-vs2026}.ps1`、`update-vs-slnx.mjs` | 新增 |
+| `docs/16-Visual Studio 2026 接入说明.md` | 新增 |
+| README、STATUS、CHANGELOG | 目录/索引/快照/CN 同步 |
+| 既有 Java/构建/Maven/文档内容 | 不改（测试 12/12 不受影响） |
+
+**不做的事**：不在 VS 2026 中创建伪装 .NET 项目；不实现 Java 断点调试；不修改 Maven/代码/数据库；不改变既有协作流程（Git/分支/PR/Issue 规则仍按 README §7、06 §8、15）；不把图片/导出二进制放入 .slnx。
+
+**验证方式**：`tasks.vs.json` JSON 解析通过（13 任务，version 0.2.1）；`DiDian.slnx` XML 解析通过（Solution/7 folders/143 files），`dotnet sln DiDian.slnx list` 可读取（无项目属预期）；`open-vs2026.ps1 -DryRun` 定位 `E:\VS2026\Common7\IDE\devenv.exe` 与目标路径；两个新 PS1 语法解析 0 错误；`mvn.ps1 test` 12/12 BUILD SUCCESS。
+
+**回退点**：删除 `DiDian.slnx`、`tasks.vs.json`、`.editorconfig`、`code/scripts/{run-app,open-vs2026}.ps1`、`code/scripts/update-vs-slnx.mjs`、`docs/16-Visual Studio 2026 接入说明.md`；还原 `.gitignore` 与 README/STATUS/CHANGELOG 相关条目；回到 CN-033 状态。
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 

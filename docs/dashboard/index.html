@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>递点 DiDian · 协作看板</title>
+<style>
+:root{
+  --bg:#f3f6fb; --panel:#ffffff; --ink:#14213d; --muted:#64748b; --line:#e2e8f0;
+  --brand:#163b73; --brand2:#0f766e; --accent:#0ea5e9; --warn:#d97706; --danger:#dc2626;
+  --ok:#15803d; --todo:#64748b; --doing:#2563eb; --review:#7c3aed; --blocked:#dc2626; --done:#15803d;
+  --shadow:0 10px 30px rgba(15,23,42,.06); --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;background:
+  radial-gradient(1200px 500px at 85% -10%, #dbeafe 0%, transparent 55%),
+  radial-gradient(900px 420px at -10% 0%, #ccfbf1 0%, transparent 50%), var(--bg);
+  color:var(--ink);line-height:1.5}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{background:linear-gradient(120deg,#0b2545 0%,#163b73 55%,#0f766e 100%);color:#fff;padding:22px 28px 26px}
+.topbar-inner{max-width:1560px;margin:0 auto;display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.brand h1{margin:0;font-size:26px;letter-spacing:.5px}
+.brand .sub{opacity:.85;font-size:13px;margin-top:6px}
+.brand .pill-row{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.top-meta{text-align:right;font-size:12px;opacity:.9;min-width:220px}
+.top-meta code{background:rgba(255,255,255,.14);padding:2px 6px;border-radius:6px;color:#fff}
+main{max-width:1560px;margin:0 auto;padding:22px 24px 50px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.freeze{display:flex;gap:18px;justify-content:space-between;align-items:center;padding:16px 20px;margin-bottom:16px;border-left:6px solid var(--accent);flex-wrap:wrap}
+.freeze h2{margin:0 0 4px;font-size:16px}
+.freeze p{margin:0;color:var(--muted);font-size:13px}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:7px 11px;font-size:12px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:#94a3b8;text-decoration:none}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px;position:relative;overflow:hidden}
+.kpi .label{color:var(--muted);font-size:12px}
+.kpi .num{font-size:28px;font-weight:750;margin-top:4px;letter-spacing:.3px}
+.kpi .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.kpi .bar{height:5px;border-radius:99px;background:#eef2f7;margin-top:10px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.panels{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:16px}
+.panel{padding:16px 18px}
+.panel h3{margin:0 0 12px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 small{color:var(--muted);font-weight:400;font-size:11px}
+.milestone{display:grid;gap:10px}
+.ms-row{display:grid;grid-template-columns:118px 1fr 92px;gap:10px;align-items:center;font-size:12px}
+.ms-name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;background:#eef2f7;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#0f766e);border-radius:99px}
+.ms-meta{color:var(--muted);text-align:right;white-space:nowrap}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.person{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.person .p-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.person .p-code{font-weight:750;font-size:14px}
+.person .p-acct{font-size:11px;color:var(--muted)}
+.person .p-role{font-size:11px;color:var(--muted);margin:2px 0 8px}
+.person .p-stats{display:flex;gap:10px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.person .p-stats b{color:var(--ink)}
+.toolbar{padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:8px;z-index:5}
+.toolbar input[type=search],.toolbar select{border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:7px 10px;font-size:12px;outline:none}
+.toolbar input[type=search]{min-width:210px;flex:1}
+.toolbar input[type=search]:focus,.toolbar select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,233,.12)}
+.toolbar label.check{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer}
+.toolbar .spacer{flex:1}
+.result-count{font-size:12px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(258px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.col{background:rgba(255,255,255,.62);border:1px solid var(--line);border-radius:14px;min-height:260px;display:flex;flex-direction:column}
+.col-head{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.col-head .count{margin-left:auto;font-size:11px;font-weight:600;background:#eef2f7;border-radius:99px;padding:2px 8px;color:var(--muted)}
+.col-body{padding:10px;display:grid;gap:9px}
+.issue{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 11px 10px;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;position:relative}
+.issue:hover{border-color:#94a3b8;box-shadow:0 8px 18px rgba(15,23,42,.08);transform:translateY(-1px)}
+.issue .i-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.issue .id{font-weight:750;color:var(--ink)}
+.issue .gh{color:var(--muted)}
+.issue .title{font-size:13px;font-weight:650;margin:7px 0 8px;line-height:1.45}
+.issue .meta{display:flex;gap:6px 10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.issue .meta .due.overdue{color:var(--danger);font-weight:700}
+.issue .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.pill{display:inline-flex;align-items:center;border-radius:99px;padding:2px 7px;font-size:10.5px;line-height:1.5;background:#eef2f7;color:#475569;border:1px solid transparent;white-space:nowrap}
+.pill.prio-critical{background:#fee2e2;color:#991b1b}
+.pill.prio-P0{background:#ffedd5;color:#9a3412}
+.pill.prio-P1{background:#e0f2fe;color:#075985}
+.pill.prio-P2{background:#f1f5f9;color:#475569}
+.pill.warn{background:#fef3c7;color:#92400e}
+.pill.danger{background:#fee2e2;color:#991b1b}
+.pill.ok{background:#dcfce7;color:#166534}
+.assignee-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink);background:#f1f5f9;border-radius:99px;padding:2px 8px}
+.col.empty .col-body::after{content:"暂无任务";display:block;color:#94a3b8;font-size:12px;text-align:center;padding:22px 0}
+.usage{margin-top:16px;padding:16px 18px;display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.usage h3{margin:0 0 8px;font-size:14px}
+.usage p,.usage li{font-size:12px;color:var(--muted);line-height:1.8}
+.usage ul{margin:6px 0 0 18px;padding:0}
+.usage code{background:#f1f5f9;border-radius:6px;padding:1px 5px;color:#334155;font-size:11px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:86vh;overflow:auto;padding:22px 24px;box-shadow:0 24px 60px rgba(15,23,42,.25)}
+.modal h2{margin:0 42px 6px 0;font-size:18px;line-height:1.4}
+.modal .m-sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.modal .close{position:absolute;right:22px;top:16px;border:1px solid var(--line);background:#fff;border-radius:10px;width:32px;height:32px;cursor:pointer;font-size:16px;color:var(--muted)}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:12px;margin:12px 0}
+.modal-grid div{border-bottom:1px dashed var(--line);padding-bottom:8px}
+.modal-grid .k{color:var(--muted);display:block;font-size:11px;margin-bottom:2px}
+.modal-section h4{margin:14px 0 6px;font-size:12px;color:var(--muted)}
+.modal-section p{font-size:13px;margin:0;white-space:pre-wrap;word-break:break-word}
+.modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.modal-wrap{position:relative}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.panels{grid-template-columns:1fr}.usage{grid-template-columns:1fr}}
+@media (max-width:720px){.kpis{grid-template-columns:1fr 1fr}.people{grid-template-columns:1fr}.modal-grid{grid-template-columns:1fr}.top-meta{text-align:left}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>递点 DiDian · 协作看板</h1>
+      <div class="sub">A 端框架 · 统一基本口径 CN-030 · Issue / 里程碑 / DDL 一屏掌握</div>
+      <div class="pill-row" id="brandPills"></div>
+    </div>
+    <div class="top-meta">
+      <div>生成时间：<span id="generatedAt"></span></div>
+      <div id="sourceInfo" style="margin-top:4px"></div>
+      <div style="margin-top:6px"><a style="color:#fff;text-decoration:underline" id="repoLink" target="_blank" rel="noopener">GitHub 仓库 ↗</a></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card freeze">
+    <div>
+      <h2 id="freezeTitle">口径冻结</h2>
+      <p id="freezeDesc"></p>
+      <p id="freezeLinks" class="links" style="margin-top:10px"></p>
+    </div>
+    <div class="links" id="quickLinks"></div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="panels">
+    <div class="panel">
+      <h3>里程碑进度 <small>按 GitHub 实际 state + issues.csv 归属</small></h3>
+      <div class="milestone" id="milestones"></div>
+    </div>
+    <div class="panel">
+      <h3>成员负载 <small>A/B/C/D · 剩余人日 / 逾期</small></h3>
+      <div class="people" id="people"></div>
+    </div>
+  </section>
+
+  <section class="card toolbar" aria-label="筛选">
+    <input type="search" id="q" placeholder="搜索 I-xx / 标题 / 验收 / 标签…" aria-label="搜索">
+    <select id="fAssignee" aria-label="成员"></select>
+    <select id="fPriority" aria-label="优先级"></select>
+    <select id="fMilestone" aria-label="里程碑"></select>
+    <label class="check"><input type="checkbox" id="fOverdue"> 只看逾期</label>
+    <label class="check"><input type="checkbox" id="fBlocked"> 只看阻塞</label>
+    <button class="btn" id="reset">重置</button>
+    <span class="spacer"></span>
+    <span class="result-count" id="resultCount"></span>
+  </section>
+
+  <section class="board" id="board" aria-label="Issue 看板"></section>
+
+  <section class="card usage">
+    <div>
+      <h3>看板怎么用（协作者）</h3>
+      <ul>
+        <li><b>认领/开始</b>：在 GitHub Issue 加标签 <code>状态：推进中</code>，并在 Issue 按 <code>docs/15 §3.2</code> 回复进度、证据与下一步。</li>
+        <li><b>请求评审</b>：加标签 <code>状态：待评审</code>，按 <code>docs/15 §2</code> 提 PR 或评论。</li>
+        <li><b>完成/收尾</b>：按 <code>docs/15 §3.4</code> 写完成反馈并关闭 Issue（或加 <code>状态：已收尾</code> / <code>状态：规范结束</code>）；关闭后自动进入「已完成」。</li>
+        <li><b>阻塞</b>：加标签 <code>blocked</code>，写明被谁阻塞、已尝试、影响与解除时间（<code>docs/15 §3.3</code>）。</li>
+        <li><b>刷新数据</b>：在仓库根目录运行 <code>powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/dashboard.ps1</code>；无 token 时可用 <code>-Offline</code> 读取上一次快照。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>快捷入口</h3>
+      <div class="links" id="refLinks"></div>
+      <p style="margin-top:12px">状态列说明：默认无状态标签 → 待开始；<code>状态：推进中</code> → 推进中；<code>状态：待评审</code> → 待评审；<code>blocked</code> → 阻塞；closed / <code>已收尾</code> / <code>规范结束</code> → 已完成。逾期按 due 与当前日期比较（仅未关闭项）。</p>
+      <div class="legend" style="margin-top:10px">
+        <span><i class="dot" style="background:var(--todo)"></i>待开始</span>
+        <span><i class="dot" style="background:var(--doing)"></i>推进中</span>
+        <span><i class="dot" style="background:var(--review)"></i>待评审</span>
+        <span><i class="dot" style="background:var(--blocked)"></i>阻塞</span>
+        <span><i class="dot" style="background:var(--done)"></i>已完成</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal modal-wrap">
+    <button class="close" id="modalClose" aria-label="关闭">×</button>
+    <h2 id="modalTitle"></h2>
+    <div class="m-sub" id="modalSub"></div>
+    <div class="modal-grid" id="modalGrid"></div>
+    <div class="modal-section"><h4>验收标准</h4><p id="modalAcceptance"></p></div>
+    <div class="modal-section"><h4>依赖</h4><p id="modalDeps" style="font-size:12px;color:var(--muted)"></p></div>
+    <div class="modal-actions">
+      <a class="btn primary" id="modalGitHub" target="_blank" rel="noopener">打开 GitHub Issue ↗</a>
+      <button class="btn" id="modalCopy">复制 Issue 链接</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.__DASHBOARD_DATA__ = {"generatedAt":"2026-12-20T13:33:37+08:00","generatedBy":"A 端 · code/scripts/dashboard.mjs","source":"docs/issues.csv + GitHub API（实时）","repo":"https://github.com/YigariKalpas/SFT_project","freeze":{"cn":"CN-030","title":"统一基本口径冻结决议（2026-12-20）","effective":"拟 2026-12-20 18:00 生效","desc":"B/C/D 全部反馈已汇总；A 逐项裁决 F-01..F-19（用户名/密码、注册角色、1003 登录锁定、有效日 delivered_at、单件 parcel_id、取整裁剪、取件码/人工核销、UI 动作、计价等）。请于 2026-12-20 18:00 前在 #42/#43 确认或提出具体异议；冻结后变更走 CN 单。"},"meta":{"tests":12,"smoke":6,"issueTotal":48},"links":{"freeze":"../records/口径冻结决议-2026-12-20.md","feedback":"../15-PR与Issue提交反馈规范.md","launch":"../13-启动待办清单.md","plan":"../06-实施计划与Issue分工.md","quality":"../12-过程管理与质量控制.md","docs":"../","quick_issues":"https://github.com/YigariKalpas/SFT_project/issues","quick_docs":"../","quick_launch":"../13-启动待办清单.md","quick_plan":"../06-实施计划与Issue分工.md","quick_quality":"../12-过程管理与质量控制.md"},"issues":[{"id":"I-00","number":1,"title":"[infra] 基本环境构建与自查：H2/MySQL 模式、脚本与种子数据","labels":["area:infra","type:chore","prio:P0"],"milestone":"M4 骨架可运行","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"closed","stateReason":"completed","updatedAt":"2026-12-18T08:58:13Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/1","due":"W1","estimateDays":1,"dependsOn":"","acceptance":"check-env PASS；12 条测试通过；H2 冒烟 6 项 PASS；README 环境需求已归纳（见 07 §3.6）","priority":"P0","statusLabel":"","blocked":false},{"id":"I-01","number":2,"title":"[infra] 建库与种子数据：执行 schema.sql、准备测试数据","labels":["area:infra","type:chore","prio:P0"],"milestone":"M4 骨架可运行","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:50Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/2","due":"2026-12-19","estimateDays":1,"dependsOn":"I-00","acceptance":"MySQL 8 可连库并初始化（mysql-init.ps1）；6 个账号 + 2 驿站","priority":"P0","statusLabel":"","blocked":false},{"id":"I-02","number":3,"title":"[infra] 统一响应与全局异常 + JWT 拦截器","labels":["area:infra","type:feat","prio:P0"],"milestone":"M4 骨架可运行","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:44Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/3","due":"2026-12-18","estimateDays":2,"dependsOn":"I-01","acceptance":"Result/BizException/401/403 生效","priority":"P0","statusLabel":"","blocked":false},{"id":"I-03","number":4,"title":"[infra] 配置项校验：派发/有效日/日薪/取件码参数","labels":["area:infra","type:chore","prio:P0"],"milestone":"M4 骨架可运行","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:41Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/4","due":"2026-12-19","estimateDays":0.5,"dependsOn":"I-01","acceptance":"改配置不改代码即生效","priority":"P0","statusLabel":"","blocked":false},{"id":"I-04","number":5,"title":"[infra] 状态流水切面（status_flow）与操作日志","labels":["area:infra","type:feat","prio:P1"],"milestone":"M5 主链路贯通","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:58:19Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/5","due":"W2","estimateDays":1.5,"dependsOn":"I-02","acceptance":"核销/结算/审核均有流水","priority":"P1","statusLabel":"","blocked":false},{"id":"I-05","number":6,"title":"[infra] CI：mvn test + 构建脚本","labels":["area:infra","type:chore","prio:P0"],"milestone":"M4 骨架可运行","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:40Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/6","due":"2026-12-19","estimateDays":1,"dependsOn":"","acceptance":"每次推送自动跑测试","priority":"P0","statusLabel":"","blocked":false},{"id":"I-10","number":7,"title":"[user] 注册/登录 + 密码 bcrypt + JWT 签发","labels":["area:user","type:feat","prio:P0"],"milestone":"M4 骨架可运行","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-20T03:49:37Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/7","due":"2026-12-20","estimateDays":2,"dependsOn":"I-02","acceptance":"TC-U-01~04","priority":"P0","statusLabel":"","blocked":false},{"id":"I-11","number":8,"title":"[user] 资料维护与地址簿 CRUD","labels":["area:user","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:58:25Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/8","due":"W2","estimateDays":1.5,"dependsOn":"I-10","acceptance":"TC-U-05","priority":"P0","statusLabel":"","blocked":false},{"id":"I-12","number":9,"title":"[user] 勤工助学申请 + 站长审核（并发控制）","labels":["area:user","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:58:26Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/9","due":"W2","estimateDays":2,"dependsOn":"I-10","acceptance":"TC-U-06~08","priority":"P0","statusLabel":"","blocked":false},{"id":"I-13","number":10,"title":"[user] 排班与可接单判定","labels":["area:user","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:58:27Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/10","due":"W3","estimateDays":1.5,"dependsOn":"I-12","acceptance":"排班后可见、未审核不可接单","priority":"P0","statusLabel":"","blocked":false},{"id":"I-14","number":11,"title":"[front] 登录、我的、地址簿、骑手申请与审核页","labels":["area:front","type:feat","prio:P1"],"milestone":"M5 主链路贯通","assigneeCode":"D","assigneeAccount":"zzih1205","assignees":["zzih1205"],"state":"open","stateReason":"","updatedAt":"2026-12-19T05:57:17Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/11","due":"W2","estimateDays":2.5,"dependsOn":"I-10..I-12","acceptance":"浏览器走通 U-01~U-03","priority":"P1","statusLabel":"","blocked":false},{"id":"I-20","number":12,"title":"[station] 单条入库 + 拒小件/超重校验","labels":["area:station","type:feat","prio:P0"],"milestone":"M4 骨架可运行","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:57:49Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/12","due":"2026-12-19","estimateDays":1.5,"dependsOn":"I-01","acceptance":"TC-W-01、TC-O-02/03","priority":"P0","statusLabel":"","blocked":false},{"id":"I-21","number":13,"title":"[station] CSV 批量导入与错误清单","labels":["area:station","type:feat","prio:P1"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:57:58Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/13","due":"W2","estimateDays":2,"dependsOn":"I-20","acceptance":"TC-W-02~04","priority":"P1","statusLabel":"","blocked":false},{"id":"I-22","number":14,"title":"[station] 库位推荐与上架（事务 + 唯一占用）","labels":["area:station","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:01Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/14","due":"W3","estimateDays":2,"dependsOn":"I-20","acceptance":"TC-W-05/06","priority":"P0","statusLabel":"","blocked":false},{"id":"I-23","number":15,"title":"[station] 取件码生成、哈希校验与失败限流","labels":["area:station","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:04Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/15","due":"W3","estimateDays":2,"dependsOn":"I-22","acceptance":"TC-W-07~09","priority":"P0","statusLabel":"","blocked":false},{"id":"I-24","number":16,"title":"[station] 核销取件（扫码/人工）+ 流水","labels":["area:station","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:07Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/16","due":"W3","estimateDays":1,"dependsOn":"I-23","acceptance":"TC-W-10","priority":"P0","statusLabel":"","blocked":false},{"id":"I-25","number":17,"title":"[station] 滞留扫描（3/7 天）与退回","labels":["area:station","type:feat","prio:P1"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:12Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/17","due":"W4","estimateDays":1.5,"dependsOn":"I-24","acceptance":"TC-W-11/12","priority":"P1","statusLabel":"","blocked":false},{"id":"I-26","number":18,"title":"[front] 站长入库/上架/取件/滞留页","labels":["area:front","type:feat","prio:P1"],"milestone":"M5 主链路贯通","assigneeCode":"D","assigneeAccount":"zzih1205","assignees":["zzih1205"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:58:46Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/18","due":"W3","estimateDays":3,"dependsOn":"I-20..I-25","acceptance":"站长端四页可操作","priority":"P1","statusLabel":"","blocked":false},{"id":"I-30","number":19,"title":"[task] 发布代取：可代取校验 + 五档试算 + 落库","labels":["area:task","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:16Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/19","due":"W2","estimateDays":2,"dependsOn":"I-20,I-40","acceptance":"TC-O-01~03","priority":"P0","statusLabel":"","blocked":false},{"id":"I-31","number":20,"title":"[task] 批次生成与幂等（站点+窗口唯一）","labels":["area:task","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:19Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/20","due":"W2","estimateDays":1.5,"dependsOn":"I-30","acceptance":"TC-O-04/05","priority":"P0","statusLabel":"","blocked":false},{"id":"I-32","number":21,"title":"[task] 分配算法：件型分组合并 + 楼栋聚类 + 容量/公平排序","labels":["area:task","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:58:52Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/21","due":"W3","estimateDays":3,"dependsOn":"I-31","acceptance":"TC-O-04 分配正确；容量 6 分不超","priority":"P0","statusLabel":"","blocked":false},{"id":"I-33","number":22,"title":"[task] 确认/拒接/超时改派 + 改派上限 2 次转人工","labels":["area:task","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:26Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/22","due":"W3","estimateDays":2,"dependsOn":"I-32","acceptance":"TC-O-06~09","priority":"P0","statusLabel":"","blocked":false},{"id":"I-34","number":23,"title":"[task] 站长调配：改派、停单、人工调度","labels":["area:task","type:feat","prio:P1"],"milestone":"M6 计酬与仓配完成","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:31Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/23","due":"W4","estimateDays":2,"dependsOn":"I-33,I-13","acceptance":"批次页可改派；写流水","priority":"P1","statusLabel":"","blocked":false},{"id":"I-35","number":24,"title":"[task] 出发/送达/确认 + 24h 自动确认","labels":["area:task","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:33Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/24","due":"W3","estimateDays":1.5,"dependsOn":"I-24","acceptance":"TC-O-12/13","priority":"P0","statusLabel":"","blocked":false},{"id":"I-36","number":25,"title":"[task] 取消（待派发免费 / 已接单需站长同意）","labels":["area:task","type:feat","prio:P1"],"milestone":"M6 计酬与仓配完成","assigneeCode":"B","assigneeAccount":"Rayrayrayray35","assignees":["Rayrayrayray35"],"state":"open","stateReason":"","updatedAt":"2026-12-19T07:58:36Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/25","due":"W4","estimateDays":1,"dependsOn":"I-33","acceptance":"TC-O-14/15","priority":"P1","statusLabel":"","blocked":false},{"id":"I-37","number":26,"title":"[front] 学生任务页 + 骑手派发清单（倒计时/批量确认）","labels":["area:front","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"D","assigneeAccount":"zzih1205","assignees":["zzih1205"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:03Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/26","due":"W3","estimateDays":3,"dependsOn":"I-30,I-31,I-32,I-33","acceptance":"学生下单到骑手确认走通","priority":"P0","statusLabel":"","blocked":false},{"id":"I-40","number":27,"title":"[billing] 五档价配置 + 试算（M/L/F × 距离 × 易损）","labels":["area:billing","type:feat","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-20T03:49:38Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/27","due":"W2","estimateDays":2,"dependsOn":"I-01","acceptance":"试算 3–10 元；无匹配报错","priority":"P0","statusLabel":"","blocked":false},{"id":"I-41","number":28,"title":"[billing] 当日重量/件数统计与 23:59 有效日判定","labels":["area:billing","type:feat","prio:P0"],"milestone":"M6 计酬与仓配完成","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:05Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/28","due":"W3","estimateDays":2,"dependsOn":"I-35","acceptance":"TC-B-01~03、TC-B-08","priority":"P0","statusLabel":"","blocked":false},{"id":"I-42","number":29,"title":"[billing] 月度补助生成（有效日 × 100，封顶 15 天）","labels":["area:billing","type:feat","prio:P0"],"milestone":"M6 计酬与仓配完成","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:06Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/29","due":"W3","estimateDays":1.5,"dependsOn":"I-41","acceptance":"TC-B-04~06","priority":"P0","statusLabel":"","blocked":false},{"id":"I-43","number":30,"title":"[billing] B-02 统计遗漏复核（补记/改判）","labels":["area:billing","type:feat","prio:P1"],"milestone":"M6 计酬与仓配完成","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:07Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/30","due":"W3","estimateDays":2,"dependsOn":"I-42","acceptance":"TC-B-07","priority":"P1","statusLabel":"","blocked":false},{"id":"I-44","number":31,"title":"[front] 骑手今日进度 / 本月有效日 / 站长有效日页","labels":["area:front","type:feat","prio:P1"],"milestone":"M6 计酬与仓配完成","assigneeCode":"D","assigneeAccount":"zzih1205","assignees":["zzih1205"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:08Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/31","due":"W3","estimateDays":3,"dependsOn":"I-41,I-42","acceptance":"进度条与日历可看","priority":"P1","statusLabel":"","blocked":false},{"id":"I-45","number":32,"title":"[billing] 争议处理（DISPUTED → SETTLED）","labels":["area:billing","type:feat","prio:P1"],"milestone":"M6 计酬与仓配完成","assigneeCode":"C","assigneeAccount":"Booooyy","assignees":["Booooyy"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:09Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/32","due":"W3","estimateDays":1.5,"dependsOn":"I-42","acceptance":"争议后禁止确认","priority":"P1","statusLabel":"","blocked":false},{"id":"I-50","number":33,"title":"[qa] 把 05 的 43 条 TC 落成 JUnit/H2 集成测试","labels":["area:qa","type:test","prio:P0"],"milestone":"M6 计酬与仓配完成","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-19T05:57:18Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/33","due":"W4","estimateDays":4,"dependsOn":"I-10..I-45","acceptance":"mvn test 覆盖 43 TC","priority":"P0","statusLabel":"","blocked":false},{"id":"I-51","number":34,"title":"[qa] 并发与幂等专项（7 个并发点）","labels":["area:qa","type:test","prio:P0"],"milestone":"M6 计酬与仓配完成","assigneeCode":"D","assigneeAccount":"zzih1205","assignees":["zzih1205"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:11Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/34","due":"W4","estimateDays":2,"dependsOn":"I-50","acceptance":"并发用例全通过","priority":"P0","statusLabel":"","blocked":false},{"id":"I-52","number":35,"title":"[qa] 非功能抽测（性能/安全/可靠性）","labels":["area:qa","type:test","prio:P1"],"milestone":"M7 测试通过","assigneeCode":"D","assigneeAccount":"zzih1205","assignees":["zzih1205"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:13Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/35","due":"W4","estimateDays":1.5,"dependsOn":"I-50","acceptance":"05 §4 指标达标","priority":"P1","statusLabel":"","blocked":false},{"id":"I-53","number":36,"title":"[qa] 回归与缺陷跟踪（缺陷单模板）","labels":["area:qa","type:test","prio:P0"],"milestone":"M7 测试通过","assigneeCode":"D","assigneeAccount":"zzih1205","assignees":["zzih1205"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:14Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/36","due":"W4","estimateDays":2,"dependsOn":"I-50","acceptance":"无 S1/S2 未关闭","priority":"P0","statusLabel":"","blocked":false},{"id":"I-54","number":37,"title":"[qa] 验收脚本与种子数据（一键演示）","labels":["area:qa","type:test","prio:P0"],"milestone":"M7 测试通过","assigneeCode":"D","assigneeAccount":"zzih1205","assignees":["zzih1205"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:15Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/37","due":"W4","estimateDays":1.5,"dependsOn":"I-52","acceptance":"10 分钟演示走通","priority":"P0","statusLabel":"","blocked":false},{"id":"I-60","number":38,"title":"[docs] CHANGELOG/STATUS 更新 + 答辩材料","labels":["area:docs","type:docs","prio:P1"],"milestone":"M7 测试通过","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:16Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/38","due":"W3","estimateDays":2,"dependsOn":"","acceptance":"台账与正文一致","priority":"P1","statusLabel":"","blocked":false},{"id":"I-61","number":39,"title":"[docs] 部署说明与 README 收口","labels":["area:docs","type:docs","prio:P1"],"milestone":"M7 测试通过","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:17Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/39","due":"W3","estimateDays":1,"dependsOn":"","acceptance":"新机按说明可跑","priority":"P1","statusLabel":"","blocked":false},{"id":"I-62","number":40,"title":"[docs] 导出 Word/PDF 与最终归档","labels":["area:docs","type:docs","prio:P1"],"milestone":"M8 验收交付","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:18Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/40","due":"W4","estimateDays":1,"dependsOn":"I-60,I-61","acceptance":"export 为最终版","priority":"P1","statusLabel":"","blocked":false},{"id":"I-06","number":41,"title":"[infra] 项目启动：启动会、协作基线与账号/看板确认","labels":["area:infra","type:chore","prio:critical"],"milestone":"M4 骨架可运行","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"closed","stateReason":"completed","updatedAt":"2026-12-20T03:49:36Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/41","due":"2026-12-18","estimateDays":0.5,"dependsOn":"","acceptance":"启动会完成；4 人分工界限与口径冻结时间确认；账号已发派（A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205；B 待邀请接受后补）；GitHub 看板/里程碑确认；飞书启动说明已发（见 11）","priority":"critical","statusLabel":"","blocked":false},{"id":"I-07","number":42,"title":"[docs] 接口口径冻结：03 §2.3 / 04 §5.2 / 08 复核并评审签字","labels":["area:docs","type:docs","状态：待评审","prio:critical"],"milestone":"M4 骨架可运行","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"reopened","updatedAt":"2026-12-20T05:28:12Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/42","due":"2026-12-18","estimateDays":1,"dependsOn":"I-06","acceptance":"28 组接口路径/方法/字段/错误码/鉴权/幂等与 08 一致；B/C/D 于 2026-12-18 20:00 前评审确认；2026-12-18 24:00 冻结，之后变更走 CN 单；附加强化：I-67","priority":"critical","statusLabel":"待评审","blocked":false},{"id":"I-08","number":43,"title":"[docs] 写作口径冻结：术语/编号/模板/格式与写作规范","labels":["area:docs","type:docs","状态：待评审","prio:critical"],"milestone":"M4 骨架可运行","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"reopened","updatedAt":"2026-12-20T03:49:35Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/43","due":"2026-12-18","estimateDays":0.5,"dependsOn":"I-06","acceptance":"术语表/编号规则/状态名/金额时间格式/图表引用/模板与修订历史规范完成；B/C/D 于 2026-12-18 20:00 前评审确认；2026-12-18 24:00 冻结；附加强化：I-63/I-64/I-66（W2）、I-65（W3）","priority":"critical","statusLabel":"待评审","blocked":false},{"id":"I-63","number":44,"title":"[docs] 文档自动检查脚本 check-docs：术语/编号/链接/图片/CN 校验","labels":["area:docs","type:chore","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:45Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/44","due":"2026-12-23","estimateDays":1,"dependsOn":"I-08","acceptance":"check-docs.ps1 可运行：校验 01–12 必需章节/术语黑名单与必需词/编号唯一/链接与图片存在/CN 唯一；PASS/FAIL；失败 exit 1；建议接入 I-05 CI","priority":"P0","statusLabel":"","blocked":false},{"id":"I-64","number":45,"title":"[docs] 评审记录、评审检查单与缺陷/周报模板（过程管理控制）","labels":["area:docs","type:docs","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:51Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/45","due":"2026-12-23","estimateDays":0.5,"dependsOn":"I-06","acceptance":"docs/12 §5 模板齐（REV/DEF/SQA/周报/风险）；W2 至少 1 份评审记录实例","priority":"P0","statusLabel":"","blocked":false},{"id":"I-65","number":46,"title":"[docs] 过程度量脚本 metrics：Issue/TODO/测试/TC/周工作量统计","labels":["area:docs","type:chore","prio:P0"],"milestone":"M6 计酬与仓配完成","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:47Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/46","due":"2026-12-29","estimateDays":0.5,"dependsOn":"I-05","acceptance":"metrics.ps1 输出 Issue 状态/按人分布、TODO(I-xx) 数、测试数、TC 覆盖、周工作量；结果写入 STATUS 度量段","priority":"P0","statusLabel":"","blocked":false},{"id":"I-66","number":47,"title":"[docs] 质量门禁 Gate（M4–M8）与 SQA 审计检查单","labels":["area:docs","type:docs","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:48Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/47","due":"2026-12-23","estimateDays":0.5,"dependsOn":"I-64","acceptance":"docs/12 §3/§4/§5.3 落地；M4–M8 每个 Gate 有 REV 结论与 SQA 审计记录；不符合项有整改 Issue","priority":"P0","statusLabel":"","blocked":false},{"id":"I-67","number":48,"title":"[docs] 接口-文档一致性脚本：Controller 路由 ↔ 08 §7 ↔ 03 §2.3 ↔ 04 DTO","labels":["area:docs","type:chore","prio:P0"],"milestone":"M5 主链路贯通","assigneeCode":"A","assigneeAccount":"YigariKalpas","assignees":["YigariKalpas"],"state":"open","stateReason":"","updatedAt":"2026-12-18T08:59:46Z","htmlUrl":"https://github.com/YigariKalpas/SFT_project/issues/48","due":"2026-12-23","estimateDays":1,"dependsOn":"I-07","acceptance":"check-api-doc.ps1 扫描 Controller 映射与 08 §7 清单、03 §2.3 编号、04 DTO 名并输出差异报告；冻结后清单变更走 CN","priority":"P0","statusLabel":"","blocked":false}],"people":[{"code":"A","account":"YigariKalpas","role":"组长 · 工程 / 文档 / 过程控制"},{"code":"B","account":"Rayrayrayray35","role":"后端 · 驿站与任务"},{"code":"C","account":"Booooyy","role":"后端 · 用户与计酬"},{"code":"D","account":"zzih1205","role":"前端与测试质量"}]};
+</script>
+<script>
+(function(){
+  const DATA = window.__DASHBOARD_DATA__ || {issues:[], milestones:[], people:[], meta:{}, freeze:{}, links:{}};
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const priorityRank = {critical:0, P0:1, P1:2, P2:3};
+  const columns = [
+    {key:'todo', name:'待开始', color:'var(--todo)'},
+    {key:'doing', name:'推进中', color:'var(--doing)'},
+    {key:'review', name:'待评审', color:'var(--review)'},
+    {key:'blocked', name:'阻塞', color:'var(--blocked)'},
+    {key:'done', name:'已完成', color:'var(--done)'}
+  ];
+  function todayStr(){
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+  }
+  function isOverdue(i){
+    if (i.state === 'closed') return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(i.due || '')) return false;
+    return i.due < todayStr();
+  }
+  function columnOf(i){
+    if (i.state === 'closed') return 'done';
+    const s = i.statusLabel || '';
+    if (s === '已收尾' || s === '规范结束') return 'done';
+    if (i.blocked || (i.labels || []).includes('blocked')) return 'blocked';
+    if (s === '待评审') return 'review';
+    if (s === '推进中') return 'doing';
+    return 'todo';
+  }
+  function priorityOf(i){
+    const l = (i.labels || []).find(x => x.startsWith('prio:'));
+    if (!l) return i.priority || '';
+    return l.slice(5);
+  }
+  const state = {q:'', assignee:'', priority:'', milestone:'', overdue:false, blocked:false};
+
+  function initHeader(){
+    const m = DATA.meta || {}, f = DATA.freeze || {}, links = DATA.links || {};
+    $('#generatedAt').textContent = DATA.generatedAt || '';
+    $('#sourceInfo').textContent = DATA.source || '';
+    $('#repoLink').href = DATA.repo || '#';
+    $('#generatedAt').textContent = (DATA.generatedAt || '').replace('T',' ').replace(/\+\d\d:\d\d$/,'');
+    const pills = [];
+    pills.push('<span class="pill ok">口径：' + esc(f.cn || 'CN-030') + '</span>');
+    pills.push('<span class="pill">测试基线：' + esc(m.tests || '12') + ' tests</span>');
+    pills.push('<span class="pill">冒烟：' + esc(m.smoke || '6') + ' 项</span>');
+    pills.push('<span class="pill">Issue：' + esc(m.issueTotal || DATA.issues.length) + ' 条</span>');
+    $('#brandPills').innerHTML = pills.join('');
+    $('#freezeTitle').textContent = (f.title || '统一基本口径冻结决议') + (f.effective ? ' · ' + f.effective : '');
+    $('#freezeDesc').textContent = f.desc || '按 docs/records/口径冻结决议回写，冻结后变更走 CN 单。';
+    const flink = [];
+    if (links.freeze) flink.push('<a class="btn" target="_blank" href="' + esc(links.freeze) + '">查看冻结决议全文 ↗</a>');
+    if (links.feedback) flink.push('<a class="btn" target="_blank" href="' + esc(links.feedback) + '">反馈规范 docs/15 ↗</a>');
+    $('#freezeLinks').innerHTML = flink.join('');
+    const q = [];
+    [['quick_issues','GitHub Issues'],['quick_docs','文档目录'],['quick_launch','启动待办清单'],['quick_plan','实施计划 06'],['quick_quality','过程管理 12']].forEach(([k,label]) => {
+      if (links[k]) q.push('<a class="btn" target="_blank" href="' + esc(links[k]) + '">' + esc(label) + ' ↗</a>');
+    });
+    $('#quickLinks').innerHTML = q.join('');
+    const refs = [];
+    [['freeze','冻结决议（CN-030）'],['feedback','PR/Issue 反馈规范'],['launch','启动待办清单 13'],['plan','实施计划 06'],['quality','过程管理 12'],['docs','文档目录']].forEach(([k,label]) => {
+      if (links[k]) refs.push('<a class="btn" target="_blank" href="' + esc(links[k]) + '">' + esc(label) + ' ↗</a>');
+    });
+    $('#refLinks').innerHTML = refs.join('');
+  }
+
+  function initFilters(){
+    const a = $('#fAssignee'), p = $('#fPriority'), m = $('#fMilestone');
+    const people = DATA.people || [];
+    a.innerHTML = '<option value="">全部成员</option>' + people.map(x => '<option value="' + esc(x.code) + '">' + esc(x.code) + ' · ' + esc(x.account) + '</option>').join('');
+    const prios = ['critical','P0','P1','P2'];
+    p.innerHTML = '<option value="">全部优先级</option>' + prios.map(x => '<option value="' + x + '">' + x + '</option>').join('');
+    const ms = [...new Set(DATA.issues.map(i => i.milestone || '未归属'))];
+    m.innerHTML = '<option value="">全部里程碑</option>' + ms.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+    const sync = () => { state.q = $('#q').value.trim().toLowerCase(); state.assignee = a.value; state.priority = p.value; state.milestone = m.value; state.overdue = $('#fOverdue').checked; state.blocked = $('#fBlocked').checked; render(); };
+    ['#q','#fAssignee','#fPriority','#fMilestone','#fOverdue','#fBlocked'].forEach(sel => $(sel).addEventListener('input', sync));
+    ['#fAssignee','#fPriority','#fMilestone','#fOverdue','#fBlocked'].forEach(sel => $(sel).addEventListener('change', sync));
+    $('#reset').addEventListener('click', () => { $('#q').value=''; a.value=''; p.value=''; m.value=''; $('#fOverdue').checked=false; $('#fBlocked').checked=false; sync(); });
+  }
+
+  function filtered(){
+    return DATA.issues.filter(i => {
+      const labels = (i.labels || []).join(' ');
+      if (state.assignee && i.assigneeCode !== state.assignee) return false;
+      if (state.priority && priorityOf(i) !== state.priority) return false;
+      if (state.milestone && (i.milestone || '未归属') !== state.milestone) return false;
+      if (state.overdue && !isOverdue(i)) return false;
+      if (state.blocked && !(i.blocked || (i.labels||[]).includes('blocked'))) return false;
+      if (state.q) {
+        const hay = [i.id, i.number, i.title, i.acceptance, i.dependsOn, i.assigneeCode, i.assigneeAccount, labels, i.milestone].join(' ').toLowerCase();
+        if (!hay.includes(state.q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderKpis(all){
+    const closed = all.filter(i => i.state === 'closed').length;
+    const open = all.length - closed;
+    const overdue = all.filter(isOverdue).length;
+    const remainingDays = all.filter(i => i.state !== 'closed').reduce((s,i) => s + (Number(i.estimateDays) || 0), 0);
+    const pct = all.length ? Math.round(closed / all.length * 100) : 0;
+    const items = [
+      {label:'Issue 总数', num: all.length, hint:'docs/issues.csv（' + (DATA.meta.issueTotal || all.length) + ' 条）', bar: 100},
+      {label:'已完成 / 已关闭', num: closed, hint:'完成率 ' + pct + '%', bar: pct},
+      {label:'进行中 / 未关闭', num: open, hint:'含待开始、推进中、待评审、阻塞', bar: all.length ? Math.round(open/all.length*100) : 0},
+      {label:'逾期未关闭', num: overdue, hint:'按 due 与本地日期比较', bar: all.length ? Math.round(overdue/all.length*100) : 0},
+      {label:'剩余预估人日', num: remainingDays.toFixed(1), hint:'未关闭 Issue 的 estimate_days 合计'}
+    ];
+    $('#kpis').innerHTML = items.map(x => '<div class="kpi card"><div class="label">' + esc(x.label) + '</div><div class="num">' + esc(x.num) + '</div><div class="hint">' + esc(x.hint) + '</div>' + (x.bar != null ? '<div class="bar"><i style="width:' + Math.max(0,Math.min(100,x.bar)) + '%"></i></div>' : '') + '</div>').join('');
+  }
+
+  function renderMilestones(){
+    const order = ['M4 骨架可运行','M5 主链路贯通','M6 计酬与仓配完成','M7 测试通过','M8 验收交付'];
+    const map = new Map();
+    order.forEach(n => map.set(n, {name:n, total:0, closed:0, days:0}));
+    DATA.issues.forEach(i => {
+      const n = i.milestone || '未归属';
+      if (!map.has(n)) map.set(n, {name:n, total:0, closed:0, days:0});
+      const x = map.get(n); x.total++; if (i.state === 'closed') x.closed++;
+      if (i.state !== 'closed') x.days += Number(i.estimateDays) || 0;
+    });
+    $('#milestones').innerHTML = [...map.values()].map(x => {
+      const pct = x.total ? Math.round(x.closed / x.total * 100) : 0;
+      return '<div class="ms-row"><div class="ms-name" title="' + esc(x.name) + '">' + esc(x.name) + '</div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="ms-meta">' + x.closed + '/' + x.total + ' · ' + x.days.toFixed(1) + 'd</div></div>';
+    }).join('');
+  }
+
+  function renderPeople(){
+    const people = DATA.people || [];
+    $('#people').innerHTML = people.map(p => {
+      const list = DATA.issues.filter(i => i.assigneeCode === p.code);
+      const closed = list.filter(i => i.state === 'closed').length;
+      const open = list.length - closed;
+      const remaining = list.filter(i => i.state !== 'closed').reduce((s,i) => s + (Number(i.estimateDays) || 0), 0);
+      const od = list.filter(isOverdue).length;
+      const total = p.total || list.length;
+      const pct = total ? Math.round(closed / total * 100) : 0;
+      return '<div class="person"><div class="p-top"><span class="p-code">' + esc(p.code) + ' · ' + esc(p.account) + '</span><span class="p-acct">' + esc(p.role || '') + '</span></div>' +
+        '<div class="p-stats"><span>负责 <b>' + total + '</b></span><span>关闭 <b>' + closed + '</b></span><span>未关闭 <b>' + open + '</b></span><span>剩余 <b>' + remaining.toFixed(1) + 'd</b></span>' + (od ? '<span style="color:var(--danger)">逾期 <b style="color:var(--danger)">' + od + '</b></span>' : '') + '</div>' +
+        '<div class="bar" style="margin-top:8px"><i style="width:' + pct + '%"></i></div></div>';
+    }).join('');
+  }
+
+  function cardHtml(i){
+    const prio = priorityOf(i);
+    const od = isOverdue(i);
+    const tags = [];
+    if (prio) tags.push('<span class="pill prio-' + esc(prio) + '">' + esc(prio) + '</span>');
+    if (i.statusLabel) tags.push('<span class="pill">' + esc(i.statusLabel) + '</span>');
+    if (i.blocked || (i.labels||[]).includes('blocked')) tags.push('<span class="pill danger">blocked</span>');
+    if (i.milestone) tags.push('<span class="pill">' + esc(i.milestone) + '</span>');
+    (i.labels || []).filter(l => l.startsWith('type:') || l.startsWith('area:')).forEach(l => tags.push('<span class="pill">' + esc(l) + '</span>'));
+    return '<article class="issue" data-id="' + esc(i.id) + '" tabindex="0">' +
+      '<div class="i-top"><span class="id">' + esc(i.id) + '</span><span class="gh">#' + esc(i.number) + '</span>' +
+      '<span class="pill ' + (i.state === 'closed' ? 'ok' : '') + '">' + (i.state === 'closed' ? 'closed' : 'open') + '</span>' +
+      (od ? '<span class="pill danger">逾期</span>' : '') + '</div>' +
+      '<div class="title">' + esc(i.title) + '</div>' +
+      '<div class="meta"><span>主责：' + esc(i.assigneeCode) + (i.assigneeAccount ? ' · ' + esc(i.assigneeAccount) : '') + '</span>' +
+      '<span class="due' + (od ? ' overdue' : '') + '">' + (i.due ? 'DDL ' + esc(i.due) : 'DDL 按周') + '</span>' +
+      (i.estimateDays ? '<span>预估 ' + esc(i.estimateDays) + 'd</span>' : '') + '</div>' +
+      '<div class="tags">' + tags.join('') + '</div></article>';
+  }
+
+  function renderBoard(list){
+    const board = $('#board');
+    board.innerHTML = columns.map(c => {
+      const items = list.filter(i => columnOf(i) === c.key).sort((a,b) => {
+        const oa = isOverdue(a), ob = isOverdue(b);
+        if (oa !== ob) return oa ? -1 : 1;
+        const pa = priorityRank[priorityOf(a)] ?? 9, pb = priorityRank[priorityOf(b)] ?? 9;
+        if (pa !== pb) return pa - pb;
+        return (a.number || 0) - (b.number || 0);
+      });
+      return '<div class="col' + (items.length ? '' : ' empty') + '"><div class="col-head"><span class="dot" style="background:' + c.color + '"></span>' + c.name + '<span class="count">' + items.length + '</span></div><div class="col-body">' + items.map(cardHtml).join('') + '</div></div>';
+    }).join('');
+    board.querySelectorAll('.issue').forEach(el => {
+      el.addEventListener('click', () => openModal(el.getAttribute('data-id')));
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(el.getAttribute('data-id')); } });
+    });
+  }
+
+  function openModal(id){
+    const i = DATA.issues.find(x => x.id === id);
+    if (!i) return;
+    const prio = priorityOf(i);
+    $('#modalTitle').textContent = i.id + ' · ' + i.title;
+    $('#modalSub').textContent = 'GitHub #' + i.number + ' · ' + (i.state === 'closed' ? 'closed' : 'open') + (isOverdue(i) ? ' · 已逾期' : '') + (i.milestone ? ' · ' + i.milestone : '');
+    const rows = [
+      ['主责（代号）', i.assigneeCode], ['GitHub assignee', i.assigneeAccount || '—'], ['优先级', prio || '—'],
+      ['状态标签', i.statusLabel || '未设置（默认待开始）'], ['DDL', i.due || '按周（W1–W4）'], ['预估', i.estimateDays ? i.estimateDays + ' 人日' : '—'],
+      ['依赖', i.dependsOn || '—'], ['最近更新', (i.updatedAt || '').replace('T',' ').slice(0,16)]
+    ];
+    $('#modalGrid').innerHTML = rows.map(([k,v]) => '<div><span class="k">' + esc(k) + '</span>' + esc(v) + '</div>').join('');
+    $('#modalAcceptance').textContent = i.acceptance || '—';
+    $('#modalDeps').textContent = i.dependsOn || '无';
+    $('#modalGitHub').href = i.htmlUrl || (DATA.repo + '/issues/' + i.number);
+    $('#modalCopy').onclick = () => {
+      const url = i.htmlUrl || (DATA.repo + '/issues/' + i.number);
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { $('#modalCopy').textContent = '已复制 ✓'; setTimeout(() => $('#modalCopy').textContent = '复制 Issue 链接', 1500); }, () => { $('#modalCopy').textContent = '复制失败'; });
+    };
+    $('#modalCopy').textContent = '复制 Issue 链接';
+    $('#modal').classList.add('open');
+  }
+
+  function render(){
+    const all = DATA.issues || [];
+    const list = filtered();
+    renderKpis(all);
+    renderMilestones();
+    renderPeople();
+    renderBoard(list);
+    const closed = list.filter(i => i.state === 'closed').length;
+    $('#resultCount').textContent = '筛选结果：' + list.length + ' 条（open ' + (list.length - closed) + ' / closed ' + closed + '）';
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').classList.remove('open'); });
+  $('#modalClose').addEventListener('click', () => $('#modal').classList.remove('open'));
+  $('#modal').addEventListener('click', e => { if (e.target === $('#modal')) $('#modal').classList.remove('open'); });
+
+  initHeader();
+  initFilters();
+  render();
+})();
+</script>
+</body>
+</html>

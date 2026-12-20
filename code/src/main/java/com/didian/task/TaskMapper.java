@@ -12,6 +12,6 @@ import org.apache.ibatis.annotations.*; import java.util.List; import java.time.
  @Update("update task_order set status='PENDING', rider_id=null, reassign_count=reassign_count+1 where id=#{id} and status='DISPATCHED'")
  int backToPending(long id);
  @Select("select count(*) from task_order where rider_id=#{riderId} and status in ('DISPATCHED','ACCEPTED','TAKEN','DELIVERING','DELIVERED')") int inTransit(long riderId);
- @Select("select coalesce(sum(p.weight_kg),0) from task_order t join parcel p on p.id=t.id where t.rider_id=#{riderId} and t.status='DONE' and date(t.confirmed_at)=#{day}") double weightOfDay(@Param("riderId") long r,@Param("day") LocalDate d);
- @Select("select count(*) from task_order t join parcel p on p.id=t.id where t.rider_id=#{riderId} and t.status='DONE' and date(t.confirmed_at)=#{day}") int countOfDay(@Param("riderId") long r,@Param("day") LocalDate d);
+ @Select("select coalesce(sum(p.weight_kg),0) from task_order t join parcel p on p.id=t.parcel_id where t.rider_id=#{riderId} and t.status in ('DELIVERED','DONE') and cast(t.delivered_at as date)=#{day}") double weightOfDay(@Param("riderId") long r,@Param("day") LocalDate d);
+ @Select("select count(*) from task_order t join parcel p on p.id=t.parcel_id where t.rider_id=#{riderId} and t.status in ('DELIVERED','DONE') and cast(t.delivered_at as date)=#{day}") int countOfDay(@Param("riderId") long r,@Param("day") LocalDate d);
 }

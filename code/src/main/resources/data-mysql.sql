@@ -4,15 +4,15 @@ insert ignore into station(id, name, campus, address, open_time, close_time, she
 (1, '东区快递驿站', '东校区', '东区食堂一层', '08:00:00', '20:00:00', 6),
 (2, '南区快递驿站', '南校区', '南区宿舍七号楼旁', '08:30:00', '19:30:00', 4);
 
--- 初始口令：admin / station1 / station2 / student1 / student2 / rider1 均为 Dd#123456
--- password_hash 为占位串，登录鉴权在 I-10 接入 bcrypt 后替换
+-- 初始口令：admin / station1 / station2 / student1 / student2 / rider1 均为 Dd#123456（password_hash 为 bcrypt 哈希；每账号独立 salt）
+-- password_hash 为 Dd#123456 的 bcrypt 哈希（每账号独立 salt；详见 CN-030）
 insert ignore into user(id, username, password_hash, nick_name, phone_masked, role, station_id) values
-(1, 'admin', 'ADMIN-PLACEHOLDER', '系统管理员', '138****0000', 'ADMIN', null),
-(2, 'station1', 'ADMIN-PLACEHOLDER', '东区站长', '138****0001', 'STATION', 1),
-(3, 'station2', 'ADMIN-PLACEHOLDER', '南区站长', '138****0002', 'STATION', 2),
-(4, 'student1', 'ADMIN-PLACEHOLDER', '学生一', '138****0003', 'STUDENT', null),
-(5, 'student2', 'ADMIN-PLACEHOLDER', '学生二', '138****0004', 'STUDENT', null),
-(6, 'rider1', 'ADMIN-PLACEHOLDER', '骑手一', '138****0005', 'RIDER', 1);
+(1, 'admin', '$2a$10$c7UklTKOZcWEUTNqJRL2fuJ4SjayZSOf2IdihcWP78h8CQ6pTOkKe', '系统管理员', '138****0000', 'ADMIN', null),
+(2, 'station1', '$2a$10$je0Xlrf2OQt9X3ZiIj8rEuWP8de5BpPHFxejM5Vy9KdHVczPNClnS', '东区站长', '138****0001', 'STATION', 1),
+(3, 'station2', '$2a$10$xRgcpn2Rm6Wr6IHjaCqh4O9C5i7mwsjykK97ySBiNC6oLFlesP6hW', '南区站长', '138****0002', 'STATION', 2),
+(4, 'student1', '$2a$10$hc3Pb1uJFXNOO0.ppM78aurBatxirzG9eCjm2if4eIwTD9H4qH6De', '学生一', '138****0003', 'STUDENT', null),
+(5, 'student2', '$2a$10$s1iGnoJD4GtQmQpV5vFkVex1Kaur0FKO9XxT8JYL3jKncP/8hLKee', '学生二', '138****0004', 'STUDENT', null),
+(6, 'rider1', '$2a$10$MEABNu6o91W.DilaNDotfecKvGlfv5nmSz0yt9Up.bogLiXVWQTiq', '骑手一', '138****0005', 'RIDER', 1);
 
 insert ignore into rider_profile(id, user_id, student_no, status, applied_at, approved_at) values
 (1, 6, '2023010101', 'ACTIVE', current_timestamp, current_timestamp);
@@ -39,9 +39,9 @@ insert ignore into pricing_rule(id, station_id, tier_no, tier_price, cond_size, 
 (4, 1, 4, 8.00, 'L', 'CROSS_CAMPUS', 0, '2025-01-01 00:00:00'),
 (5, 1, 5, 10.00, 'F', 'ANY', 1, '2025-01-01 00:00:00');
 
-insert ignore into task_order(id, student_id, station_id, building, room, size_tier, price, status, created_at) values
-(1, 4, 1, '3号楼', '302', 'M', 5.00, 'PENDING', current_timestamp),
-(2, 5, 1, '5号楼', '508', 'L', 8.00, 'PENDING', current_timestamp);
+insert ignore into task_order(id, student_id, station_id, parcel_id, building, room, size_tier, price, status, created_at) values
+(1, 4, 1, 1, '3号楼', '302', 'M', 5.00, 'PENDING', current_timestamp),
+(2, 5, 1, 2, '5号楼', '508', 'L', 8.00, 'PENDING', current_timestamp);
 
 insert ignore into message(id, user_id, type, content, is_read) values
 (1, 4, 'TASK', '欢迎使用递点：种子数据已加载。', 0);

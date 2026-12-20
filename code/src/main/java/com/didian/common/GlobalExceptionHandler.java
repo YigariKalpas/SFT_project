@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BizException.class)
-    public ResponseEntity<Result<Void>> biz(BizException e) {
-        return ResponseEntity.status(httpStatus(e.code)).body(Result.fail(e.code, e.getMessage()));
+    public ResponseEntity<Result<Object>> biz(BizException e) {
+        return ResponseEntity.status(httpStatus(e.code)).body(Result.fail(e.code, e.getMessage(), e.data));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -37,6 +37,7 @@ public class GlobalExceptionHandler {
             case ErrorCode.NOT_LOGIN: return HttpStatus.UNAUTHORIZED;
             case ErrorCode.NO_PERMISSION: return HttpStatus.FORBIDDEN;
             case ErrorCode.BAD_PARAM: return HttpStatus.BAD_REQUEST;
+            case ErrorCode.LOGIN_LOCKED: return HttpStatus.TOO_MANY_REQUESTS;
             case ErrorCode.PICKUP_TRY_LIMIT: return HttpStatus.TOO_MANY_REQUESTS;
             case ErrorCode.SYSTEM_ERROR: return HttpStatus.INTERNAL_SERVER_ERROR;
             default: return HttpStatus.OK;
