@@ -117,8 +117,27 @@ java -jar code/target/didian-0.1.0.jar
 | `mysql-stop.ps1` | 停止本机 MySQL（`mysqladmin shutdown`，失败时结束 `mysqld`） |
 | `mysql-init.ps1` | 建库 `didian` 并执行 `schema.sql` + `data-mysql.sql`（`-Reset` 先删库重建） |
 | `dashboard.ps1` | A 端协作看板：拉取 GitHub Issue 状态并生成 `docs/dashboard/index.html`（`-Offline` 用上次快照）；配套 `dashboard.mjs` + `code/dashboard/template.html` |
+| `run-app.ps1` | 按 h2/mysql profile 打包并前台启动应用（供 Visual Studio 2026 任务/终端使用；日志输出到当前窗口） |
+| `open-vs2026.ps1` | 一键用 Visual Studio 2026 打开本项目（默认 Open Folder；`-Solution` 打开 `DiDian.slnx`；`-DryRun` 只校验路径） |
+| `update-vs-slnx.mjs` | 刷新 `DiDian.slnx` 文件清单（按目录分组，跳过图片/导出二进制/构建产物） |
 
 > **协作看板（A 端）**：执行 `powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/dashboard.ps1` 刷新 `docs/dashboard/index.html`；协作者按 `docs/15` 维护 `状态：推进中/待评审/已收尾` 与 `blocked` 标签即可在看板自动归类。
+
+### 4.5 Visual Studio 2026 接入（管理视图与常用任务）
+
+本机已安装 **Visual Studio Community 2026 18.9.2**（`E:\VS2026`）。项目为 Java/Maven + Node + Markdown，VS 2026 无原生 Java/Maven 项目系统与 Java 调试器，因此采用 **Open Folder + `tasks.vs.json`** 作为开发任务入口，并以 **`DiDian.slnx`** 作为文件管理/浏览视图：
+
+```powershell
+# 推荐：Open Folder 打开（任务菜单可用）
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/open-vs2026.ps1
+# 打开 DiDian.slnx 解决方案视图
+powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/open-vs2026.ps1 -Solution
+```
+
+- 根目录 **`tasks.vs.json`**（Visible in Solution Explorer / source-controlled）：`check-env`、`mvn test`、`mvn package`、`smoke (H2/MySQL)`、`run app (H2/MySQL)`、`dashboard refresh/offline/open`、`mysql start/stop/init -Reset`；
+- **`DiDian.slnx`**：逻辑文件夹 `/文档/`、`/代码/Java/`、`/代码/资源与配置/`、`/脚本与工具/`、`/看板/`、`/协作/`、`/工程配置/`；新增文件后运行 `node code/scripts/update-vs-slnx.mjs` 刷新；
+- **`.editorconfig`**：统一 UTF-8/LF 与缩进；`*.ps1` 使用 UTF-8 BOM；`.gitignore` 已忽略 `.vs/`、`*.suo`、`*.user`；
+- 详细任务清单、限制与验证见 **`docs/16-Visual Studio 2026 接入说明.md`**。
 
 ## 5 目录结构
 
@@ -126,7 +145,10 @@ java -jar code/target/didian-0.1.0.jar
 SFT_project/
 ├─ README.md                      ← 本文件（环境需求、搭建、快速开始）
 ├─ 项目骨架.md
-├─ docs/                          ← 课程交付文档（01–15、issues.csv、CHANGELOG、STATUS）
+├─ DiDian.slnx                    ← Visual Studio 2026 解决方案视图（文件管理；CN-034）
+├─ tasks.vs.json                  ← VS 2026 Open Folder 任务（mvn/smoke/run/dashboard/mysql；CN-034）
+├─ .editorconfig                  ← 编码/缩进/换行约定（CN-034）
+├─ docs/                          ← 课程交付文档（01–16、issues.csv、CHANGELOG、STATUS）
 │  ├─ records/口径冻结决议-2026-12-20.md ← 统一基本口径冻结决议（CN-030）
 │  ├─ records/口径冻结前最终核对-2026-12-20.md ← 冻结前最终核对报告（CN-033）
 │  ├─ dashboard/index.html        ← A 端协作看板（+ data.json 快照；dashboard.ps1 刷新）
@@ -145,17 +167,18 @@ SFT_project/
 │  ├─ 13-启动待办清单.md            ← 2026-12-18 快照：W1 剩余 8 条（9.5 人日）+ W2–W3 过程控制 5 条 + M4 Gate 清单 + 分人任务
 │  ├─ 14-四人职责分工表（微信复制版）.md ← A/B/C/D 职责与负责部分：微信复制版 + 表格版 + 文件归属速查 + 决策边界
 │  ├─ 15-PR与Issue提交反馈规范.md ← PR P1–P10 / 评审 R1–R8 / Issue 反馈 F1–F8 / 模板与检查单（CN-028）
+│  ├─ 16-Visual Studio 2026 接入说明.md ← VS 2026 Open Folder 任务/slnx/脚本与限制（CN-034）
 │  ├─ ui/界面原型.html             ← 可点击原型（离线单文件，三视图切换）
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
-│  ├─ CHANGELOG.md                （CN-001..CN-033）
+│  ├─ CHANGELOG.md                （CN-001..CN-034）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 ├─ .github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml ← Issue 表单（15 §3.1/§3.5/§3.2）
 └─ code/
    ├─ pom.xml
-   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init / dashboard
+   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init / dashboard / run-app / open-vs2026 / update-vs-slnx
    ├─ dashboard/template.html      ← 协作看板前端模板（无外部依赖，A 端）
    └─ src/
       ├─ main/java/com/didian/    ← common(5) / config(4) / user(22) / task(11) / station(11) / billing(16) / notify(4) / DidianApplication（共 74 个 Java 文件，含 DTO/VO）
@@ -222,11 +245,12 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/13-启动待办清单.md` | **当前启动待办（2026-12-18 快照）**：W1 剩余 8 条（9.5 人日，12-20 M4 Gate 前）/ W2–W3 过程控制 5 条（3.5 人日）/ 已完成 2 条 closed（I-00、I-06；I-07/I-08 重新打开待冻结）/ M4 Gate 检查清单 / 分人任务 / 认领规则 |
 | `docs/14-四人职责分工表（微信复制版）.md` | **四人职责划分**：A/B/C/D 负责模块、目录、接口编号、数据表、分支、Issue（48 条明细）、不碰/评审、决策边界；§1 微信直接复制版（纯文本） |
 | `docs/15-PR与Issue提交反馈规范.md` | **PR/Issue 反馈规范**：PR 提交 P1–P10、PR 评审 R1–R8、Issue 新建 I1–I7 / 进展 F1–F8 / 阻塞 / 完成 / 缺陷 B1–B7 / 提问、模板、合格示例与检查单；配套 `.github/` 模板（CN-028） |
+| `docs/16-Visual Studio 2026 接入说明.md` | **VS 2026 接入**：Open Folder + `tasks.vs.json`（13 项任务）、`DiDian.slnx` 管理视图、`.editorconfig`、`run-app.ps1`/`open-vs2026.ps1`/`update-vs-slnx.mjs`、Java 调试限制与验证（CN-034） |
 | `docs/ui/界面原型.html` | 可点击界面原型（学生/骑手/站长三视图；hash 路由 `#/login`、`#/s-home`、`#/r-dispatch`、`#/st-inbound` 等） |
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
 | `docs/dashboard/index.html` | **A 端协作看板**：Issue 看板（待开始/推进中/待评审/阻塞/已完成）、筛选、里程碑/成员负载、逾期与冻结口径入口；数据由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 生成（CN-032） |
-| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-033）/ 阶段快照 |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-034）/ 阶段快照 |
 | `docs/records/口径冻结决议-2026-12-20.md` | 统一基本口径冻结决议（全员反馈汇总 + A 裁决；CN-030，拟 2026-12-20 18:00 生效） |
 | `docs/records/口径冻结前最终核对-2026-12-20.md` | **冻结前最终核对报告**：28 组接口、UC 设计、文档回写与冲突清零结果；采用“Issue 四人设计裁决优先于既有文档冲突”的核对口径（CN-033） |
 

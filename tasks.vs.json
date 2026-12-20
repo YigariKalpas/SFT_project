@@ -1,0 +1,99 @@
+{
+  "version": "0.2.1",
+  "outDir": "\"${workspaceRoot}\\code\\target\"",
+  "tasks": [
+    {
+      "taskName": "DiDian: check-env（环境自查）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\check-env.ps1"]
+    },
+    {
+      "taskName": "DiDian: mvn test（H2，提交前必过）",
+      "appliesTo": "*",
+      "type": "launch",
+      "contextType": "build",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\mvn.ps1", "test"]
+    },
+    {
+      "taskName": "DiDian: mvn package（构建 jar）",
+      "appliesTo": "*",
+      "type": "launch",
+      "contextType": "rebuild",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\mvn.ps1", "package"]
+    },
+    {
+      "taskName": "DiDian: smoke（H2 冒烟 6 项）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\smoke.ps1", "-Profile", "h2"]
+    },
+    {
+      "taskName": "DiDian: run app（H2，免 MySQL）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\run-app.ps1", "-Profile", "h2"]
+    },
+    {
+      "taskName": "DiDian: run app（MySQL，需先启动 MySQL）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\run-app.ps1", "-Profile", "mysql"]
+    },
+    {
+      "taskName": "DiDian: dashboard refresh（刷新协作看板）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\dashboard.ps1"]
+    },
+    {
+      "taskName": "DiDian: dashboard offline（离线重建看板 HTML）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\dashboard.ps1", "-Offline"]
+    },
+    {
+      "taskName": "DiDian: open dashboard（打开看板页面）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "${env:COMSPEC}",
+      "args": ["/c", "start", "", "${workspaceRoot}\\docs\\dashboard\\index.html"]
+    },
+    {
+      "taskName": "DiDian: mysql start（启动本机 MySQL）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\mysql-start.ps1"]
+    },
+    {
+      "taskName": "DiDian: mysql stop（停止本机 MySQL）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\mysql-stop.ps1"]
+    },
+    {
+      "taskName": "DiDian: mysql init -Reset（重置库与种子，破坏性）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\mysql-init.ps1", "-Reset"]
+    },
+    {
+      "taskName": "DiDian: smoke（MySQL，需先重置种子）",
+      "appliesTo": "*",
+      "type": "default",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceRoot}\\code\\scripts\\smoke.ps1", "-Profile", "mysql", "-NoBuild"]
+    }
+  ]
+}

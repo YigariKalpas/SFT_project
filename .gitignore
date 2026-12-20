@@ -10,3 +10,8 @@ docs/archive/.picks.json
 code/target/
 node_modules/
 .idea/
+
+# Visual Studio 2026 / 2022 用户本地状态（tasks.vs.json 位于根目录并入库）
+.vs/
+*.suo
+*.user

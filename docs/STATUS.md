@@ -67,6 +67,7 @@
 - **W1 起步（CN-031，2026-12-20）**：`code/pom.xml` 增加 `spring-security-crypto`；H2/MySQL 种子 6 账号 `password_hash` 替换为 `Dd#123456` 的 bcrypt 哈希（每账号独立 salt）；`mvn.ps1 test` 12/12 通过；现有库需重置/同步种子（见 CN-031）。
 - **A 端框架与协作看板（CN-032，2026-12-20）**：common 框架新增 `ErrorCode.LOGIN_LOCKED=1003`（HTTP 429）与 `BizException/Result` data 载荷；schema/schema-h2 增加 `task_order.parcel_id` + `uk_task_parcel`，种子 task_order 补 parcel_id；`TaskMapper.weightOfDay/countOfDay` 改 `parcel_id` + `delivered_at`；新增 `code/scripts/dashboard.mjs` / `dashboard.ps1` / `code/dashboard/template.html` 与生成物 `docs/dashboard/index.html` + `data.json`（48 Issue 实时看板、筛选、里程碑/成员负载、状态列）；`mvn.ps1 test` 12/12 通过。
 - **冻结前最终核对（CN-033，2026-12-20）**：按 Issue 四人讨论裁决（CN-030）优先于文档冲突，核对 28 组接口 / UC / 文档；报告 `docs/records/口径冻结前最终核对-2026-12-20.md`；回写 01/02/03/04/05/08/09 剩余 MUST 项（单件裁剪、取消仅 PENDING、无挂起/撤回、取件码角色/人工字段、有效日 delivered_at、角色边界、UI 顺延等）；`RegisterDTO.role` 仅 STUDENT 与 `PickupDTO` 人工字段同步；`mvn.ps1 test` 12/12 通过；冻结待 18:00 确认。
+- **Visual Studio 2026 接入（CN-034，2026-12-20）**：本机 VS Community 2026 18.9.2（`E:\VS2026`）接入；新增 `DiDian.slnx`（143 文件、7 个逻辑文件夹）、`tasks.vs.json`（13 项 Open Folder 任务）、`.editorconfig`、`.gitignore` 忽略 `.vs/`、`code/scripts/run-app.ps1`/`open-vs2026.ps1`/`update-vs-slnx.mjs` 与 `docs/16-Visual Studio 2026 接入说明.md`；采用 Open Folder + 外部 PowerShell/Maven（VS 无原生 Java 调试）；JSON/XML/PS 语法与 `open-vs2026.ps1 -DryRun` 校验通过；`mvn.ps1 test` 仍 12/12。
 
 ## 5 待办（按优先级）
 

@@ -1232,6 +1232,43 @@
 
 **回退点**：删除 `docs/records/口径冻结前最终核对-2026-12-20.md`；回退 01/02/03/04/05/08/09 与 RegisterDTO/PickupDTO 至 CN-032 版本；还原 README/06/STATUS/CHANGELOG 引用；保留 CN-030/032。
 
+### CN-034 · 接入 Visual Studio 2026 进行项目协作管理
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-034 |
+| 日期 | 2026-12-20 |
+| 提出人 | 项目组（A 端接管） |
+| 类型 | 工程工具（IDE 接入 + 文件管理视图 + 文档） |
+| 状态 | 已实施 |
+
+**背景与动因**：项目为 Java 17 / Spring Boot 3.3 / Maven + Node 看板 + Markdown 文档；本机已安装 Visual Studio Community 2026（18.9.2，E:\VS2026），但 VS 2026 无原生 Java/Maven 项目系统与 Java 调试器。为方便团队在 VS 2026 中管理/浏览文档与源码并执行构建、测试、看板刷新等操作，按 VS 官方 Open Folder + tasks.vs.json 机制完成接入，同时提供 .slnx 文件管理视图与一键打开脚本。
+
+**变更内容**：
+
+1. **`DiDian.slnx`**：VS 2026 解决方案视图（XML 新格式，143 个文件、7 个逻辑文件夹：/文档/、/代码/Java/、/代码/资源与配置/、/脚本与工具/、/看板/、/协作/、/工程配置/）；不执行 MSBuild，仅供浏览/编辑/管理；由 `code/scripts/update-vs-slnx.mjs` 生成；
+2. **`tasks.vs.json`**（根目录入库）：13 项 Open Folder 任务——check-env、mvn test（Build）、mvn package（Rebuild）、smoke（H2/MySQL）、run app（H2/MySQL）、dashboard refresh/offline/open、mysql start/stop/init -Reset；PowerShell 调用 Maven/脚本，输出在 Output 窗口；
+3. **`.editorconfig`**：UTF-8/LF/缩进约定，`*.ps1` UTF-8 BOM；**`.gitignore`** 增加 `.vs/`、`*.suo`、`*.user`；
+4. **脚本**：新增 `code/scripts/run-app.ps1`（按 h2/mysql profile 打包并启动应用，供 VS 任务调用）、`code/scripts/open-vs2026.ps1`（vswhere 定位 VS 2026；默认 Open Folder，`-Solution` 打开 slnx，`-DryRun` 校验）、`code/scripts/update-vs-slnx.mjs`；
+5. **文档**：新增 `docs/16-Visual Studio 2026 接入说明.md`（打开方式、任务表、`.slnx`、限制、验证与回退）；README 4.5/5/8 与目录树、STATUS、本 CN 同步；CHANGELOG 范围 CN-001..CN-034。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `DiDian.slnx`、`tasks.vs.json`、`.editorconfig` | 新增（根目录） |
+| `.gitignore` | 忽略 `.vs/`、`*.suo`、`*.user` |
+| `code/scripts/{run-app,open-vs2026}.ps1`、`update-vs-slnx.mjs` | 新增 |
+| `docs/16-Visual Studio 2026 接入说明.md` | 新增 |
+| README、STATUS、CHANGELOG | 目录/索引/快照/CN 同步 |
+| 既有 Java/构建/Maven/文档内容 | 不改（测试 12/12 不受影响） |
+
+**不做的事**：不在 VS 2026 中创建伪装 .NET 项目；不实现 Java 断点调试；不修改 Maven/代码/数据库；不改变既有协作流程（Git/分支/PR/Issue 规则仍按 README §7、06 §8、15）；不把图片/导出二进制放入 .slnx。
+
+**验证方式**：`tasks.vs.json` JSON 解析通过（13 任务，version 0.2.1）；`DiDian.slnx` XML 解析通过（Solution/7 folders/143 files），`dotnet sln DiDian.slnx list` 可读取（无项目属预期）；`open-vs2026.ps1 -DryRun` 定位 `E:\VS2026\Common7\IDE\devenv.exe` 与目标路径；两个新 PS1 语法解析 0 错误；`mvn.ps1 test` 12/12 BUILD SUCCESS。
+
+**回退点**：删除 `DiDian.slnx`、`tasks.vs.json`、`.editorconfig`、`code/scripts/{run-app,open-vs2026}.ps1`、`code/scripts/update-vs-slnx.mjs`、`docs/16-Visual Studio 2026 接入说明.md`；还原 `.gitignore` 与 README/STATUS/CHANGELOG 相关条目；回到 CN-033 状态。
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
