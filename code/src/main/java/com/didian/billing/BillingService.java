@@ -35,9 +35,11 @@ public class BillingService {
                 if (hit == null || r.tierNo < hit.tierNo) hit = r;
             }
         }
-        // 非法价格的专用错误码待确认，暂复用无可用档位的异常路径。
-        if (hit == null || !isAllowedPrice(hit.tierPrice)) {
+        if (hit == null) {
             throw new BizException(ErrorCode.BAD_PARAM, "未匹配到计费档位，请检查件型/距离/易损条件");
+        }
+        if (!isAllowedPrice(hit.tierPrice)) {
+            throw new BizException(ErrorCode.BAD_PARAM, "计价规则配置错误，价格须为 3、5、6、8 或 10 元");
         }
         QuoteVO v = new QuoteVO();
         v.tierNo = hit.tierNo;

@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class BillingServiceTest {
     @Autowired BillingService billing;
+    @Autowired PricingRuleMapper rules;
     @Autowired JdbcTemplate db;
     @Autowired MockMvc mvc;
 
@@ -44,7 +46,7 @@ class BillingServiceTest {
         assertEquals(ErrorCode.BAD_PARAM, error.code);
     }
 
-    // 使用数据库时钟，避免 JVM 时区差异。起止点相等时如何计价待团队确认。
+    // 使用数据库时钟，避免 JVM 时区差异。
     private void addRule(int startDays, Integer endDays, BigDecimal price) {
         db.update("""
                 insert into pricing_rule
@@ -98,6 +100,22 @@ class BillingServiceTest {
     }
 
     @Test
+    void onlyNewRuleIsActiveAtHandover() {
+        LocalDateTime handover = LocalDateTime.of(2026, 12, 20, 12, 0);
+        db.update("""
+                insert into pricing_rule
+                (station_id, tier_no, tier_price, cond_size, cond_distance, cond_fragile,
+                 effective_from, effective_to)
+                values (2, 1, 3.00, 'M', 'WITHIN_1KM', 0, ?, ?),
+                       (2, 2, 5.00, 'M', 'CROSS_CAMPUS', 0, ?, null)
+                """, handover.minusDays(1), handover, handover);
+        assertEquals(List.of(1), rules.listActiveAt(2, handover.minusSeconds(1)).stream()
+                .map(rule -> rule.tierNo).toList());
+        assertEquals(List.of(2), rules.listActiveAt(2, handover).stream()
+                .map(rule -> rule.tierNo).toList());
+    }
+
+    @Test
     void futureRuleIsNotYetActive() {
         addRule(1, 2, new BigDecimal("3.00"));
         assertNoMatch(near(2, "M"));
@@ -123,7 +141,21 @@ class BillingServiceTest {
     @ValueSource(strings = {"0.00", "3.50", "11.00"})
     void rejectsPriceOutsideFiveAllowedValues(BigDecimal price) {
         addRule(-1, 1, price);
-        assertThrows(BizException.class, () -> billing.quote(near(2, "M")));
+        BizException error = assertThrows(BizException.class, () -> billing.quote(near(2, "M")));
+        assertEquals(1101, error.code);
+    }
+
+    @Test
+    void invalidConfiguredPriceReturns400And1101() throws Exception {
+        addRule(-1, 1, new BigDecimal("3.50"));
+        mvc.perform(post("/api/billing/quote").contentType("application/json")
+                        .content("""
+                                {"stationId":2,"sizeTier":"M","distanceTier":"WITHIN_1KM","fragile":false}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1101))
+                .andExpect(jsonPath("$.msg").value(org.hamcrest.Matchers.containsString("配置错误")))
+                .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     @Test
@@ -139,7 +171,8 @@ class BillingServiceTest {
         rule.stationId = 2L;
         rule.condSize = "M";
         rule.condDistance = "WITHIN_1KM";
-        BillingService service = new BillingService(station -> List.of(rule));
-        assertThrows(BizException.class, () -> service.quote(near(2, "M")));
+        BillingService service = new BillingService((station, at) -> List.of(rule));
+        BizException error = assertThrows(BizException.class, () -> service.quote(near(2, "M")));
+        assertEquals(1101, error.code);
     }
 }
