@@ -4,27 +4,29 @@ import com.didian.common.BizException;
 import com.didian.common.ErrorCode;
 import com.didian.config.JwtUtil;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
+import java.nio.charset.StandardCharsets;
 
 @Service
 public class AuthService {
     private final UserMapper users;
     private final JwtUtil jwt;
-    private final Optional<PasswordHasher> passwords;
+    private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder();
     private final LoginAttempts attempts = new LoginAttempts();
 
-    public AuthService(UserMapper users, JwtUtil jwt, Optional<PasswordHasher> passwords) {
+    public AuthService(UserMapper users, JwtUtil jwt) {
         this.users = users;
         this.jwt = jwt;
-        this.passwords = passwords;
     }
 
-    private PasswordHasher hasher() {
-        return passwords.orElseThrow(() ->
-                new BizException(ErrorCode.SYSTEM_ERROR, "密码服务暂不可用"));
+    private void checkPassword(String password) {
+        // BCrypt 按字节处理，多字节口令不能静默截断。
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BizException(ErrorCode.BAD_PARAM, "密码不能超过 72 个 UTF-8 字节");
+        }
     }
 
     @Transactional
@@ -33,13 +35,14 @@ public class AuthService {
         if (d.role != null && !"STUDENT".equals(d.role)) {
             throw new BizException(ErrorCode.BAD_PARAM, "公开注册仅支持学生账号");
         }
+        checkPassword(d.password);
         if (users.byName(d.username) != null) {
             throw duplicate();
         }
         User user = new User();
         user.username = d.username;
         user.role = "STUDENT";
-        user.passwordHash = hasher().hash(d.password);
+        user.passwordHash = passwords.encode(d.password);
         try {
             users.insert(user);
         } catch (DuplicateKeyException e) {
@@ -54,11 +57,11 @@ public class AuthService {
     }
 
     public LoginVO login(LoginDTO d) {
-        PasswordHasher verifier = hasher();
+        checkPassword(d.password);
         User user = users.byName(d.username);
         if (user == null) throw invalid();
         attempts.check(user.id);
-        boolean valid = verifier.matches(d.password, user.passwordHash);
+        boolean valid = passwords.matches(d.password, user.passwordHash);
         attempts.record(user.id, valid);
         if (!valid) throw invalid();
         return LoginVO.of(jwt.issue(user.id, user.role), user.role, jwt.getExpireSeconds());

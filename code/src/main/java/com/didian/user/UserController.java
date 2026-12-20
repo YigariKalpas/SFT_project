@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 资料与地址簿接口（03 §2.3(3)(4)）：/api/user/profile、/api/user/address。
- * 骨架阶段 userId 暂由查询参数传入（便于无登录调试）；I-10 接入鉴权后改由 Token 解析。
+ * 本人身份由鉴权拦截器提供。
  */
 @RestController
 @RequestMapping("/api/user")
@@ -19,23 +19,26 @@ public class UserController {
     private final UserMapper users;
     private final AddressMapper addresses;
 
-    public UserController(UserMapper users, AddressMapper addresses) {
+    private final CurrentUser current;
+
+    public UserController(UserMapper users, AddressMapper addresses, CurrentUser current) {
+        this.current = current;
         this.users = users;
         this.addresses = addresses;
     }
 
     @GetMapping("/profile")
-    public Result<User> profile(@RequestParam long userId) {
-        User u = users.byId(userId);
+    public Result<User> profile() {
+        User u = users.byId(current.id());
         if (u == null) throw new BizException(ErrorCode.BAD_PARAM, "用户不存在");
         u.passwordHash = null;
         return Result.ok(u);
     }
 
     @PutMapping("/profile")
-    public Result<Boolean> updateProfile(@RequestParam long userId, @Valid @RequestBody ProfileDTO d) {
+    public Result<Boolean> updateProfile(@Valid @RequestBody ProfileDTO d) {
         User u = new User();
-        u.id = userId;
+        u.id = current.id();
         u.nickName = d.nickName;
         u.phoneMasked = d.phoneMasked;
         users.update(u);
@@ -43,12 +46,13 @@ public class UserController {
     }
 
     @GetMapping("/address")
-    public Result<List<Address>> listAddress(@RequestParam long userId) {
-        return Result.ok(addresses.listByUser(userId));
+    public Result<List<Address>> listAddress() {
+        return Result.ok(addresses.listByUser(current.id()));
     }
 
     @PostMapping("/address")
-    public Result<Long> addAddress(@RequestParam long userId, @Valid @RequestBody AddressDTO d) {
+    public Result<Long> addAddress(@Valid @RequestBody AddressDTO d) {
+        long userId = current.id();
         Address a = toAddress(userId, d);
         if (a.isDefault) addresses.clearDefault(userId);
         addresses.insert(a);
@@ -56,8 +60,8 @@ public class UserController {
     }
 
     @PutMapping("/address/{id}")
-    public Result<Boolean> updateAddress(@PathVariable long id, @RequestParam long userId,
-                                         @Valid @RequestBody AddressDTO d) {
+    public Result<Boolean> updateAddress(@PathVariable long id, @Valid @RequestBody AddressDTO d) {
+        long userId = current.id();
         Address a = toAddress(userId, d);
         a.id = id;
         if (a.isDefault) addresses.clearDefault(userId);
@@ -65,8 +69,8 @@ public class UserController {
     }
 
     @DeleteMapping("/address/{id}")
-    public Result<Boolean> deleteAddress(@PathVariable long id, @RequestParam long userId) {
-        return Result.ok(addresses.delete(id, userId) > 0);
+    public Result<Boolean> deleteAddress(@PathVariable long id) {
+        return Result.ok(addresses.delete(id, current.id()) > 0);
     }
 
     private static Address toAddress(long userId, AddressDTO d) {
