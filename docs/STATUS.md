@@ -54,7 +54,7 @@
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456` 但登录未实现（`password_hash` 为占位，I-10 接入 bcrypt）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
-- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（2 关闭 / 46 open；I-07/I-08 重新打开待冻结；已按账号发派 36 条：A=YigariKalpas 19、C=Booooyy 9、D=zzih1205 8；B=Rayrayrayray35 12 条待邀请接受）（I-00 #1、I-06 #41 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（2 关闭 / 46 open；I-07/I-08 重新打开待冻结；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）（I-00 #1、I-06 #41 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
 - **计划（CN-018/CN-022）**：团队 4 人 **A/B/C/D**（A 23.5 / B 20 / C 16 / D 18.5 人日，合计 78.0；48 条 Issue）；周期 **W1–W4（2026-12-15 → 2027-01-08）**；里程碑 M4 W1、M5 W2–W3 初、M6 W3、M7 W4 前半、M8 01-07~01-08；裁剪清单见 `06` §5.3；
 - **启动与口径冻结（CN-020，2026-12-18）**：I-06~I-08 启动/口径冻结（A，W1）；四人分工界限见 `06` §2.5；**统一基本口径冻结 DDL：2026-12-18 24:00**（B/C/D 20:00 前确认；CN-026 提前；CN-027 将 I-07/I-08 重新打开待冻结）；飞书简稿见 `11`；
 - **回退强制分配与文档强化（CN-022，2026-12-18）**：**不强制 assign**（已清除全部 assignee；Issue 以主责代号 A/B/C/D 标注，成员认领后自行 assign 自己）；新增 I-63~I-67 文档校验与过程管理控制任务（A，W2–W3，3.5 d）；管理控制机制与模板见 `12-过程管理与质量控制.md`；
@@ -62,7 +62,9 @@
 - **启动项关闭与优先级（CN-023，2026-12-18）**：I-06/I-07/I-08 状态 open → closed（完成评论；口径 12-18 提前冻结生效）；新增 `prio:critical` 标签并标注三条；I-05/I-63/I-65/I-67 由 P1 → P0；当时 Issue 48 条（4 关闭/44 open），剩余 75.0 人日，W1 剩余 8.0，容量余量 -3.0（裁剪后保底 ≈66.0）；后经 CN-027 更正，见下。
 - **分支规则与 Issue 状态（CN-027，2026-12-18）**：`main`/`develop` 新增 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（id 29889398：deletion、non_fast_forward、pull_request 1 approval / dismiss stale / thread resolution；RepositoryRole admin bypass_mode=always）；I-07(#42)/I-08(#43) 由 closed → open（待今晚 24:00 冻结后关闭）；I-06(#41) 保持 closed；现为 **2 closed / 46 open**，剩余 **76.5 人日**（A 22.0 / B 20 / C 16 / D 18.5），W1 9.5，容量余量 -4.5（裁剪后保底 ≈67.5）。
 
-- **启动反馈盘点与再次提醒（CN-029，2026-12-19）**：C @Booooyy 已在 #43（4 项必须修改 + 1 项建议）、#7（4 项协助请求 + 本地 17 测试通过/真实 bcrypt 待接入）、#27（I-40 计价 3 问）反馈；B @Rayrayrayray35 **无反馈**（协作者邀请仍 pending，12 条 Issue 未 assign）；D @zzih1205 **无反馈**；A 尚未逐条回复 C。已在 #41 发汇总评论，并在 #42/#43/#12/#11/#33 再次 @Rayrayrayray35、@zzih1205（要求 2026-12-19 18:00 前回复）。冻结 DDL 2026-12-18 24:00 已过，#42/#43 仍待确认/处理；Issue 仍 2 closed / 46 open（本次未改状态/标签/assignee）。
+- **启动反馈盘点与再次提醒（CN-029，2026-12-19）**：C @Booooyy 已在 #43（4 项必须修改 + 1 项建议）、#7（4 项协助请求 + 本地 17 测试通过/真实 bcrypt 待接入）、#27（I-40 计价 3 问）反馈；B @Rayrayrayray35 当时无反馈（协作者邀请仍 pending，12 条 Issue 未 assign）；D @zzih1205 当时无反馈；已在 #41/#42/#43/#12/#11/#33 再次 @。
+- **全员反馈与冻结决议（CN-030，2026-12-20）**：B/C/D 均已反馈（C 4+1、D 12 项、B 7 项 + #42 接口确认）；B 已接受邀请，48/48 已 assign；A 发布 `docs/records/口径冻结决议-2026-12-20.md`（拟 12-20 18:00 冻结生效，含 F-01..F-19 裁决与回写清单）；快速回写 01/02/03/04/05/09 若干 MUST 项。
+- **W1 起步（CN-031，2026-12-20）**：`code/pom.xml` 增加 `spring-security-crypto`；H2/MySQL 种子 6 账号 `password_hash` 替换为 `Dd#123456` 的 bcrypt 哈希（每账号独立 salt）；`mvn.ps1 test` 12/12 通过；现有库需重置/同步种子（见 CN-031）。
 
 ## 5 待办（按优先级）
 

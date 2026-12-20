@@ -124,6 +124,7 @@ SFT_project/
 ├─ README.md                      ← 本文件（环境需求、搭建、快速开始）
 ├─ 项目骨架.md
 ├─ docs/                          ← 课程交付文档（01–15、issues.csv、CHANGELOG、STATUS）
+│  ├─ records/口径冻结决议-2026-12-20.md ← 统一基本口径冻结决议（CN-030）
 │  ├─ 01-需求规约.md               （v2.0 冻结）
 │  ├─ 02-需求分析规约.md
 │  ├─ 03-概要设计规约.md
@@ -143,7 +144,7 @@ SFT_project/
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
-│  ├─ CHANGELOG.md                （CN-001..CN-028）
+│  ├─ CHANGELOG.md                （CN-001..CN-031）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 ├─ .github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml ← Issue 表单（15 §3.1/§3.5/§3.2）
@@ -167,7 +168,7 @@ SFT_project/
 | `student1` / `student2` | STUDENT | — | 各 1 条 `PENDING` 任务 |
 | `rider1` | RIDER | 站点 1 | `user.id=6`、`rider_profile.id=1`（ACTIVE），今日 08:00–20:00 排班 |
 
-- 初始口令统一 `Dd#123456`，但 `password_hash` 为占位串 —— **登录鉴权未实现（I-10）**，种子账号当前仅用于数据与接口冒烟；
+- 初始口令统一 `Dd#123456`；`password_hash` 已替换为 **bcrypt 哈希**（CN-031，每账号独立 salt）—— **登录鉴权仍待 I-10 接入 AuthService**；已有 MySQL 库需 `mysql-init.ps1 -Reset` 或按种子执行 update 同步哈希；
 - **ID 约定**：`rider_id` 在 `shift / task_order / workday / settlement` 中一律指 **`rider_profile.id`**；
 - 数据量：2 驿站、6 账号、5 槽位、5 件包裹（M/L/F）、5 档价、2 条待派任务、1 条站内信。
 
@@ -193,7 +194,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 
 - 标签（18 个）：`area:*`×8（infra/user/station/task/billing/front/qa/docs）、`type:*`×5（feat/test/docs/chore/bug）、`prio:*`×4（**`prio:critical`（P0 之上）**、P0/P1/P2）、`blocked`；
 - 里程碑（5 个）：M4 骨架可运行、M5 主链路贯通、M6 计酬与仓配完成、M7 测试通过、M8 验收交付；
-- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48）；**I-00/I-06 共 2 条已关闭（I-07/I-08 于 CN-027 重新打开，待 2026-12-18 24:00 冻结后关闭），其余 46 条 open**；**启动/口径 3 条保留 `prio:critical`（新增标签，P0 之上），I-05/I-63/I-65/I-67 提升为 P0**；**账号映射（2026-12-18）**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；已 assign 36 条（A 19/C 9/D 8），B 12 条待 Rayrayrayray35 接受邀请后补；启动模块 DDL 细化与统一基本口径冻结（DDL 2026-12-18 24:00）见 #41/#42/#43 评论与 `docs/13`；编号 ↔ `#` 对照表见 `docs/06` §8.5；
+- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48）；**I-00/I-06 共 2 条已关闭（I-07/I-08 于 CN-027 重新打开，待 2026-12-18 24:00 冻结后关闭），其余 46 条 open**；**启动/口径 3 条保留 `prio:critical`（新增标签，P0 之上），I-05/I-63/I-65/I-67 提升为 P0**；**账号映射**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；**48/48 已 assign**（A 19/B 12/C 9/D 8；B 于 2026-12-19 接受邀请后补 assign）；启动模块 DDL 细化与统一基本口径冻结（DDL 2026-12-18 24:00）见 #41/#42/#43 评论与 `docs/13`；编号 ↔ `#` 对照表见 `docs/06` §8.5；
 - **2026-12-15 调整**：团队 4 人代号 **A/B/C/D**（原 6 角色合并）、截止 **W1–W4（DDL 2027-01-08）**，已同步到 40 条 Issue 正文与 5 个里程碑描述（详见 `docs/06` §2/§5、CN-018）。
 
 ## 8 文档索引
@@ -218,7 +219,8 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/ui/界面原型.html` | 可点击界面原型（学生/骑手/站长三视图；hash 路由 `#/login`、`#/s-home`、`#/r-dispatch`、`#/st-inbound` 等） |
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
-| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单）/ 阶段快照 |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-031）/ 阶段快照 |
+| `docs/records/口径冻结决议-2026-12-20.md` | 统一基本口径冻结决议（全员反馈汇总 + A 裁决；CN-030，拟 2026-12-20 18:00 生效） |
 
 ## 9 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
 
@@ -233,7 +235,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 ## 10 已知限制（详见 07 §8）
 
 - 骨架已建：28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器（`didian.auth.enabled=false`，I-10 后开启）+ 定时入口；**占位方法**统一抛 `5000 TODO(I-xx)`（清单见 08 §12）；
-- 登录/JWT 业务未实现（`password_hash` 占位，注册/登录为占位）、前端未开始；派发算法仍为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
+- 登录/JWT 业务未实现（`password_hash` 已为 bcrypt 哈希，但注册/登录 AuthService 仍为占位；CN-031）、前端未开始；派发算法仍为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
 - 骨架过渡参数：`userId`/`riderId` 暂由 query/body 传入（鉴权接入后移除，见 08 §6/§7）；
 - `spring-boot:run` 在本机报 `ClassNotFoundException`，统一用 `package + java -jar`（`smoke.ps1` 走此路径）；
 - 本机 MySQL 非服务模式，重启后需 `mysql-start.ps1`；MySQL 中冒烟会推进任务状态，重复前先 `mysql-init.ps1 -Reset`；
