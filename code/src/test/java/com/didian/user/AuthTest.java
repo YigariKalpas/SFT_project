@@ -40,6 +40,49 @@ class AuthTest {
     }
 
     @Test
+    void samePasswordProducesIndependentBcryptHashes() throws Exception {
+        String password = "Abcd1234";
+        request("register", "saltOne", password).andExpect(status().isOk());
+        request("register", "saltTwo", password).andExpect(status().isOk());
+        String first = users.byName("saltOne").passwordHash;
+        String second = users.byName("saltTwo").passwordHash;
+        BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder();
+        assertTrue(bcrypt.matches(password, first));
+        assertTrue(bcrypt.matches(password, second));
+        assertFalse(first.equals(second), "相同口令应使用独立随机盐");
+        assertFalse(bcrypt.matches("Wrong123", first));
+    }
+
+    @Test
+    void successfulLoginBreaksConsecutivePasswordFailures() throws Exception {
+        String name = "resetAttempts";
+        request("register", name, "Abcd1234").andExpect(status().isOk());
+        for (int i = 0; i < 4; i++) {
+            request("login", name, "Wrong123").andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value(1101))
+                    .andExpect(jsonPath("$.data").doesNotExist());
+        }
+        request("login", name, "Abcd1234").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.token").isNotEmpty());
+        request("login", name, "Wrong123").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1101));
+        request("login", name, "Abcd1234").andExpect(status().isOk());
+    }
+
+    @Test
+    void modifiedSignatureFailsJwtVerificationAndProtectedRequest() throws Exception {
+        String token = seedToken("student1");
+        int start = token.lastIndexOf('.') + 1;
+        String changed = token.substring(0, start) + (token.charAt(start) == 'A' ? 'B' : 'A')
+                + token.substring(start + 1);
+        assertNull(jwt.verify(changed));
+        mvc.perform(get("/api/user/profile").header("Authorization", "Bearer " + changed))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value(1001))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
     void registerDuplicateLoginAndVerifyToken() throws Exception {
         String registration = request("register", "stu01", "Abcd1234").andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isNumber()).andReturn().getResponse().getContentAsString();
