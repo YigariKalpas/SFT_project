@@ -7,4 +7,8 @@ import org.apache.ibatis.annotations.*;
  @Options(useGeneratedKeys=true,keyProperty="id") int insert(User u);
  @Update("update user set nick_name=#{nickName}, phone_masked=#{phoneMasked} where id=#{id}") int update(User u);
  @Update("update user set role=#{role} where id=#{id}") int role(@Param("id") long id,@Param("role") String role);
+
+ // 空地址簿也需要稳定的加锁对象，只读取所属用户的主键。
+ @Select("select id from user where id=#{userId} for update")
+ Long lockAddressOwner(@Param("userId") long userId);
 }

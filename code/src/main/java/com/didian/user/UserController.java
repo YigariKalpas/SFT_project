@@ -17,9 +17,9 @@ import java.util.List;
 public class UserController {
 
     private final UserMapper users;
-    private final AddressMapper addresses;
+    private final AddressService addresses;
 
-    public UserController(UserMapper users, AddressMapper addresses) {
+    public UserController(UserMapper users, AddressService addresses) {
         this.users = users;
         this.addresses = addresses;
     }
@@ -38,8 +38,7 @@ public class UserController {
         u.id = userId;
         u.nickName = d.nickName;
         u.phoneMasked = d.phoneMasked;
-        users.update(u);
-        return Result.ok(true);
+        return Result.ok(users.update(u) > 0);
     }
 
     @GetMapping("/address")
@@ -49,33 +48,17 @@ public class UserController {
 
     @PostMapping("/address")
     public Result<Long> addAddress(@RequestParam long userId, @Valid @RequestBody AddressDTO d) {
-        Address a = toAddress(userId, d);
-        if (a.isDefault) addresses.clearDefault(userId);
-        addresses.insert(a);
-        return Result.ok(a.id);
+        return Result.ok(addresses.add(userId, d));
     }
 
     @PutMapping("/address/{id}")
     public Result<Boolean> updateAddress(@PathVariable long id, @RequestParam long userId,
                                          @Valid @RequestBody AddressDTO d) {
-        Address a = toAddress(userId, d);
-        a.id = id;
-        if (a.isDefault) addresses.clearDefault(userId);
-        return Result.ok(addresses.update(a) > 0);
+        return Result.ok(addresses.update(userId, id, d));
     }
 
     @DeleteMapping("/address/{id}")
     public Result<Boolean> deleteAddress(@PathVariable long id, @RequestParam long userId) {
-        return Result.ok(addresses.delete(id, userId) > 0);
-    }
-
-    private static Address toAddress(long userId, AddressDTO d) {
-        Address a = new Address();
-        a.userId = userId;
-        a.building = d.building;
-        a.room = d.room;
-        a.isDefault = d.isDefault;
-        a.note = d.note;
-        return a;
+        return Result.ok(addresses.delete(userId, id));
     }
 }
