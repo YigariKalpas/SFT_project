@@ -1269,6 +1269,40 @@
 
 **回退点**：删除 `DiDian.slnx`、`tasks.vs.json`、`.editorconfig`、`code/scripts/{run-app,open-vs2026}.ps1`、`code/scripts/update-vs-slnx.mjs`、`docs/16-Visual Studio 2026 接入说明.md`；还原 `.gitignore` 与 README/STATUS/CHANGELOG 相关条目；回到 CN-033 状态。
 
+### CN-035 · 2026-12-22 反馈跟进与 A 审核清单
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-035 |
+| 日期 | 2026-12-22 |
+| 提出人 | 项目组（A 端跟进） |
+| 类型 | 项目过程记录（反馈进度 / A 审核清单 / 新约束汇总） |
+| 状态 | 已实施 |
+
+**背景与动因**：冻结前核对（CN-033）后，B/C 已在 #42/#43 确认冻结；C 于 12-21/12-22 提交 I-10 反馈与 5 个 PR（#49–#53）；需整理反馈进度、A（组长）审核/决策事项，以及 PR 引入的新约束/改动，便于后续评审与合并。
+
+**变更内容**：
+
+1. 新增 **`docs/records/2026-12-22-反馈跟进与A审核清单.md`**：记录冻结确认（B/C 已确认、D 未确认；#43 标签 状态：已收尾、#42 状态：待评审）、C 的 #7 进度评论（I-10 真实 BCrypt、dc2f84d、33 tests/AuthTest 21、H2 冒烟通过、TC-U-01~04 通过、默认 auth 关闭待 #3）、5 个 PR 详情（#49–#53：分支/目标/规模/草稿/reviewer/自测/A 审核点）、A 审核与决策清单（A-1..A-10）、新约束/改动表、合并顺序与测试/MySQL/CI 缺口；
+2. 结论要点：#50 先于 #53（UserController/UserMapper 重叠、lockById）；#49 待 A 裁决 (20) 匿名试算权限（08 §6 vs §7，#50 默认 auth 关闭）；#51/#52 待 A 接 23:59 / 次月 00:10 调度与 #28；各 PR 未做 MySQL 回归；#6 CI 未建（PR 无 checks）；#53 等 A 公共审计；D 仍未确认冻结/无新 PR；
+3. 文档同步：README（records 索引/CHANGELOG 范围 CN-001..CN-035）、STATUS 增 CN-035 条目；刷新 `docs/dashboard`（实时 48 Issue / 2 closed / 46 open，与最新标签一致）与 `DiDian.slnx`（144 文件）；本 CN。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `docs/records/2026-12-22-反馈跟进与A审核清单.md` | 新增 |
+| README/STATUS/CHANGELOG | 索引、快照、CN 同步 |
+| `docs/dashboard/index.html`/`data.json` | 刷新（实时 48 Issue、2 closed / 46 open） |
+| `DiDian.slnx` | 重新生成（144 文件，收录本报告） |
+| 代码/PR/Issue 状态 | **不改**（仅跟进分析；PR 仍未 review/merge，Issue 状态不变） |
+
+**不做的事**：不代替 PR 审核/批准/合并；不修改 C 的 PR 分支；不修改冻结口径/PR 代码；不改 Issue 状态（仍 48 条实际 Issue：2 closed / 46 open；5 个 PR open）。
+
+**验证方式**：GitHub API 核对：Issue 实际 48 条（2 closed/46 open）+ 5 个 open PR；PR #49–#53 均 mergeable clean；#49 non-draft 且 requested reviewer=YigariKalpas，#50 non-draft、#51–#53 draft 且无 review；B/C 冻结确认评论时间（12-20 17:01 / 16:31）、C #7 评论（12-21 13:33）、C 的 5 个分支 HEAD；本地 `git status` 仅文档/看板/生成文件变更。
+
+**回退点**：删除 `docs/records/2026-12-22-反馈跟进与A审核清单.md`；还原 README/STATUS/CHANGELOG 与看板生成物至 CN-034 状态；本 CN 仅记录分析，不改代码/PR。
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
