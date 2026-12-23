@@ -1,6 +1,6 @@
 # 项目状态（快照）
 
-> 快照时间：2026-12-15 · 阶段：**实施开始**（需求/分析/设计冻结完成，**I-00 环境与复核完成**，**接口骨架已搭建**（28 组路由 + DTO/VO + 统一异常 + 鉴权拦截器 + 定时入口），业务实现与前端待补）
+> 快照时间：2026-12-23 · 阶段：**实施开始**（口径冻结完成；**I-00 环境与复核完成**，**接口骨架已搭建**；本机 `main` 仍为骨架 + A 端基础改动，C 的 5 个 PR 分支未合并，业务实现与前端待补）
 > 本文随提交入库，用于说明「当前在哪个阶段、剩什么、谁要补什么」。
 
 ## 1 所处阶段
@@ -12,12 +12,12 @@
 | 概要设计 | ✅ 完成（§2.6 与 `schema.sql` 对齐；§2.3 示例与 08 对齐） | 03 |
 | 详细设计 | ✅ 完成（4.1–4.4 类设计 + §5 实现细节） | 04 |
 | 测试规约 | ✅ 完成（43 条 TC，未落 JUnit） | 05 |
-| 实施计划与远端 | ✅ 完成（4 人 A/B/C/D；40 条 Issue 已按 W1–W4 调整并同步 GitHub；**DDL 2027-01-08**） | 06、07、`08`、`issues.csv` |
+| 实施计划与远端 | ✅ 完成（4 人 A/B/C/D；48 条 Issue 已按 W1–W4 调整并同步 GitHub；**DDL 2027-01-08**） | 06、07、`08`、`issues.csv` |
 | 环境与骨架 | ✅ I-00 完成 + 第二轮复核：H2/MySQL 8 + 脚本 + **12 tests** + 28 组接口骨架 | `code/`、`scripts/` |
 | 界面设计 | ✅ 完成：09 规约 + 可点击原型 + 21 张截图 + docx/pdf 导出 | `09`、`docs/ui/`、`docs/图片/ui/`、`docs/export/` |
 | 进度分析 | ✅ 完成：10 骨架进度与课程结构分析（2026-12-15 基线） | `10` |
-| 启动与口径冻结 | 🟡 I-06 已完成关闭（#41，`prio:critical`）；**I-07/I-08 已重新打开（open，#42/#43，待 2026-12-18 24:00 冻结后关闭）**；I-05/I-63/I-65/I-67 → P0；I-63~I-67 待 W2–W3 落地；飞书简稿见 11 | `06` §2.5/§2.6、`12`、`11` |
-| 编码与单测 | 🟡 骨架完整（74 Java 文件）；Service 业务实现/前端工程待补 | 代码 |
+| 启动与口径冻结 | 🟡 I-06 已关闭（#41）；I-07/I-08（#42/#43）B/C 已确认冻结、D 未确认，Issue 仍 open 待 A 收口；I-05/I-63/I-65/I-67 → P0；I-63~I-67 待 W2–W3 落地；飞书简稿见 11 | `06` §2.5/§2.6、`12`、`11` |
+| 编码与单测 | 🟡 本机 `main` 骨架 + A 端基础改动（74 Java 文件、main 实测 12/12）；C 的 5 个 PR 分支已 fetch 未合并；Service 业务实现/前端工程待补 | 代码、`records/2026-12-23-提交梳理与本机代码现状.md` |
 | 集成/系统测试 | ⬜ 未开始 | 05 的 43 TC 未落地 |
 | 部署与演示 | ⬜ 未开始 | — |
 
@@ -39,7 +39,7 @@
 | 13 启动待办清单 | 100% | 2026-12-18 快照：W1 剩余 8 条（9.5 人日，含 I-07/I-08 冻结确认）+ W2–W3 过程控制 5 条（3.5 人日）+ M4 Gate 检查清单 + 分人任务；随状态在每周五复盘更新 |
 | 14 四人职责分工表 | 100% | A/B/C/D 职责、目录/接口/表/分支/Issue 归属与决策边界；含微信复制版（§1）与表格版（§2–§4） |
 | 15 PR 提交与 Issue 反馈规范 | 100% | PR P1–P10 / 评审 R1–R8 / Issue 反馈 F1–F8、阻塞/完成/缺陷/提问最小要素、模板与检查单；`.github/` PR/Issue 模板同步（CN-028） |
-| 代码 | 约 35% | 骨架完整；登录/JWT 业务、派发真实算法、仓配/任务业务、前端工程未开始 |
+| 代码 | 约 35% | 本机 main 骨架 + A 端基础改动；登录/JWT 业务、派发真实算法、仓配/任务业务、前端工程未开始（C 的分支实现未合并） |
 | 导出件 | 界面设计已导出（docx/pdf） | `递点-界面设计.docx` / `.pdf` 已生成；`递点-规约合集.docx` 仍为 12-09 版（编辑脚本未入库，最终归档时重生成） |
 
 ## 3 冻结规则
@@ -52,9 +52,9 @@
 - 运行：`scripts/check-env.ps1`（环境）、`scripts/mvn.ps1 test`（**12 条测试**，可在任意目录执行）、`scripts/smoke.ps1`（H2 冒烟 6 项）、`scripts/smoke.ps1 -Profile mysql`（MySQL 冒烟）、`scripts/mysql-init.ps1 [-Reset]`（建库 + 双种子）；
 - 数据库：开发自查可用 H2（`h2` profile，内存库 + `data-h2.sql`）或本机 MySQL 8（默认 profile，`schema.sql` + `data-mysql.sql`）；两模式冒烟均 PASS；
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
-- 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456` 但登录未实现（`password_hash` 为占位，I-10 接入 bcrypt）；
+- 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456`；`password_hash` 已为 bcrypt 哈希（CN-031），但本机 `main` 登录仍未实现（`AuthService` 为 `TODO(I-10)`）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
-- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（2 关闭 / 46 open；I-07/I-08 重新打开待冻结；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）（I-00 #1、I-06 #41 已关闭，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（2 关闭 / 46 open；I-07/I-08 已冻结待 A 收口；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）（I-00 #1、I-06 #41 已关闭；I-07/I-08 #42/#43 待 A 收口，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
 - **计划（CN-018/CN-022）**：团队 4 人 **A/B/C/D**（A 23.5 / B 20 / C 16 / D 18.5 人日，合计 78.0；48 条 Issue）；周期 **W1–W4（2026-12-15 → 2027-01-08）**；里程碑 M4 W1、M5 W2–W3 初、M6 W3、M7 W4 前半、M8 01-07~01-08；裁剪清单见 `06` §5.3；
 - **启动与口径冻结（CN-020，2026-12-18）**：I-06~I-08 启动/口径冻结（A，W1）；四人分工界限见 `06` §2.5；**统一基本口径冻结 DDL：2026-12-18 24:00**（B/C/D 20:00 前确认；CN-026 提前；CN-027 将 I-07/I-08 重新打开待冻结）；飞书简稿见 `11`；
 - **回退强制分配与文档强化（CN-022，2026-12-18）**：**不强制 assign**（已清除全部 assignee；Issue 以主责代号 A/B/C/D 标注，成员认领后自行 assign 自己）；新增 I-63~I-67 文档校验与过程管理控制任务（A，W2–W3，3.5 d）；管理控制机制与模板见 `12-过程管理与质量控制.md`；
@@ -69,6 +69,7 @@
 - **冻结前最终核对（CN-033，2026-12-20）**：按 Issue 四人讨论裁决（CN-030）优先于文档冲突，核对 28 组接口 / UC / 文档；报告 `docs/records/口径冻结前最终核对-2026-12-20.md`；回写 01/02/03/04/05/08/09 剩余 MUST 项（单件裁剪、取消仅 PENDING、无挂起/撤回、取件码角色/人工字段、有效日 delivered_at、角色边界、UI 顺延等）；`RegisterDTO.role` 仅 STUDENT 与 `PickupDTO` 人工字段同步；`mvn.ps1 test` 12/12 通过；冻结待 18:00 确认。
 - **Visual Studio 2026 接入（CN-034，2026-12-20）**：本机 VS Community 2026 18.9.2（`E:\VS2026`）接入；新增 `DiDian.slnx`（143 文件、7 个逻辑文件夹）、`tasks.vs.json`（13 项 Open Folder 任务）、`.editorconfig`、`.gitignore` 忽略 `.vs/`、`code/scripts/run-app.ps1`/`open-vs2026.ps1`/`update-vs-slnx.mjs` 与 `docs/16-Visual Studio 2026 接入说明.md`；采用 Open Folder + 外部 PowerShell/Maven（VS 无原生 Java 调试）；JSON/XML/PS 语法与 `open-vs2026.ps1 -DryRun` 校验通过；`mvn.ps1 test` 仍 12/12。
 - **反馈跟进与 A 审核清单（CN-035，2026-12-22）**：冻结 #42/#43 B、C 已确认（D 未确认）；C 已提交 5 个 open PR（#49 I-40、#50 I-10、#51 I-41、#52 I-42、#53 I-11），其中 #49/#50 非 draft、#51/#52/#53 为 draft，均无 review；报告 `docs/records/2026-12-22-反馈跟进与A审核清单.md` 列明 A 审核/决策项（冻结收口、#49 匿名试算权限、#50 后完成 #3 开鉴权、#53 审计/锁序、#51/#52 调度与 MySQL 验证、#6 CI、D 推进）与新增约束；看板刷新为 48 Issue（2 closed / 46 open），`DiDian.slnx` 更新为 144 文件。
+- **提交梳理与本机代码现状（CN-036，2026-12-23）**：核对本机 `main` @ `426e2fa` 工作区干净、74 Java 文件、`mvn.ps1 test` 实测 12/12；梳理 CN-029–CN-035 的 main 提交及 C 的 5 个 `origin/feat/*` 分支提交（#49–#53）但均未合入 main、未在本机复跑；报告 `docs/records/2026-12-23-提交梳理与本机代码现状.md`，并在 CN-035 报告追加本机实况补充。
 
 ## 5 待办（按优先级）
 

@@ -1303,6 +1303,40 @@
 
 **回退点**：删除 `docs/records/2026-12-22-反馈跟进与A审核清单.md`；还原 README/STATUS/CHANGELOG 与看板生成物至 CN-034 状态；本 CN 仅记录分析，不改代码/PR。
 
+### CN-036 · 2026-12-23 提交梳理与本机代码现状
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-036 |
+| 日期 | 2026-12-23 |
+| 提出人 | 项目组（A 端本机核对） |
+| 类型 | 项目过程记录（提交梳理 / 本机代码现状 / 文档同步） |
+| 状态 | 已实施 |
+
+**背景与动因**：CN-035 报告引用的是 GitHub PR/评论口径；为避免把 C 的远程分支实现误当成已进入本机 `main` 的代码，需按本机真实 git 状态与实测结果重新梳理提交并同步文档。
+
+**变更内容**：
+
+1. 新增 **`docs/records/2026-12-23-提交梳理与本机代码现状.md`**：记录本机 `main` @ `426e2fa`、工作区干净、74 个 Java 文件、`mvn.ps1 test` 实测 **12/12**（ApiContractTest 3、WorkdayServiceTest 4、EnvSmokeTest 4、DispatchServiceTest 1）；逐条列 CN-029–CN-035 的 main 提交与代码改动；列明 main 当前仍为骨架（`AuthService` 为 TODO、无 `CurrentUser/LoginAttempts/RoleService/AddressService/WorkdayBatchService`、`ScheduleTasks` 为 TODO 日志、`BillingService`/ `SettlementService` 为骨架子集）；单独列出 C 的 5 个 `origin/feat/*` 分支的提交、差异、代码要点与“未合入/未复跑”状态；
+2. 在 `docs/records/2026-12-22-反馈跟进与A审核清单.md` 追加第 6 节“本机实况补充（2026-12-23 核对）”，保留原 12-22 内容；
+3. 同步 README（记录索引、CHANGELOG 范围、骨架现状本机核对注记）、STATUS（快照时间、Issue/代码/账号/远端事实、CN-036 条目）、CHANGELOG 本 CN；重新生成 `DiDian.slnx` 并刷新看板。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `docs/records/2026-12-23-提交梳理与本机代码现状.md` | 新增 |
+| `docs/records/2026-12-22-反馈跟进与A审核清单.md` | 追加第 6 节本机补充 |
+| README/STATUS/CHANGELOG | 索引、快照、CN 同步 |
+| `DiDian.slnx`、`docs/dashboard/*` | 重新生成/刷新 |
+| 代码/分支/Issue | **不改**（未合并 C 分支、未创建本地 feat 分支、未修改 Issue 状态） |
+
+**不做的事**：不把 C 的远程分支合入 `main`；不修改 C 的分支代码；不在本机复跑 C 的分支测试（因此文中分支测试数标注为 C 的 PR/评论声明）；不改冻结口径。
+
+**验证方式**：本机 `git status --short`（干净）、`git log -6`、`git diff --stat origin/main...origin/feat/*`、`git show` 检查分支代码；`git ls-tree` 对比 main/分支测试文件；`powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/mvn.ps1 test` 实跑 **12/12**；README/STATUS/CHANGELOG 关键词检索确认同步。
+
+**回退点**：删除新增报告；还原 CN-035 报告追加段、README/STATUS/CHANGELOG 与 `DiDian.slnx`/看板生成物至 CN-035 状态（`426e2fa`）。
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
