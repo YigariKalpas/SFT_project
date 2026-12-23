@@ -70,6 +70,7 @@
 - **Visual Studio 2026 接入（CN-034，2026-12-20）**：本机 VS Community 2026 18.9.2（`E:\VS2026`）接入；新增 `DiDian.slnx`（143 文件、7 个逻辑文件夹）、`tasks.vs.json`（13 项 Open Folder 任务）、`.editorconfig`、`.gitignore` 忽略 `.vs/`、`code/scripts/run-app.ps1`/`open-vs2026.ps1`/`update-vs-slnx.mjs` 与 `docs/16-Visual Studio 2026 接入说明.md`；采用 Open Folder + 外部 PowerShell/Maven（VS 无原生 Java 调试）；JSON/XML/PS 语法与 `open-vs2026.ps1 -DryRun` 校验通过；`mvn.ps1 test` 仍 12/12。
 - **反馈跟进与 A 审核清单（CN-035，2026-12-22）**：冻结 #42/#43 B、C 已确认（D 未确认）；C 已提交 5 个 open PR（#49 I-40、#50 I-10、#51 I-41、#52 I-42、#53 I-11），其中 #49/#50 非 draft、#51/#52/#53 为 draft，均无 review；报告 `docs/records/2026-12-22-反馈跟进与A审核清单.md` 列明 A 审核/决策项（冻结收口、#49 匿名试算权限、#50 后完成 #3 开鉴权、#53 审计/锁序、#51/#52 调度与 MySQL 验证、#6 CI、D 推进）与新增约束；看板刷新为 48 Issue（2 closed / 46 open），`DiDian.slnx` 更新为 144 文件。
 - **提交梳理与本机代码现状（CN-036，2026-12-23）**：核对本机 `main` @ `426e2fa` 工作区干净、74 Java 文件、`mvn.ps1 test` 实测 12/12；梳理 CN-029–CN-035 的 main 提交及 C 的 5 个 `origin/feat/*` 分支提交（#49–#53）但均未合入 main、未在本机复跑；报告 `docs/records/2026-12-23-提交梳理与本机代码现状.md`，并在 CN-035 报告追加本机实况补充。
+- **相关 Issue 考察与 A 审核材料（CN-037，2026-12-23）**：对 I-10/I-11/I-40/I-41/I-42（#7/#8/#27/#28/#29）与 PR #49–#53 做代码/口径考察；临时 worktree 复跑 H2 测试：#50 I-10 33 项 1 Error（Java 24 下 Mockito/ByteBuddy 不支持），#49 30/30、#51 32/32、#52 35/35、#53 40/40 通过；报告 `docs/records/2026-12-23-相关Issue考察与A审核材料.md` 列明关键代码、缺口与 A 待裁决 P0/P1 清单（口令 72 字节、匿名试算、#53 Token/审计、调度/名单、零有效日、审计 operator 等）；未改代码、未合 PR、未关 Issue。
 
 ## 5 待办（按优先级）
 

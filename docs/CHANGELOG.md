@@ -1337,6 +1337,41 @@
 
 **回退点**：删除新增报告；还原 CN-035 报告追加段、README/STATUS/CHANGELOG 与 `DiDian.slnx`/看板生成物至 CN-035 状态（`426e2fa`）。
 
+### CN-037 · 2026-12-23 相关 Issue 考察与 A 审核材料
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-037 |
+| 日期 | 2026-12-23 |
+| 提出人 | 项目组（A 端审核准备） |
+| 类型 | 项目过程记录（Issue 考察 / 代码证据 / A 待裁决口径） |
+| 状态 | 已实施（待 A 审核裁决） |
+
+**背景与动因**：I-10/I-11/I-40/I-41/I-42 的 PR #49–#53 已提交，需要按 Issue 验收标准与冻结口径逐项考察代码，给 A 提供可审核的代码证据和明确待裁决项；同时在本机临时 worktree 复跑分支测试，核实 C 的 PR 自测声明。
+
+**变更内容**：
+
+1. 新增 **`docs/records/2026-12-23-相关Issue考察与A审核材料.md`**：按 Issue #7/#8/#27/#28/#29 分节列出验收标准（TC-U-01~05、TC-B-01~08）、CN-030/01/03/04/05/08 依据、关键代码（AuthService/LoginAttempts/CurrentUser、AddressService、PricingRuleMapper/BillingService、WorkdayBatchService、SettlementService）、本机实测结果与 A 待审核 P0/P1 清单；
+2. 本机临时 worktree 复跑结果：#50 I-10 **33 项 1 Error**（`AuthTest.expirationAndSuccessfulLoginResetFailures`，Java 24 下 Mockito/ByteBuddy 不支持 `mock(Clock.class)`；其余 32 项通过），#49 I-40 30/30、#51 I-41 32/32、#52 I-42 35/35、#53 I-11 40/40 通过；均为 H2，MySQL 未测；
+3. 关键待 A 裁决项：口令 6–64 字符与 72 UTF-8 字节附加限制、`(24)` 驳回返回角色、登录审计、RIDER→STUDENT 在途检查、#53 必须改用 `CurrentUser` 并补 TC-U-05 审计、删除默认地址/同楼栋重复口径、匿名试算权限（08 §6 vs §7）、系统错误分类、I-42 自动生成名单与零有效日、明细不一致处理、`status_flow.operator` 统一、I-41/I-42 调度与 B I-35 联调；
+4. 同步：`docs/records/2026-12-23-提交梳理与本机代码现状.md` 追加分支复跑结果；README（记录索引/CHANGELOG 范围）、STATUS（CN-037 条目）、CHANGELOG 本 CN；重新生成 `DiDian.slnx` 并刷新看板。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `docs/records/2026-12-23-相关Issue考察与A审核材料.md` | 新增 |
+| `docs/records/2026-12-23-提交梳理与本机代码现状.md` | 追加第 6 节分支测试复跑结果 |
+| README/STATUS/CHANGELOG | 索引、快照、CN 同步 |
+| `DiDian.slnx`、`docs/dashboard/*` | 重新生成/刷新 |
+| 代码/分支/Issue | **不改**（未修改/合并 C 分支，未关闭 Issue，未改冻结文档） |
+
+**不做的事**：不代替 A 作出裁决；不合并 #49–#53；不修改 C 的分支代码；不修改冻结的 01/03/04/05/08 口径；不跑 MySQL（#2 待补）。
+
+**验证方式**：本机临时 worktree 五个分支 `code/scripts/mvn.ps1 test`（JDK 24.0.2、H2）实跑；`git show`/`git diff` 核对关键代码；本机 `main` 12/12；GitHub API 读取 Issue #7/#8/#27/#28/#29 与 PR #49–#53 正文/评论；README/STATUS/CHANGELOG 检索确认同步。
+
+**回退点**：删除新增报告；还原 CN-036 报告追加段、README/STATUS/CHANGELOG 与 `DiDian.slnx`/看板生成物至 CN-036 状态（`1fd3de9`）。
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
