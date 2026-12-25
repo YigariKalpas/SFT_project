@@ -1408,6 +1408,37 @@
 **回退点**：按 CN-038 逆序还原 `docs/03` 图表与表格、README/STATUS/CHANGELOG；保留用户原有修改。提交见本次 docs 提交。
 
 
+### CN-039 · 2026-12-24 CI/CD 基础流水线
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-039 |
+| 日期 | 2026-12-24 |
+| 提出人 | 项目组（A 端，I-05 基础设施） |
+| 类型 | 工程配置（CI/CD） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-05（#6）要求每次推送自动运行 `mvn test` 并提供构建产物；此前 `.github/workflows/` 为空，PR/推送无自动检查。新增一条基于 GitHub Actions 的基础 CI/CD 流水线。
+
+**变更内容**：
+
+1. 新增 `.github/workflows/ci-cd.yml`：
+   - 触发：`push` 到 `main/develop/feature/**/feat/**/fix/**` 与 `v*` 标签；`pull_request` 到 `main/develop/feature/**`；支持 `workflow_dispatch`；
+   - 并发控制：同一 workflow + ref 的新运行取消旧运行；
+   - 权限：默认 `contents: read`，tag 发布 job 单独 `contents: write`；
+   - **CI job**：JDK 17（Temurin）+ Maven 缓存，在 `code/` 执行 `mvn -B -ntp test`（测试 profile 为 H2），上传 Surefire 报告；
+   - **CD package job**：仅 `push` 到 `main` 或 `v*` 标签时运行，执行 `mvn -B -ntp -DskipTests package`，上传 `didian-*.jar` 构建产物；
+   - **CD release job**：仅 `v*` 标签运行，下载 jar 并用 `softprops/action-gh-release@v2` 发布 GitHub Release。
+2. 文档同步：README 目录树/CHANGELOG 范围、STATUS 快照、本 CN；`DiDian.slnx` 重新生成以收录 workflow；未修改业务代码与冻结口径。
+
+**验证方式**：
+
+- 本机 `main` 基线测试仍为 `mvn.ps1 test` **12/12**；
+- 首次推送触发 GitHub Actions 运行，结果与运行链接以 Actions 实际输出为准（后续更新到本 CN/STATUS）。
+
+**回退点**：删除 `.github/workflows/ci-cd.yml`，还原本 CN 与文档索引生成物；不影响业务代码。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 

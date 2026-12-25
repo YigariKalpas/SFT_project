@@ -151,6 +151,7 @@
     <File Path=".github/ISSUE_TEMPLATE/progress_feedback.yml" />
     <File Path=".github/ISSUE_TEMPLATE/task.yml" />
     <File Path=".github/PULL_REQUEST_TEMPLATE.md" />
+    <File Path=".github/workflows/ci-cd.yml" />
   </Folder>
   <Folder Name="/工程配置/">
     <File Path=".editorconfig" />
