@@ -21,6 +21,7 @@
         </nav>
 
         <div class="dd-user">
+          <el-tag v-if="USING_MOCK" size="small" type="warning" effect="plain">Mock 演示</el-tag>
           <span class="dd-username">{{ state.username || '未命名' }}</span>
           <el-button size="small" plain @click="handleLogout">退出</el-button>
         </div>
@@ -40,6 +41,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAuth, ROLE_LABEL } from '@/stores/auth'
+import { USING_MOCK } from '@/api/config'
 
 const route = useRoute()
 const router = useRouter()
