@@ -1434,7 +1434,8 @@
 **验证方式**：
 
 - 本机 `main` 基线测试仍为 `mvn.ps1 test` **12/12**；
-- 首次推送触发 GitHub Actions 运行，结果与运行链接以 Actions 实际输出为准（后续更新到本 CN/STATUS）。
+- 首次推送 `main @ 9316ce0` 触发 GitHub Actions 运行 #1（`CI/CD · 递点`）**success**，运行链接：<https://github.com/YigariKalpas/SFT_project/actions/runs/51714759712>；
+- 作业结果：`CI · Maven test (H2)` success；`CD · Package jar artifact` success；`CD · Release artifact (tag v*)` 因非 tag 条件 skipped；已上传 Surefire 报告与 `didian-jar-9316ce0...` 产物。
 
 **回退点**：删除 `.github/workflows/ci-cd.yml`，还原本 CN 与文档索引生成物；不影响业务代码。
 
