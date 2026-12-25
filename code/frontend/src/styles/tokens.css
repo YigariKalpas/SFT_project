@@ -1,0 +1,58 @@
+/* Design Tokens - 对齐 docs/09-界面设计规约.md §2.1 */
+:root {
+  --dd-primary: #409eff;
+  --dd-primary-hover: #337ecc;
+  --dd-success: #67c23a;
+  --dd-warning: #e6a23c;
+  --dd-danger: #f56c6c;
+  --dd-info: #909399;
+
+  --dd-text-primary: #303133;
+  --dd-text-secondary: #606266;
+  --dd-text-placeholder: #909399;
+
+  --dd-border: #dcdfe6;
+  --dd-divider: #ebeef5;
+  --dd-bg-page: #f5f7fa;
+  --dd-bg-card: #ffffff;
+  --dd-table-header-bg: #fafafa;
+
+  --dd-radius-card: 8px;
+  --dd-radius-control: 6px;
+  --dd-radius-tag: 4px;
+  --dd-radius-pill: 99px;
+
+  --dd-content-max-width: 1180px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--dd-bg-page);
+  color: var(--dd-text-primary);
+  font-family: 'Microsoft YaHei', 'PingFang SC', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dd-page-container {
+  max-width: var(--dd-content-max-width);
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.dd-page-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--dd-text-primary);
+}
