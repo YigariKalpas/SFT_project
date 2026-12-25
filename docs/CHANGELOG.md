@@ -1440,6 +1440,47 @@
 **回退点**：删除 `.github/workflows/ci-cd.yml`，还原本 CN 与文档索引生成物；不影响业务代码。
 
 
+### CN-040 · 2026-12-25 解决方案前后端分层归档与最终回测
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-040 |
+| 日期 | 2026-12-25 |
+| 提出人 | 项目组（A 端结构归档） |
+| 类型 | 工程文档结构优化（不改代码/接口约束/口径/架构） |
+| 状态 | 已实施并提交 |
+
+**背景与动因**：`DiDian.slnx` 上一版按业务模块归档；本次在不移动实际文件、不修改业务代码的前提下，进一步拆分为“前端 / 后端”并按技术分层展示，方便在 Visual Studio 2026 中按 Controller/Service/Mapper/Entity/DTO-VO/Test 与前端页面/组件/路由/状态/接口层浏览。
+
+**变更内容**：
+
+1. `DiDian.slnx`：逻辑文件夹改为前后端分层结构：前端（入口与构建/路由/状态管理/接口/视图/组件/样式/静态资源/文档与截图，待 frontend 分支合入后生成）；后端按 user/task/station/billing/notify 模块再分 Controller/Service/Mapper/Entity/DTO-VO/Test；common/config/启动入口/测试基线/资源/构建 独立分组；文档、看板、协作、脚本、工程配置保持分类归档；
+2. `code/scripts/update-vs-slnx.mjs`：生成器增加前后端/模块/分层分类规则（仅解决方案视图分组，不参与应用运行）；
+3. `docs/16-Visual Studio 2026 接入说明.md`：同步新的逻辑文件夹结构、模块/分层映射与 2026-12-25 修订记录；
+4. 纳入前一轮审查文档 `docs/records/2026-12-25-未处理提交汇总与本地运行考察.md`，并新增最终回测记录 `docs/records/2026-12-25-解决方案结构归档提交与最终回测.md`（含接口约束/口径/架构核对与个人拉取要求）；
+5. 同步 README/STATUS 索引与范围。
+
+**最终回测与不变性核对**：
+
+- 以 `5b61cf4` 为基线，`git diff -- code/src code/pom.xml` 无差异；`docs/01`–`09`、`docs/06`、`docs/08` 无差异；Java 包结构/调用关系/模块依赖/接口路径与字段/错误码/口径均未变；
+- 唯一 `code/` 改动为解决方案生成工具 `code/scripts/update-vs-slnx.mjs`，不是业务代码；
+- 本机 `code/scripts/mvn.ps1 test`：**12/12，BUILD SUCCESS**；`code/scripts/smoke.ps1 -Profile h2`：**SELF-CHECK: PASS**；
+- `DiDian.slnx` XML 解析通过，所有 78 个 Java 文件均归入模块/分层，无重复/缺失路径；
+- 结论：**未发现对具体代码、接口约束、口径或架构的变更，无需回退**。
+
+**影响范围**：
+
+| 文件 | 变更 |
+| --- | --- |
+| `DiDian.slnx` | 前后端分层逻辑分组 |
+| `code/scripts/update-vs-slnx.mjs` | 分组规则（工具脚本） |
+| `docs/16-Visual Studio 2026 接入说明.md` | 文件夹结构说明 |
+| `docs/records/2026-12-25-*.md` | 审查汇总与最终回测记录 |
+| README/STATUS/CHANGELOG | 索引/快照/CN 记录 |
+
+**回退点**：如需回退，`git revert` 本 CN 对应提交即可；不涉及业务代码、接口或数据。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 

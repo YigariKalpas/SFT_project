@@ -73,6 +73,7 @@
 - **相关 Issue 考察与 A 审核材料（CN-037，2026-12-23）**：对 I-10/I-11/I-40/I-41/I-42（#7/#8/#27/#28/#29）与 PR #49–#53 做代码/口径考察；临时 worktree 复跑 H2 测试：#50 I-10 33 项 1 Error（Java 24 下 Mockito/ByteBuddy 不支持），#49 30/30、#51 32/32、#52 35/35、#53 40/40 通过；报告 `docs/records/2026-12-23-相关Issue考察与A审核材料.md` 列明关键代码、缺口与 A 待裁决 P0/P1 清单（口令 72 字节、匿名试算、#53 Token/审计、调度/名单、零有效日、审计 operator 等）；未改代码、未合 PR、未关 Issue。
 - **概要设计图表优化（CN-038，2026-12-23）**：`docs/03` 架构图细分为 2.1.1 总体分层、2.1.2 模块依赖与跨模块接口、2.1.3 部署与外部接口视图，补图中元素/节点说明；2.2.1–2.2.5 补 user/task/station/billing/notify+common 设计类图与元素说明；保留用户对 `03`（修订历史、参考条目、关键取舍标题）与 `04`（修订日期）的未提交修改；未改变任何接口、字段、状态、表或约束口径。
 - **CI/CD 基础流水线（CN-039，2026-12-24）**：新增 `.github/workflows/ci-cd.yml`，推送/PR 自动执行 JDK 17 Maven test（H2）并上传 Surefire 报告；`main` 推送构建并上传 jar artifact；`v*` tag 发布 GitHub Release；支持手动触发；首次运行 `main @ 9316ce0` 成功（run #1：CI success / CD package success / tag release skipped）。
+- **解决方案前后端分层归档（CN-040，2026-12-25）**：`DiDian.slnx` 逻辑文件夹拆为后端（user/task/station/billing/notify 按 Controller/Service/Mapper/Entity/DTO-VO/Test 分层；common/config/启动入口/测试基线/资源/构建）与前端（入口/路由/状态/接口/视图/组件/样式/静态资源/文档与截图，合入前端后生成）；生成器与 docs/16 同步；未改业务代码/接口约束/口径/架构；最终回测 `mvn test` 12/12、H2 冒烟 PASS，无需回退。
 
 ## 5 待办（按优先级）
 

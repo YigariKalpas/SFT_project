@@ -18,13 +18,45 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `DiDian.slnx` | Visual Studio 2026 解决方案文件（XML 新格式）；逻辑文件夹：`/文档/`、`/代码/Java/`、`/代码/资源与配置/`、`/脚本与工具/`、`/看板/`、`/协作/`、`/工程配置/`；由 `code/scripts/update-vs-slnx.mjs` 生成 |
+| `DiDian.slnx` | Visual Studio 2026 解决方案文件（XML 新格式）；逻辑文件夹按“前后端分离 + 后端模块/分层”归档：`/文档/{需求与设计,测试,实施与过程,记录,归档,界面与导出,模板}/`、`/看板/`、`/后端/{user,task,station,billing,notify}/{Controller,Service,Mapper,Entity,DTO-VO,Test}/`、`/后端/{common,config,启动入口,测试基线,资源,构建}/`、`/前端/{入口与构建,路由,状态管理,接口,视图,组件,样式,静态资源,文档与截图}/`、`/测试与QA/`、`/脚本与工具/`、`/协作/`、`/工程配置/`；由 `code/scripts/update-vs-slnx.mjs` 生成 |
 | `tasks.vs.json` | Open Folder 任务定义（根目录入库，VS 2026 优先读取）；列出 Maven/冒烟/运行/看板/MySQL 等任务 |
 | `.editorconfig` | 统一编码/缩进/换行；`*.ps1` 强制 UTF-8 BOM（PS 5.1 中文安全） |
 | `.gitignore` | 新增 `.vs/`、`*.suo`、`*.user` 忽略（本地 VS 状态不入库） |
 | `code/scripts/run-app.ps1` | 供 VS 任务调用：按 h2/mysql profile 打包启动应用（输出在 VS Output 窗口） |
 | `code/scripts/open-vs2026.ps1` | 一键用 VS 2026 打开本项目（默认 Open Folder；`-Solution` 打开 `DiDian.slnx`；`-DryRun` 只打印命令） |
-| `code/scripts/update-vs-slnx.mjs` | 新增/删除文件后刷新 `DiDian.slnx`（自动按目录分组，跳过图片/导出二进制/构建产物） |
+| `code/scripts/update-vs-slnx.mjs` | 新增/删除文件后刷新 `DiDian.slnx`（自动按业务模块与文档分类归档，跳过图片/导出二进制/构建产物） |
+
+### 2.1 逻辑文件夹：前后端分离与后端模块/分层（2026-12-25 优化）
+
+`slnx` 不移动仓库中的实际文件，只调整 Solution Explorer 的逻辑分组；2026-12-25 在模块归档基础上进一步拆为 **后端 / 前端**，后端按“业务模块 → 技术分层”展开，前端按“入口/路由/状态/接口/视图/组件/样式”展开。业务模块分组与 `code/src/main/java/com/didian/<module>`、`code/src/test/java/com/didian/<module>` 对应；测试类按所在模块归入 `Test`，根级测试（`ApiContractTest`、`EnvSmokeTest`）归入 `/后端/测试基线/`；资源统一归 `/后端/资源/`。前端目录 `code/frontend/` 当前在 `main` 不存在（#54 尚未合入），合入后生成器会自动按前端分层生成文件夹；`/测试与QA/` 对应 `qa/**`。
+
+| 逻辑文件夹 | 内容 |
+| --- | --- |
+| `/文档/需求与设计/` | 01、02、03、04、08、09 |
+| `/文档/测试/` | 05 |
+| `/文档/实施与过程/` | 06、07、10–16、README、CHANGELOG、STATUS、issues.csv、角色故事 |
+| `/文档/记录/` | records（评审、核对、汇报记录） |
+| `/文档/归档/` | archive |
+| `/文档/界面与导出/` | ui、export（HTML 可编辑件） |
+| `/文档/模板/` | templates |
+| `/看板/` | docs/dashboard |
+| `/后端/<module>/Controller/` | 接口入口类（`*Controller.java`；user/task/station/billing/notify） |
+| `/后端/<module>/Service/` | 业务服务类（`*Service.java`） |
+| `/后端/<module>/Mapper/` | 数据访问接口（`*Mapper.java`） |
+| `/后端/<module>/Entity/` | 领域实体类（如 User/TaskOrder/Parcel/Settlement/Message） |
+| `/后端/<module>/DTO-VO/` | 入参与出参类（`*DTO.java` / `*VO.java`） |
+| `/后端/<module>/Test/` | 对应模块测试（如 task 的 DispatchServiceTest、billing 的 WorkdayServiceTest） |
+| `/后端/common/`、`/后端/config/` | 公共能力与配置（统一响应/异常/JWT/拦截器/定时入口等） |
+| `/后端/启动入口/` | `DidianApplication` |
+| `/后端/测试基线/` | 根级测试类（ApiContractTest、EnvSmokeTest 等） |
+| `/后端/资源/` | main/test resources |
+| `/后端/构建/` | `code/pom.xml`、`code/README.md` |
+| `/前端/入口与构建/` | `index.html`、`src/main.js`、`App.vue`、`package*.json`、Vite 配置等（合入后生成） |
+| `/前端/路由/`、`/前端/状态管理/`、`/前端/接口/`、`/前端/视图/`、`/前端/组件/`、`/前端/样式/`、`/前端/静态资源/`、`/前端/文档与截图/` | Vue 前端对应目录（合入后生成） |
+| `/测试与QA/` | `qa/**` 测试覆盖映射与 QA 回报（当前 main 为空） |
+| `/脚本与工具/` | `code/scripts`、dashboard 模板 |
+| `/协作/` | `.github` 模板与 workflows |
+| `/工程配置/` | 根 README、项目骨架、`tasks.vs.json`、`.editorconfig`、`.gitignore`、`.gitattributes` |
 
 ## 3 打开方式
 
@@ -112,3 +144,4 @@ node code/scripts/update-vs-slnx.mjs
 | 日期 | 变更 | 备注 |
 | --- | --- | --- |
 | 2026-12-20 | 首版：VS 2026 Open Folder 任务、`DiDian.slnx`、`.editorconfig`、启动/打开/刷新脚本 | CN-034 |
+| 2026-12-25 | 解决方案逻辑文件夹按业务模块归档；随后进一步拆分为后端模块/分层与前端分层（仅 `.slnx` 分组与生成器规则，不改业务代码） | — |

@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Solution Description="递点（DiDian）课程项目：后端 Java/Maven、文档、协作与看板资源（Visual Studio 2026 文件管理视图）">
-  <Folder Name="/文档/">
+<Solution Description="递点（DiDian）课程项目：前后端分离、后端按业务模块与分层归档的 Java/Maven、文档、测试与协作资源（Visual Studio 2026 文件管理视图）">
+  <Folder Name="/文档/需求与设计/">
     <File Path="docs/01-需求规约.md" />
     <File Path="docs/02-需求分析规约.md" />
     <File Path="docs/03-概要设计规约.md" />
     <File Path="docs/04-详细设计规约.md" />
-    <File Path="docs/05-测试规约.md" />
-    <File Path="docs/06-实施计划与Issue分工.md" />
-    <File Path="docs/07-I-00-环境构建与自查.md" />
     <File Path="docs/08-接口约束规约.md" />
     <File Path="docs/09-界面设计规约.md" />
+  </Folder>
+  <Folder Name="/文档/测试/">
+    <File Path="docs/05-测试规约.md" />
+  </Folder>
+  <Folder Name="/文档/实施与过程/">
+    <File Path="docs/06-实施计划与Issue分工.md" />
+    <File Path="docs/07-I-00-环境构建与自查.md" />
     <File Path="docs/10-骨架进度与课程结构分析.md" />
     <File Path="docs/11-飞书启动说明简稿.md" />
     <File Path="docs/12-过程管理与质量控制.md" />
@@ -18,106 +22,182 @@
     <File Path="docs/15-PR与Issue提交反馈规范.md" />
     <File Path="docs/16-Visual Studio 2026 接入说明.md" />
     <File Path="docs/角色故事与建模提示.md" />
+    <File Path="docs/CHANGELOG.md" />
+    <File Path="docs/issues.csv" />
+    <File Path="docs/README.md" />
+    <File Path="docs/STATUS.md" />
+  </Folder>
+  <Folder Name="/文档/记录/">
+    <File Path="docs/records/2026-12-22-反馈跟进与A审核清单.md" />
+    <File Path="docs/records/2026-12-23-提交梳理与本机代码现状.md" />
+    <File Path="docs/records/2026-12-23-相关Issue考察与A审核材料.md" />
+    <File Path="docs/records/2026-12-25-解决方案结构归档提交与最终回测.md" />
+    <File Path="docs/records/2026-12-25-未处理提交汇总与本地运行考察.md" />
+    <File Path="docs/records/口径冻结决议-2026-12-20.md" />
+    <File Path="docs/records/口径冻结前最终核对-2026-12-20.md" />
+  </Folder>
+  <Folder Name="/文档/归档/">
     <File Path="docs/archive/README.md" />
     <File Path="docs/archive/v1.0-小程序微服务/02-需求分析规约.md" />
     <File Path="docs/archive/v1.0-小程序微服务/03-概要设计规约.md" />
     <File Path="docs/archive/v1.1-web-抢单/02-需求分析规约.md" />
     <File Path="docs/archive/v1.1-web-抢单/03-概要设计规约.md" />
     <File Path="docs/archive/v2.0-需求规约-冻结/01-需求规约.md" />
-    <File Path="docs/CHANGELOG.md" />
+  </Folder>
+  <Folder Name="/文档/界面与导出/">
     <File Path="docs/export/递点-规约合集.html" />
     <File Path="docs/export/递点-界面设计.html" />
-    <File Path="docs/issues.csv" />
-    <File Path="docs/README.md" />
-    <File Path="docs/records/2026-12-22-反馈跟进与A审核清单.md" />
-    <File Path="docs/records/2026-12-23-提交梳理与本机代码现状.md" />
-    <File Path="docs/records/2026-12-23-相关Issue考察与A审核材料.md" />
-    <File Path="docs/records/口径冻结决议-2026-12-20.md" />
-    <File Path="docs/records/口径冻结前最终核对-2026-12-20.md" />
-    <File Path="docs/STATUS.md" />
     <File Path="docs/ui/界面原型.html" />
   </Folder>
-  <Folder Name="/代码/Java/">
-    <File Path="code/src/main/java/com/didian/billing/BillingController.java" />
-    <File Path="code/src/main/java/com/didian/billing/BillingService.java" />
-    <File Path="code/src/main/java/com/didian/billing/PricingRule.java" />
-    <File Path="code/src/main/java/com/didian/billing/PricingRuleMapper.java" />
-    <File Path="code/src/main/java/com/didian/billing/QuoteDTO.java" />
-    <File Path="code/src/main/java/com/didian/billing/QuoteVO.java" />
-    <File Path="code/src/main/java/com/didian/billing/Settlement.java" />
-    <File Path="code/src/main/java/com/didian/billing/SettlementMapper.java" />
-    <File Path="code/src/main/java/com/didian/billing/SettlementService.java" />
-    <File Path="code/src/main/java/com/didian/billing/SettlementVO.java" />
-    <File Path="code/src/main/java/com/didian/billing/TodayVO.java" />
-    <File Path="code/src/main/java/com/didian/billing/Workday.java" />
-    <File Path="code/src/main/java/com/didian/billing/WorkdayMapper.java" />
-    <File Path="code/src/main/java/com/didian/billing/WorkdayMonthVO.java" />
-    <File Path="code/src/main/java/com/didian/billing/WorkdayService.java" />
-    <File Path="code/src/main/java/com/didian/billing/WorkdayVO.java" />
-    <File Path="code/src/main/java/com/didian/common/BizException.java" />
-    <File Path="code/src/main/java/com/didian/common/ErrorCode.java" />
-    <File Path="code/src/main/java/com/didian/common/GlobalExceptionHandler.java" />
-    <File Path="code/src/main/java/com/didian/common/PageResult.java" />
-    <File Path="code/src/main/java/com/didian/common/Result.java" />
-    <File Path="code/src/main/java/com/didian/config/AuthInterceptor.java" />
-    <File Path="code/src/main/java/com/didian/config/JwtUtil.java" />
-    <File Path="code/src/main/java/com/didian/config/ScheduleTasks.java" />
-    <File Path="code/src/main/java/com/didian/config/WebConfig.java" />
-    <File Path="code/src/main/java/com/didian/DidianApplication.java" />
-    <File Path="code/src/main/java/com/didian/notify/Message.java" />
-    <File Path="code/src/main/java/com/didian/notify/MessageController.java" />
-    <File Path="code/src/main/java/com/didian/notify/MessageMapper.java" />
-    <File Path="code/src/main/java/com/didian/notify/MessageService.java" />
-    <File Path="code/src/main/java/com/didian/station/Parcel.java" />
-    <File Path="code/src/main/java/com/didian/station/ParcelController.java" />
-    <File Path="code/src/main/java/com/didian/station/ParcelInboundDTO.java" />
-    <File Path="code/src/main/java/com/didian/station/ParcelMapper.java" />
-    <File Path="code/src/main/java/com/didian/station/ParcelService.java" />
-    <File Path="code/src/main/java/com/didian/station/PickupDTO.java" />
-    <File Path="code/src/main/java/com/didian/station/ShelfDTO.java" />
-    <File Path="code/src/main/java/com/didian/station/Slot.java" />
-    <File Path="code/src/main/java/com/didian/station/SlotMapper.java" />
-    <File Path="code/src/main/java/com/didian/station/Station.java" />
-    <File Path="code/src/main/java/com/didian/station/StationMapper.java" />
-    <File Path="code/src/main/java/com/didian/task/Batch.java" />
-    <File Path="code/src/main/java/com/didian/task/BatchController.java" />
-    <File Path="code/src/main/java/com/didian/task/BatchRunDTO.java" />
-    <File Path="code/src/main/java/com/didian/task/DispatchService.java" />
-    <File Path="code/src/main/java/com/didian/task/TaskActionDTO.java" />
-    <File Path="code/src/main/java/com/didian/task/TaskController.java" />
-    <File Path="code/src/main/java/com/didian/task/TaskMapper.java" />
-    <File Path="code/src/main/java/com/didian/task/TaskOrder.java" />
-    <File Path="code/src/main/java/com/didian/task/TaskPublishDTO.java" />
-    <File Path="code/src/main/java/com/didian/task/TaskService.java" />
-    <File Path="code/src/main/java/com/didian/task/TaskVO.java" />
-    <File Path="code/src/main/java/com/didian/user/Address.java" />
-    <File Path="code/src/main/java/com/didian/user/AddressDTO.java" />
-    <File Path="code/src/main/java/com/didian/user/AddressMapper.java" />
+  <Folder Name="/文档/模板/">
+    <File Path="templates/01-需求规约.md" />
+    <File Path="templates/02-需求分析规约.md" />
+    <File Path="templates/03-概要设计规约.md" />
+    <File Path="templates/04-详细设计规约.md" />
+  </Folder>
+  <Folder Name="/看板/">
+    <File Path="docs/dashboard/data.json" />
+    <File Path="docs/dashboard/index.html" />
+  </Folder>
+  <Folder Name="/后端/user/Controller/">
     <File Path="code/src/main/java/com/didian/user/AdminUserController.java" />
-    <File Path="code/src/main/java/com/didian/user/ApplyDTO.java" />
     <File Path="code/src/main/java/com/didian/user/AuthController.java" />
+    <File Path="code/src/main/java/com/didian/user/RiderController.java" />
+    <File Path="code/src/main/java/com/didian/user/UserController.java" />
+  </Folder>
+  <Folder Name="/后端/user/Service/">
     <File Path="code/src/main/java/com/didian/user/AuthService.java" />
+    <File Path="code/src/main/java/com/didian/user/RiderService.java" />
+  </Folder>
+  <Folder Name="/后端/user/Mapper/">
+    <File Path="code/src/main/java/com/didian/user/AddressMapper.java" />
+    <File Path="code/src/main/java/com/didian/user/RiderMapper.java" />
+    <File Path="code/src/main/java/com/didian/user/UserMapper.java" />
+  </Folder>
+  <Folder Name="/后端/user/Entity/">
+    <File Path="code/src/main/java/com/didian/user/Address.java" />
+    <File Path="code/src/main/java/com/didian/user/RiderProfile.java" />
+    <File Path="code/src/main/java/com/didian/user/Shift.java" />
+    <File Path="code/src/main/java/com/didian/user/User.java" />
+  </Folder>
+  <Folder Name="/后端/user/DTO-VO/">
+    <File Path="code/src/main/java/com/didian/user/AddressDTO.java" />
+    <File Path="code/src/main/java/com/didian/user/ApplyDTO.java" />
     <File Path="code/src/main/java/com/didian/user/LoginDTO.java" />
     <File Path="code/src/main/java/com/didian/user/LoginVO.java" />
     <File Path="code/src/main/java/com/didian/user/ProfileDTO.java" />
     <File Path="code/src/main/java/com/didian/user/RegisterDTO.java" />
     <File Path="code/src/main/java/com/didian/user/ReviewDTO.java" />
-    <File Path="code/src/main/java/com/didian/user/RiderController.java" />
-    <File Path="code/src/main/java/com/didian/user/RiderMapper.java" />
-    <File Path="code/src/main/java/com/didian/user/RiderProfile.java" />
-    <File Path="code/src/main/java/com/didian/user/RiderService.java" />
     <File Path="code/src/main/java/com/didian/user/RoleDTO.java" />
-    <File Path="code/src/main/java/com/didian/user/Shift.java" />
     <File Path="code/src/main/java/com/didian/user/ShiftDTO.java" />
-    <File Path="code/src/main/java/com/didian/user/User.java" />
-    <File Path="code/src/main/java/com/didian/user/UserController.java" />
-    <File Path="code/src/main/java/com/didian/user/UserMapper.java" />
-    <File Path="code/src/test/java/com/didian/ApiContractTest.java" />
-    <File Path="code/src/test/java/com/didian/billing/WorkdayServiceTest.java" />
-    <File Path="code/src/test/java/com/didian/EnvSmokeTest.java" />
+  </Folder>
+  <Folder Name="/后端/task/Controller/">
+    <File Path="code/src/main/java/com/didian/task/BatchController.java" />
+    <File Path="code/src/main/java/com/didian/task/TaskController.java" />
+  </Folder>
+  <Folder Name="/后端/task/Service/">
+    <File Path="code/src/main/java/com/didian/task/DispatchService.java" />
+    <File Path="code/src/main/java/com/didian/task/TaskService.java" />
+  </Folder>
+  <Folder Name="/后端/task/Mapper/">
+    <File Path="code/src/main/java/com/didian/task/TaskMapper.java" />
+  </Folder>
+  <Folder Name="/后端/task/Entity/">
+    <File Path="code/src/main/java/com/didian/task/Batch.java" />
+    <File Path="code/src/main/java/com/didian/task/TaskOrder.java" />
+  </Folder>
+  <Folder Name="/后端/task/DTO-VO/">
+    <File Path="code/src/main/java/com/didian/task/BatchRunDTO.java" />
+    <File Path="code/src/main/java/com/didian/task/TaskActionDTO.java" />
+    <File Path="code/src/main/java/com/didian/task/TaskPublishDTO.java" />
+    <File Path="code/src/main/java/com/didian/task/TaskVO.java" />
+  </Folder>
+  <Folder Name="/后端/task/Test/">
     <File Path="code/src/test/java/com/didian/task/DispatchServiceTest.java" />
   </Folder>
-  <Folder Name="/代码/资源与配置/">
+  <Folder Name="/后端/station/Controller/">
+    <File Path="code/src/main/java/com/didian/station/ParcelController.java" />
+  </Folder>
+  <Folder Name="/后端/station/Service/">
+    <File Path="code/src/main/java/com/didian/station/ParcelService.java" />
+  </Folder>
+  <Folder Name="/后端/station/Mapper/">
+    <File Path="code/src/main/java/com/didian/station/ParcelMapper.java" />
+    <File Path="code/src/main/java/com/didian/station/SlotMapper.java" />
+    <File Path="code/src/main/java/com/didian/station/StationMapper.java" />
+  </Folder>
+  <Folder Name="/后端/station/Entity/">
+    <File Path="code/src/main/java/com/didian/station/Parcel.java" />
+    <File Path="code/src/main/java/com/didian/station/Slot.java" />
+    <File Path="code/src/main/java/com/didian/station/Station.java" />
+  </Folder>
+  <Folder Name="/后端/station/DTO-VO/">
+    <File Path="code/src/main/java/com/didian/station/ParcelInboundDTO.java" />
+    <File Path="code/src/main/java/com/didian/station/PickupDTO.java" />
+    <File Path="code/src/main/java/com/didian/station/ShelfDTO.java" />
+  </Folder>
+  <Folder Name="/后端/billing/Controller/">
+    <File Path="code/src/main/java/com/didian/billing/BillingController.java" />
+  </Folder>
+  <Folder Name="/后端/billing/Service/">
+    <File Path="code/src/main/java/com/didian/billing/BillingService.java" />
+    <File Path="code/src/main/java/com/didian/billing/SettlementService.java" />
+    <File Path="code/src/main/java/com/didian/billing/WorkdayService.java" />
+  </Folder>
+  <Folder Name="/后端/billing/Mapper/">
+    <File Path="code/src/main/java/com/didian/billing/PricingRuleMapper.java" />
+    <File Path="code/src/main/java/com/didian/billing/SettlementMapper.java" />
+    <File Path="code/src/main/java/com/didian/billing/WorkdayMapper.java" />
+  </Folder>
+  <Folder Name="/后端/billing/Entity/">
+    <File Path="code/src/main/java/com/didian/billing/PricingRule.java" />
+    <File Path="code/src/main/java/com/didian/billing/Settlement.java" />
+    <File Path="code/src/main/java/com/didian/billing/Workday.java" />
+  </Folder>
+  <Folder Name="/后端/billing/DTO-VO/">
+    <File Path="code/src/main/java/com/didian/billing/QuoteDTO.java" />
+    <File Path="code/src/main/java/com/didian/billing/QuoteVO.java" />
+    <File Path="code/src/main/java/com/didian/billing/SettlementVO.java" />
+    <File Path="code/src/main/java/com/didian/billing/TodayVO.java" />
+    <File Path="code/src/main/java/com/didian/billing/WorkdayMonthVO.java" />
+    <File Path="code/src/main/java/com/didian/billing/WorkdayVO.java" />
+  </Folder>
+  <Folder Name="/后端/billing/Test/">
+    <File Path="code/src/test/java/com/didian/billing/WorkdayServiceTest.java" />
+  </Folder>
+  <Folder Name="/后端/notify/Controller/">
+    <File Path="code/src/main/java/com/didian/notify/MessageController.java" />
+  </Folder>
+  <Folder Name="/后端/notify/Service/">
+    <File Path="code/src/main/java/com/didian/notify/MessageService.java" />
+  </Folder>
+  <Folder Name="/后端/notify/Mapper/">
+    <File Path="code/src/main/java/com/didian/notify/MessageMapper.java" />
+  </Folder>
+  <Folder Name="/后端/notify/Entity/">
+    <File Path="code/src/main/java/com/didian/notify/Message.java" />
+  </Folder>
+  <Folder Name="/后端/common/">
+    <File Path="code/src/main/java/com/didian/common/BizException.java" />
+    <File Path="code/src/main/java/com/didian/common/ErrorCode.java" />
+    <File Path="code/src/main/java/com/didian/common/GlobalExceptionHandler.java" />
+    <File Path="code/src/main/java/com/didian/common/PageResult.java" />
+    <File Path="code/src/main/java/com/didian/common/Result.java" />
+  </Folder>
+  <Folder Name="/后端/config/">
+    <File Path="code/src/main/java/com/didian/config/AuthInterceptor.java" />
+    <File Path="code/src/main/java/com/didian/config/JwtUtil.java" />
+    <File Path="code/src/main/java/com/didian/config/ScheduleTasks.java" />
+    <File Path="code/src/main/java/com/didian/config/WebConfig.java" />
+  </Folder>
+  <Folder Name="/后端/启动入口/">
+    <File Path="code/src/main/java/com/didian/DidianApplication.java" />
+  </Folder>
+  <Folder Name="/后端/测试基线/">
+    <File Path="code/src/test/java/com/didian/ApiContractTest.java" />
+    <File Path="code/src/test/java/com/didian/EnvSmokeTest.java" />
+  </Folder>
+  <Folder Name="/后端/资源/">
     <File Path="code/src/main/resources/application-h2.yml" />
     <File Path="code/src/main/resources/application.yml" />
     <File Path="code/src/main/resources/data-h2.sql" />
@@ -126,10 +206,12 @@
     <File Path="code/src/main/resources/schema.sql" />
     <File Path="code/src/test/resources/application.yml" />
   </Folder>
-  <Folder Name="/脚本与工具/">
-    <File Path="code/dashboard/template.html" />
+  <Folder Name="/后端/构建/">
     <File Path="code/pom.xml" />
     <File Path="code/README.md" />
+  </Folder>
+  <Folder Name="/脚本与工具/">
+    <File Path="code/dashboard/template.html" />
     <File Path="code/scripts/check-env.ps1" />
     <File Path="code/scripts/dashboard.mjs" />
     <File Path="code/scripts/dashboard.ps1" />
@@ -141,10 +223,6 @@
     <File Path="code/scripts/run-app.ps1" />
     <File Path="code/scripts/smoke.ps1" />
     <File Path="code/scripts/update-vs-slnx.mjs" />
-  </Folder>
-  <Folder Name="/看板/">
-    <File Path="docs/dashboard/data.json" />
-    <File Path="docs/dashboard/index.html" />
   </Folder>
   <Folder Name="/协作/">
     <File Path=".github/ISSUE_TEMPLATE/bug_report.yml" />
