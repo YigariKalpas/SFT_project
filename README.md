@@ -120,6 +120,10 @@ java -jar code/target/didian-0.1.0.jar
 | `run-app.ps1` | 按 h2/mysql profile 打包并前台启动应用（供 Visual Studio 2026 任务/终端使用；日志输出到当前窗口） |
 | `open-vs2026.ps1` | 一键用 Visual Studio 2026 打开本项目（默认 Open Folder；`-Solution` 打开 `DiDian.slnx`；`-DryRun` 只校验路径） |
 | `update-vs-slnx.mjs` | 刷新 `DiDian.slnx` 文件清单（按目录分组，跳过图片/导出二进制/构建产物） |
+| `ci/check-format.mjs`（`check-format.ps1`） | 格式与结构：行尾空白、混合换行、`*.ps1` UTF-8 BOM、JSON 可解析、XML/`.slnx` 良构 |
+| `ci/check-docs.mjs`（`check-docs.ps1`） | 内容：01–12 必需章节、相对链接/图片、CN/TC 编号唯一、`issues.csv` 完整性 |
+| `ci/check-api-doc.mjs`（`check-api-doc.ps1`） | 接口文档：`docs/08 §7` ↔ Controller 路由 ↔ `docs/03 §2.3` 请求路径 |
+| `ci/check-frontend-api.mjs`（`check-frontend-api.ps1`） | 前端接口快照：校验 `docs/api/frontend-api-snapshot.json`，并在 `code/frontend` 存在时校验前端 HTTP 调用命中契约 |
 
 > **协作看板（A 端）**：执行 `powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/dashboard.ps1` 刷新 `docs/dashboard/index.html`；协作者按 `docs/15` 维护 `状态：推进中/待评审/已收尾` 与 `blocked` 标签即可在看板自动归类。
 
@@ -139,6 +143,33 @@ powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/open-vs2026.ps1
 - **`.editorconfig`**：统一 UTF-8/LF 与缩进；`*.ps1` 使用 UTF-8 BOM；`.gitignore` 已忽略 `.vs/`、`*.suo`、`*.user`；
 - 详细任务清单、限制与验证见 **`docs/16-Visual Studio 2026 接入说明.md`**。
 
+### 4.6 CI/CD 流水线与质量门禁（CN-043）
+
+`.github/workflows/ci-cd.yml` 将质量检查、构建与发布拆成独立作业（名称即分支保护 required status check 的 context）：
+
+| 作业 | 内容 | 产物 |
+| --- | --- | --- |
+| `CI · Format & structure` | 改动行 `git diff --check` + 仓库格式/JSON/XML 校验 | — |
+| `CI · Content & API contract` | 文档章节/链接/CN/TC/CSV 校验 + `docs/08 §7` ↔ Controller ↔ `docs/03 §2.3` 一致性 | — |
+| `CI · Frontend snapshot & build` | 接口快照校验；`code/frontend` 存在时 `npm ci`、lint/format/test（有脚本才跑）、`npm run build` | 前端 `dist` tgz |
+| `CI · Maven test (H2)` | `mvn -B -ntp test` | Surefire 报告 |
+| `CI · Build artifacts` | 依赖以上 4 个作业；构建 Spring Boot jar 并生成 SHA-256 | jar + `.sha256` |
+| `CD · Release artifacts (tag v*)` | `v*` 标签时下载 jar/前端/校验和并发布 GitHub Release | GitHub Release 附件 |
+
+本地复核（任选一种；PowerShell 包装需绕过执行策略）：
+
+```powershell
+node code/scripts/ci/check-format.mjs
+node code/scripts/ci/check-docs.mjs
+node code/scripts/ci/check-api-doc.mjs
+node code/scripts/ci/check-frontend-api.mjs
+# 或：powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/check-docs.ps1
+```
+
+- 前端接口快照见 `docs/api/frontend-api-snapshot.json`；契约变更后用 `node code/scripts/ci/check-frontend-api.mjs --update` 同步快照并随 CN 提交；
+- `main`/`develop` 的必需检查包含上述 4 个 `CI · ...` 作业（`package`/`release` 是构建与发布作业，不作为 PR 门禁）；
+- 构建产物：每次运行上传 Surefire 报告；前端存在时上传 `didian-frontend-<sha>`；`CI · Build artifacts` 上传 `didian-jar-<sha>`（含 jar 与 `didian-jar.sha256`）；`v*` 标签发布以上全部附件。
+
 ## 5 目录结构
 
 ```text
@@ -157,6 +188,8 @@ SFT_project/
 │  ├─ records/2026-12-25-未处理提交汇总与本地运行考察.md ← 未处理提交与本地运行考察（CN-040）
 │  ├─ records/2026-12-25-解决方案结构归档提交与最终回测.md ← 结构归档与最终回测/拉取要求（CN-040）
 │  ├─ records/2026-12-25-口径冻结收口记录.md ← I-07/I-08 冻结收口与关单记录（CN-042）
+│  ├─ api/frontend-api-snapshot.json ← 前端接口契约快照（docs/08 §7 + Controller；CN-043）
+│  ├─ api/README.md               ← 快照生成/校验说明（CN-043）
 │  ├─ dashboard/index.html        ← A 端协作看板（+ data.json 快照；dashboard.ps1 刷新）
 │  ├─ 01-需求规约.md               （v2.0 冻结）
 │  ├─ 02-需求分析规约.md
@@ -178,14 +211,15 @@ SFT_project/
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
-│  ├─ CHANGELOG.md                （CN-001..CN-042）
+│  ├─ CHANGELOG.md                （CN-001..CN-043）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 ├─ .github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml ← Issue 表单（15 §3.1/§3.5/§3.2）
-├─ .github/workflows/ci-cd.yml      ← GitHub Actions：Maven test（H2）+ 构建产物 + tag Release（CN-039）
+├─ .github/workflows/ci-cd.yml      ← GitHub Actions：格式/内容/前端快照/Maven test/构建产物/tag Release（CN-039/CN-043）
 └─ code/
    ├─ pom.xml
-   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init / dashboard / run-app / open-vs2026 / update-vs-slnx
+   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init / dashboard / run-app / open-vs2026 / update-vs-slnx / check-format|docs|api-doc|frontend-api（Node 包装）
+   ├─ scripts/ci/                 ← CI 校验实现：check-format/docs/api-doc/frontend-api.mjs + api-contract.mjs
    ├─ dashboard/template.html      ← 协作看板前端模板（无外部依赖，A 端）
    └─ src/
       ├─ main/java/com/didian/    ← common(5) / config(4) / user(22) / task(11) / station(11) / billing(16) / notify(4) / DidianApplication（共 74 个 Java 文件，含 DTO/VO）
@@ -216,7 +250,7 @@ SFT_project/
 
 ### 7.1 分支模型（按模块分区）
 
-> CI/CD：推送/PR 自动运行 GitHub Actions `.github/workflows/ci-cd.yml`（JDK 17 + H2 测试）；`main` 推送产物为 jar artifact，`v*` 标签发布 GitHub Release（CN-039）。
+> CI/CD：推送/PR 自动运行 GitHub Actions `.github/workflows/ci-cd.yml`（CN-039/CN-043）——格式与结构、内容与接口契约、前端接口快照（有前端时构建）、JDK 17 + H2 测试、jar/前端构建产物；`v*` 标签发布 GitHub Release。作业、本地命令与产物见 §4.6。
 
 | 分支 | 用途 | 规则 |
 | --- | --- | --- |
@@ -261,7 +295,8 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
 | `docs/dashboard/index.html` | **A 端协作看板**：Issue 看板（待开始/推进中/待评审/阻塞/已完成）、筛选、里程碑/成员负载、逾期与冻结口径入口；数据由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 生成（CN-032） |
-| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-042）/ 阶段快照 |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-043）/ 阶段快照 |
+| `docs/api/README.md` / `docs/api/frontend-api-snapshot.json` | **前端接口快照**：`docs/08 §7` 契约 + Controller 路由快照；校验前端 HTTP 调用是否命中（CN-043） |
 | `docs/records/口径冻结决议-2026-12-20.md` | 统一基本口径冻结决议（全员反馈汇总 + A 裁决；CN-030，拟 2026-12-20 18:00 生效） |
 | `docs/records/口径冻结前最终核对-2026-12-20.md` | **冻结前最终核对报告**：28 组接口、UC 设计、文档回写与冲突清零结果；采用“Issue 四人设计裁决优先于既有文档冲突”的核对口径（CN-033） |
 | `docs/records/2026-12-22-反馈跟进与A审核清单.md` | **2026-12-22 反馈跟进**：冻结确认（B/C 已确认、D 未确认）、C 的 5 个 PR（#49–#53）进度、A 审核/决策清单、新约束与合并顺序（CN-035；2026-12-23 追加本机实况补充） |

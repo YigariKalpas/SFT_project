@@ -25,6 +25,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  format:
+    name: CI · Format & structure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check diff whitespace
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE_SHA" ]; then
+            git fetch --no-tags origin "$PR_BASE_SHA" 2>/dev/null || true
+            git diff --check "$PR_BASE_SHA...HEAD"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            git diff --check "$BEFORE_SHA...HEAD"
+          else
+            git show --check --format= HEAD
+          fi
+
+      - name: Check formatting and file structure
+        run: node code/scripts/ci/check-format.mjs
+
+  content:
+    name: CI · Content & API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check docs content
+        run: node code/scripts/ci/check-docs.mjs
+
+      - name: Check interface docs consistency
+        run: node code/scripts/ci/check-api-doc.mjs
+
   ci:
     name: CI · Maven test (H2)
     runs-on: ubuntu-latest
@@ -53,12 +106,69 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  package:
-    name: CD · Package jar artifact
-    needs: ci
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+  frontend:
+    name: CI · Frontend snapshot & build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check frontend API snapshot and calls
+        run: node code/scripts/ci/check-frontend-api.mjs
+
+      - name: Detect frontend
+        id: detect
+        shell: bash
+        run: |
+          if [ -f code/frontend/package.json ] && [ -f code/frontend/package-lock.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::code/frontend 不在当前 ref；前端安装、构建与 dist 产物上传跳过。"
+          fi
+
+      - name: Install frontend dependencies
+        if: steps.detect.outputs.present == 'true'
+        working-directory: code/frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Run frontend lint/format/test when configured
+        if: steps.detect.outputs.present == 'true'
+        working-directory: code/frontend
+        run: |
+          npm run lint --if-present
+          npm run format:check --if-present
+          npm run test --if-present
+
+      - name: Build frontend
+        if: steps.detect.outputs.present == 'true'
+        working-directory: code/frontend
+        run: npm run build
+
+      - name: Package frontend dist
+        if: steps.detect.outputs.present == 'true'
+        run: tar -czf "frontend-dist-${{ github.sha }}.tgz" -C code/frontend dist
+
+      - name: Upload frontend dist artifact
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: didian-frontend-${{ github.sha }}
+          path: frontend-dist-${{ github.sha }}.tgz
+          if-no-files-found: error
+          retention-days: 14
+
+  package:
+    name: CI · Build artifacts
+    needs: [format, content, ci, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -74,30 +184,40 @@ jobs:
         working-directory: code
         run: mvn -B -ntp -DskipTests package
 
+      - name: Generate jar checksum
+        working-directory: code
+        run: sha256sum target/didian-*.jar > target/didian-jar.sha256
+
       - name: Upload jar artifact
         uses: actions/upload-artifact@v4
         with:
           name: didian-jar-${{ github.sha }}
-          path: code/target/didian-*.jar
+          path: |
+            code/target/didian-*.jar
+            code/target/didian-jar.sha256
           if-no-files-found: error
           retention-days: 14
 
   release:
-    name: CD · Release artifact (tag v*)
+    name: CD · Release artifacts (tag v*)
     needs: package
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Download jar artifact
+      - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
-          name: didian-jar-${{ github.sha }}
+          pattern: didian-*
           path: dist
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -l dist
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.jar
+          files: dist/*
           generate_release_notes: true

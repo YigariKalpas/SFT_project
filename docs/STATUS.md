@@ -76,6 +76,7 @@
 - **解决方案前后端分层归档（CN-040，2026-12-25）**：`DiDian.slnx` 逻辑文件夹拆为后端（user/task/station/billing/notify 按 Controller/Service/Mapper/Entity/DTO-VO/Test 分层；common/config/启动入口/测试基线/资源/构建）与前端（入口/路由/状态/接口/视图/组件/样式/静态资源/文档与截图，合入前端后生成）；生成器与 docs/16 同步；未改业务代码/接口约束/口径/架构；最终回测 `mvn test` 12/12、H2 冒烟 PASS，无需回退。
 - **A 端任务推进（CN-041，2026-12-25）**：新增 `ConfigValidator` 对 `didian.*` 业务参数做启动期 fail-fast 校验及 5 项测试（`mvn.ps1 test` 17/17）；main/develop 规则集增加 `CI · Maven test (H2)` required status check；本机 MySQL 8.4 启动并 `mysql-init.ps1 -Reset`（14 表/6 账号/2 驿站/5 包裹/5 档价）+ `smoke.ps1 -Profile mysql -NoBuild` PASS；未改接口路径/字段/错误码/表结构/冻结口径。
 - **口径冻结收口（CN-042，2026-12-25）**：B/C 2026-12-20、D 2026-12-25 确认冻结；#42 标签 `状态：待评审` → `状态：已收尾`，#42/#43 均 closed（completed）；发布 `docs/records/2026-12-25-口径冻结收口记录.md`；Issue 状态更新为 7 closed / 41 open；D 12-24 旧口径措辞清单作为非阻断文档清洁项转入 I-63~I-67；未改接口、字段、错误码、表结构或冻结口径。
+- **完整 CI/CD 质量产线（CN-043，2026-12-25）**：`.github/workflows/ci-cd.yml` 拆分为格式与结构、内容与接口契约、前端接口快照/构建、Maven H2 测试、构建产物、tag Release 作业；新增 `code/scripts/ci/` 校验脚本与 PowerShell 包装、`docs/api/frontend-api-snapshot.json`（28 组/44 归一化契约路由/41 后端路由）；构建产物含 Surefire、前端 dist tgz、jar + sha256，并在 tag 发布；main/develop 规则集登记 4 个 CI required context。
 
 ## 5 待办（按优先级）
 

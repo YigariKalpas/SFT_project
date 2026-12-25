@@ -1539,6 +1539,37 @@
 **回退点**：如需回退，重开 #42/#43、恢复 #42 原 `状态：待评审` 标签并撤销本记录即可；业务代码与冻结基线不受影响。
 
 
+### CN-043 · 2026-12-25 完整 CI/CD 质量产线（格式/内容/前端接口快照/构建产物）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-043 |
+| 日期 | 2026-12-25 |
+| 提出人 | 项目组（A 端） |
+| 类型 | 工程配置（CI/CD 与质量门禁；不改业务接口、字段、错误码、表结构或冻结口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：原 CI 只有 Maven test + main jar 打包，缺少格式/文档内容/接口文档/前端接口契约的前置门禁，且 PR 无构建产物。本次把“格式与结构、内容与接口契约、前端接口快照（含前端构建）、后端测试与构建产物、tag 发布”拆为可审计的独立作业，并统一产物命名与上传。
+
+**变更内容**：
+
+1. **重写 `.github/workflows/ci-cd.yml`**：新增 `CI · Format & structure`、`CI · Content & API contract`、`CI · Frontend snapshot & build`，保留原 `CI · Maven test (H2)` 作为必需检查；`CI · Build artifacts` 依赖 4 个 CI 作业，在 push/PR/tag 上构建 jar 并生成 `didian-jar.sha256`；`CD · Release artifacts (tag v*)` 汇总下载 `didian-*` 产物并发布 GitHub Release。前端仅在 `code/frontend/package.json` + `package-lock.json` 存在时安装/构建，缺失时输出 notice 并跳过（脚本快照检查仍执行）；PR 也产出 jar/前端 dist 构建产物；
+2. **CI 脚本**（Node，无额外依赖，可跨平台）：`code/scripts/ci/api-contract.mjs`（08 §7/03 §2.3/Controller/前端 HTTP 调用解析公共库）；`check-format.mjs`（行尾空白/混合换行/PS1 BOM/JSON/XML `.slnx`）；`check-docs.mjs`（01–12 必需章节、相对链接与图片、CN/TC 编号、issues.csv）；`check-api-doc.mjs`（08 §7 ↔ Controller ↔ 03 请求路径 + 04 §5.2 DTO/VO 类）；`check-frontend-api.mjs`（快照一致性 + 前端调用命中检查）。同时提供 `check-format|docs|api-doc|frontend-api.ps1` 包装（保留 `.ps1` 入口约定）；
+3. **前端接口快照**：新增 `docs/api/frontend-api-snapshot.json`（28 组契约、44 条归一化契约路由、41 条后端路由、兼容别名 `POST /api/task/batch/run`）与 `docs/api/README.md`；快照由脚本生成，契约/路由变更需 `--update` 同步；
+4. **门禁与构建产物**：main/develop 规则集 29889398 的 `required_status_checks` 登记 4 个 CI context；上传 Surefire 报告、`didian-frontend-<sha>` tgz、`didian-jar-<sha>`（jar + sha256）；tag `v*` 发布以上全部附件；
+5. **文档同步**：README §4.4/§4.6/§5/§7、`docs/12` 校验工具行、本 CN；不修改 `docs/01`–`09`、业务 Java 代码与任何接口口径。
+
+**本地验证**：
+
+- `node code/scripts/ci/check-format.mjs`：PASS（行尾空白/混合换行/PS1 BOM/JSON/XML 全量扫描）；
+- `node code/scripts/ci/check-docs.mjs`：PASS（01–12 章节、相对链接/图片、CN/TC/CSV）；
+- `node code/scripts/ci/check-api-doc.mjs`：PASS（08 接口组=28、08 归一化路由=44、Controller 9 个/41 路由、03 路径=36；基线例外：`(4)` 可选路径组、`(22)` 扩展接口、`RiderBriefVO` 尚无源码类，均显式记录）；
+- `node code/scripts/ci/check-frontend-api.mjs --check`：main 无前端时快照 PASS；在临时 worktree `origin/feat/I-14-pages @ 2b1157d` 上验证 11 个前端 HTTP 调用 11/11 命中快照，`npm ci` + `npm run build` 成功；
+- `code/scripts/mvn.ps1 test`：17/17，BUILD SUCCESS（未改 Java 代码）。
+
+**回退点**：还原 `.github/workflows/ci-cd.yml` 为 CN-039 版本，删除新增 CI 脚本/包装/快照与 `docs/api/`，并还原规则集 29889398 的 required_status_checks；不影响业务代码与冻结口径。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 

@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "description": "递点前端接口契约快照：由 docs/08 §7 与后端 Controller 生成；前端 API 调用必须命中本快照。",
+  "contractSource": "docs/08-接口约束规约.md §7",
+  "contractGroups": 28,
+  "contractRoutes": [
+    {
+      "group": 1,
+      "method": "POST",
+      "path": "/api/auth/register"
+    },
+    {
+      "group": 2,
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "group": 3,
+      "method": "GET",
+      "path": "/api/user/profile"
+    },
+    {
+      "group": 3,
+      "method": "PUT",
+      "path": "/api/user/profile"
+    },
+    {
+      "group": 4,
+      "method": "GET",
+      "path": "/api/user/address",
+      "optional": true
+    },
+    {
+      "group": 4,
+      "method": "GET",
+      "path": "/api/user/address/{id}",
+      "optional": true
+    },
+    {
+      "group": 4,
+      "method": "POST",
+      "path": "/api/user/address",
+      "optional": true
+    },
+    {
+      "group": 4,
+      "method": "POST",
+      "path": "/api/user/address/{id}",
+      "optional": true
+    },
+    {
+      "group": 4,
+      "method": "PUT",
+      "path": "/api/user/address",
+      "optional": true
+    },
+    {
+      "group": 4,
+      "method": "PUT",
+      "path": "/api/user/address/{id}",
+      "optional": true
+    },
+    {
+      "group": 4,
+      "method": "DELETE",
+      "path": "/api/user/address",
+      "optional": true
+    },
+    {
+      "group": 4,
+      "method": "DELETE",
+      "path": "/api/user/address/{id}",
+      "optional": true
+    },
+    {
+      "group": 5,
+      "method": "PUT",
+      "path": "/api/admin/users/{id}/role"
+    },
+    {
+      "group": 6,
+      "method": "POST",
+      "path": "/api/task"
+    },
+    {
+      "group": 7,
+      "method": "GET",
+      "path": "/api/task/dispatched"
+    },
+    {
+      "group": 8,
+      "method": "POST",
+      "path": "/api/task/{id}/ack"
+    },
+    {
+      "group": 9,
+      "method": "POST",
+      "path": "/api/task/{id}/reject"
+    },
+    {
+      "group": 10,
+      "method": "GET",
+      "path": "/api/task/mine"
+    },
+    {
+      "group": 11,
+      "method": "POST",
+      "path": "/api/task/{id}/confirm"
+    },
+    {
+      "group": 11,
+      "method": "POST",
+      "path": "/api/task/{id}/delivered"
+    },
+    {
+      "group": 11,
+      "method": "POST",
+      "path": "/api/task/{id}/start"
+    },
+    {
+      "group": 12,
+      "method": "POST",
+      "path": "/api/task/{id}/cancel"
+    },
+    {
+      "group": 12,
+      "method": "POST",
+      "path": "/api/task/{id}/reassign"
+    },
+    {
+      "group": 13,
+      "method": "POST",
+      "path": "/api/batch/run"
+    },
+    {
+      "group": 14,
+      "method": "GET",
+      "path": "/api/batch"
+    },
+    {
+      "group": 14,
+      "method": "GET",
+      "path": "/api/batch/{id}"
+    },
+    {
+      "group": 15,
+      "method": "POST",
+      "path": "/api/parcel"
+    },
+    {
+      "group": 16,
+      "method": "POST",
+      "path": "/api/parcel/import"
+    },
+    {
+      "group": 17,
+      "method": "POST",
+      "path": "/api/parcel/{id}/shelf"
+    },
+    {
+      "group": 18,
+      "method": "GET",
+      "path": "/api/parcel/code"
+    },
+    {
+      "group": 18,
+      "method": "POST",
+      "path": "/api/parcel/pickup"
+    },
+    {
+      "group": 19,
+      "method": "GET",
+      "path": "/api/parcel/overdue"
+    },
+    {
+      "group": 19,
+      "method": "POST",
+      "path": "/api/parcel/{id}/return"
+    },
+    {
+      "group": 20,
+      "method": "POST",
+      "path": "/api/billing/quote"
+    },
+    {
+      "group": 21,
+      "method": "GET",
+      "path": "/api/settlement/mine"
+    },
+    {
+      "group": 21,
+      "method": "POST",
+      "path": "/api/settlement/{id}/confirm"
+    },
+    {
+      "group": 22,
+      "method": "GET",
+      "path": "/api/messages"
+    },
+    {
+      "group": 22,
+      "method": "POST",
+      "path": "/api/messages/{id}/read"
+    },
+    {
+      "group": 23,
+      "method": "POST",
+      "path": "/api/rider/apply"
+    },
+    {
+      "group": 24,
+      "method": "PUT",
+      "path": "/api/admin/rider/{id}/review"
+    },
+    {
+      "group": 25,
+      "method": "POST",
+      "path": "/api/shift"
+    },
+    {
+      "group": 26,
+      "method": "GET",
+      "path": "/api/rider/today"
+    },
+    {
+      "group": 27,
+      "method": "GET",
+      "path": "/api/rider/workdays"
+    },
+    {
+      "group": 28,
+      "method": "GET",
+      "path": "/api/settlement/{month}"
+    }
+  ],
+  "backendRoutes": [
+    {
+      "method": "GET",
+      "path": "/api/batch"
+    },
+    {
+      "method": "GET",
+      "path": "/api/batch/{id}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/api/parcel/code"
+    },
+    {
+      "method": "GET",
+      "path": "/api/parcel/overdue"
+    },
+    {
+      "method": "GET",
+      "path": "/api/rider/today"
+    },
+    {
+      "method": "GET",
+      "path": "/api/rider/workdays"
+    },
+    {
+      "method": "GET",
+      "path": "/api/settlement/{month}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/settlement/mine"
+    },
+    {
+      "method": "GET",
+      "path": "/api/task/dispatched"
+    },
+    {
+      "method": "GET",
+      "path": "/api/task/mine"
+    },
+    {
+      "method": "GET",
+      "path": "/api/user/address"
+    },
+    {
+      "method": "GET",
+      "path": "/api/user/profile"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register"
+    },
+    {
+      "method": "POST",
+      "path": "/api/batch/run"
+    },
+    {
+      "method": "POST",
+      "path": "/api/billing/quote"
+    },
+    {
+      "method": "POST",
+      "path": "/api/messages/{id}/read"
+    },
+    {
+      "method": "POST",
+      "path": "/api/parcel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/parcel/{id}/return"
+    },
+    {
+      "method": "POST",
+      "path": "/api/parcel/{id}/shelf"
+    },
+    {
+      "method": "POST",
+      "path": "/api/parcel/import"
+    },
+    {
+      "method": "POST",
+      "path": "/api/parcel/pickup"
+    },
+    {
+      "method": "POST",
+      "path": "/api/rider/apply"
+    },
+    {
+      "method": "POST",
+      "path": "/api/settlement/{id}/confirm"
+    },
+    {
+      "method": "POST",
+      "path": "/api/shift"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task/{id}/ack"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task/{id}/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task/{id}/confirm"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task/{id}/delivered"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task/{id}/reassign"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task/{id}/reject"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task/{id}/start"
+    },
+    {
+      "method": "POST",
+      "path": "/api/task/batch/run"
+    },
+    {
+      "method": "POST",
+      "path": "/api/user/address"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/rider/{id}/review"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/users/{id}/role"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/user/address/{id}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/user/profile"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/user/address/{id}"
+    }
+  ]
+}

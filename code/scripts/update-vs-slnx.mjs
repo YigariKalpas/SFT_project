@@ -44,6 +44,7 @@ function classify(p) {
   if (p === 'DiDian.slnx') return null;
   if (p.startsWith('docs/dashboard/')) return '看板';
   if (p.startsWith('docs/records/')) return '文档/记录';
+  if (p.startsWith('docs/api/')) return '文档/记录';
   if (p.startsWith('docs/archive/')) return '文档/归档';
   if (p.startsWith('docs/ui/') || p.startsWith('docs/export/') || p.startsWith('docs/图片/')) return '文档/界面与导出';
   if (p.startsWith('docs/')) {

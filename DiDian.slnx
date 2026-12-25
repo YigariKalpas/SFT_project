@@ -36,6 +36,8 @@
     <File Path="docs/records/口径冻结决议-2026-12-20.md" />
     <File Path="docs/records/口径冻结前最终核对-2026-12-20.md" />
     <File Path="docs/records/2026-12-25-口径冻结收口记录.md" />
+    <File Path="docs/api/README.md" />
+    <File Path="docs/api/frontend-api-snapshot.json" />
   </Folder>
   <Folder Name="/文档/归档/">
     <File Path="docs/archive/README.md" />
@@ -215,7 +217,16 @@
   </Folder>
   <Folder Name="/脚本与工具/">
     <File Path="code/dashboard/template.html" />
+    <File Path="code/scripts/check-api-doc.ps1" />
+    <File Path="code/scripts/check-docs.ps1" />
     <File Path="code/scripts/check-env.ps1" />
+    <File Path="code/scripts/check-format.ps1" />
+    <File Path="code/scripts/check-frontend-api.ps1" />
+    <File Path="code/scripts/ci/api-contract.mjs" />
+    <File Path="code/scripts/ci/check-api-doc.mjs" />
+    <File Path="code/scripts/ci/check-docs.mjs" />
+    <File Path="code/scripts/ci/check-format.mjs" />
+    <File Path="code/scripts/ci/check-frontend-api.mjs" />
     <File Path="code/scripts/dashboard.mjs" />
     <File Path="code/scripts/dashboard.ps1" />
     <File Path="code/scripts/mvn.ps1" />
