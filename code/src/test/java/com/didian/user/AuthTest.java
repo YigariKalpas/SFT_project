@@ -17,9 +17,11 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -140,17 +142,33 @@ class AuthTest {
         seedToken("student1");
     }
 
+    private static final class MutableClock extends Clock {
+        private long millis;
+
+        MutableClock(long millis) { this.millis = millis; }
+
+        void setMillis(long millis) { this.millis = millis; }
+
+        @Override public ZoneId getZone() { return ZoneOffset.UTC; }
+
+        @Override public Clock withZone(ZoneId zone) { return this; }
+
+        @Override public Instant instant() { return Instant.ofEpochMilli(millis); }
+
+        @Override public long millis() { return millis; }
+    }
+
     @Test
     void expirationAndSuccessfulLoginResetFailures() {
-        Clock clock = mock(Clock.class);
+        MutableClock clock = new MutableClock(0L);
         LoginAttempts attempts = new LoginAttempts(clock);
         for (int i = 0; i < 4; i++) attempts.record(1, false);
         attempts.record(1, true);
         for (int i = 0; i < 4; i++) attempts.record(1, false);
         assertThrows(LoginAttempts.Locked.class, () -> attempts.record(1, false));
-        when(clock.millis()).thenReturn(599_999L);
+        clock.setMillis(599_999L);
         assertEquals(1, assertThrows(LoginAttempts.Locked.class, () -> attempts.check(1)).seconds);
-        when(clock.millis()).thenReturn(600_000L);
+        clock.setMillis(600_000L);
         attempts.check(1);
         attempts.record(1, false);
     }
