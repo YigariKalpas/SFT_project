@@ -1567,6 +1567,11 @@
 - `node code/scripts/ci/check-frontend-api.mjs --check`：main 无前端时快照 PASS；在临时 worktree `origin/feat/I-14-pages @ 2b1157d` 上验证 11 个前端 HTTP 调用 11/11 命中快照，`npm ci` + `npm run build` 成功；
 - `code/scripts/mvn.ps1 test`：17/17，BUILD SUCCESS（未改 Java 代码）。
 
+**CI 运行验证**：
+
+- GitHub Actions 运行 `51754520764`（`main @ b6014c3`）**success**：`CI · Format & structure`、`CI · Content & API contract`、`CI · Frontend snapshot & build`、`CI · Maven test (H2)`、`CI · Build artifacts` 全部 success，`CD · Release artifacts (tag v*)` 非 tag 条件 skipped；
+- 规则集 `29889398` 的 `required_status_checks` 已核对为上述 4 个 CI context（integration_id=15368）；运行链接：<https://github.com/YigariKalpas/SFT_project/actions/runs/51754520764>。
+
 **回退点**：还原 `.github/workflows/ci-cd.yml` 为 CN-039 版本，删除新增 CI 脚本/包装/快照与 `docs/api/`，并还原规则集 29889398 的 required_status_checks；不影响业务代码与冻结口径。
 
 
