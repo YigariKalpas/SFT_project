@@ -13,11 +13,11 @@
 | 详细设计 | ✅ 完成（4.1–4.4 类设计 + §5 实现细节） | 04 |
 | 测试规约 | ✅ 完成（43 条 TC，未落 JUnit） | 05 |
 | 实施计划与远端 | ✅ 完成（4 人 A/B/C/D；48 条 Issue 已按 W1–W4 调整并同步 GitHub；**DDL 2027-01-08**） | 06、07、`08`、`issues.csv` |
-| 环境与骨架 | ✅ I-00 完成 + 第二轮复核：H2/MySQL 8 + 脚本 + **12 tests** + 28 组接口骨架 | `code/`、`scripts/` |
+| 环境与骨架 | ✅ I-00 完成 + 第二轮复核：H2/MySQL 8 + 脚本 + 28 组接口骨架；当前 **17 tests**（CN-041 新增 ConfigValidatorTest 5 项） | `code/`、`scripts/` |
 | 界面设计 | ✅ 完成：09 规约 + 可点击原型 + 21 张截图 + docx/pdf 导出 | `09`、`docs/ui/`、`docs/图片/ui/`、`docs/export/` |
 | 进度分析 | ✅ 完成：10 骨架进度与课程结构分析（2026-12-15 基线） | `10` |
 | 启动与口径冻结 | 🟡 I-06 已关闭（#41）；I-07/I-08（#42/#43）B/C 已确认冻结、D 未确认，Issue 仍 open 待 A 收口；I-05/I-63/I-65/I-67 → P0；I-63~I-67 待 W2–W3 落地；飞书简稿见 11 | `06` §2.5/§2.6、`12`、`11` |
-| 编码与单测 | 🟡 本机 `main` 骨架 + A 端基础改动（74 Java 文件、main 实测 12/12）；C 的 5 个 PR 分支已 fetch 未合并；Service 业务实现/前端工程待补 | 代码、`records/2026-12-23-提交梳理与本机代码现状.md` |
+| 编码与单测 | 🟡 本机 `main` 骨架 + A 端基础改动（75 个主 Java 文件、5 个测试类、main 实测 17/17）；C 的 5 个 PR 分支已 fetch 未合并；Service 业务实现/前端工程待补 | 代码、`records/2026-12-23-提交梳理与本机代码现状.md` |
 | 集成/系统测试 | ⬜ 未开始 | 05 的 43 TC 未落地 |
 | 部署与演示 | ⬜ 未开始 | — |
 
@@ -49,7 +49,7 @@
 ## 4 环境与接口基线
 
 - 本机：Temurin JDK 24（`JAVA_HOME` 已固化）、Maven 3.9.15、**MySQL 8.4.9**（`root/root`，库 `didian`，无 Windows 服务需 `scripts/mysql-start.ps1` 启动）、Node 24、Git 2.52；用户 `PATH` 已前置 MySQL/Maven/JDK 的 bin；
-- 运行：`scripts/check-env.ps1`（环境）、`scripts/mvn.ps1 test`（**12 条测试**，可在任意目录执行）、`scripts/smoke.ps1`（H2 冒烟 6 项）、`scripts/smoke.ps1 -Profile mysql`（MySQL 冒烟）、`scripts/mysql-init.ps1 [-Reset]`（建库 + 双种子）；
+- 运行：`scripts/check-env.ps1`（环境）、`scripts/mvn.ps1 test`（**17 条测试**，可在任意目录执行）、`scripts/smoke.ps1`（H2 冒烟 6 项）、`scripts/smoke.ps1 -Profile mysql`（MySQL 冒烟）、`scripts/mysql-init.ps1 [-Reset]`（建库 + 双种子）；
 - 数据库：开发自查可用 H2（`h2` profile，内存库 + `data-h2.sql`）或本机 MySQL 8（默认 profile，`schema.sql` + `data-mysql.sql`）；两模式冒烟均 PASS；
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456`；`password_hash` 已为 bcrypt 哈希（CN-031），但本机 `main` 登录仍未实现（`AuthService` 为 `TODO(I-10)`）；
@@ -74,6 +74,7 @@
 - **概要设计图表优化（CN-038，2026-12-23）**：`docs/03` 架构图细分为 2.1.1 总体分层、2.1.2 模块依赖与跨模块接口、2.1.3 部署与外部接口视图，补图中元素/节点说明；2.2.1–2.2.5 补 user/task/station/billing/notify+common 设计类图与元素说明；保留用户对 `03`（修订历史、参考条目、关键取舍标题）与 `04`（修订日期）的未提交修改；未改变任何接口、字段、状态、表或约束口径。
 - **CI/CD 基础流水线（CN-039，2026-12-24）**：新增 `.github/workflows/ci-cd.yml`，推送/PR 自动执行 JDK 17 Maven test（H2）并上传 Surefire 报告；`main` 推送构建并上传 jar artifact；`v*` tag 发布 GitHub Release；支持手动触发；首次运行 `main @ 9316ce0` 成功（run #1：CI success / CD package success / tag release skipped）。
 - **解决方案前后端分层归档（CN-040，2026-12-25）**：`DiDian.slnx` 逻辑文件夹拆为后端（user/task/station/billing/notify 按 Controller/Service/Mapper/Entity/DTO-VO/Test 分层；common/config/启动入口/测试基线/资源/构建）与前端（入口/路由/状态/接口/视图/组件/样式/静态资源/文档与截图，合入前端后生成）；生成器与 docs/16 同步；未改业务代码/接口约束/口径/架构；最终回测 `mvn test` 12/12、H2 冒烟 PASS，无需回退。
+- **A 端任务推进（CN-041，2026-12-25）**：新增 `ConfigValidator` 对 `didian.*` 业务参数做启动期 fail-fast 校验及 5 项测试（`mvn.ps1 test` 17/17）；main/develop 规则集增加 `CI · Maven test (H2)` required status check；本机 MySQL 8.4 启动并 `mysql-init.ps1 -Reset`（14 表/6 账号/2 驿站/5 包裹/5 档价）+ `smoke.ps1 -Profile mysql -NoBuild` PASS；未改接口路径/字段/错误码/表结构/冻结口径。
 
 ## 5 待办（按优先级）
 

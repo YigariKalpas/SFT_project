@@ -186,9 +186,11 @@
   </Folder>
   <Folder Name="/后端/config/">
     <File Path="code/src/main/java/com/didian/config/AuthInterceptor.java" />
+    <File Path="code/src/main/java/com/didian/config/ConfigValidator.java" />
     <File Path="code/src/main/java/com/didian/config/JwtUtil.java" />
     <File Path="code/src/main/java/com/didian/config/ScheduleTasks.java" />
     <File Path="code/src/main/java/com/didian/config/WebConfig.java" />
+    <File Path="code/src/test/java/com/didian/config/ConfigValidatorTest.java" />
   </Folder>
   <Folder Name="/后端/启动入口/">
     <File Path="code/src/main/java/com/didian/DidianApplication.java" />

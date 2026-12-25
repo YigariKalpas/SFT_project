@@ -376,7 +376,7 @@ I-50 依赖 I-10~I-45 全部完成（W3 末 → W4 集成测试）
 | `feature/*` | 禁止删除引用、禁止非快进 push；`enforcement=active`，包含 `refs/heads/feature/*` | Repository ruleset「feature 分区分支保护」 |
 
 - 仓库设置：`delete_branch_on_merge=true`（PR 合并后自动删除头分支）；
-- **`required_status_checks`**：待 I-05（CI：`mvn test`）落地后，在 classic branch protection 与 ruleset「main/develop 分支保护」中同步追加「`mvn test` 必过」；当前两处均未启用；
+- **`required_status_checks`**：已通过 repository ruleset `29889398` 启用 `CI · Maven test (H2)`（integration_id 15368，CN-041）；classic branch protection 不重复配置，以 ruleset 为准；
 - **绕过规则**：仅 owner（YigariKalpas，仓库 admin）作为应急通道：classic protection 为 `enforce_admins=false`，ruleset 的 bypass_actors 为 RepositoryRole admin（actor_id 5，bypass_mode=always）；事后必须在 Issue/CN 中补记；普通 collaborator（写权限）对 `main`/`develop` 的直推会被 GitHub 拒绝。任务分支（`feat/I-xx-…` 等）可自由 push，合并后自动删除。
 - **规则叠加**：`main`/`develop` 同时受 classic branch protection 与 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」约束；`feature/*` 由「feature 分区分支保护」ruleset 约束；`delete_branch_on_merge=true`。
 - 推荐 PR 流程：`feature/<area>` 切 `feat/I-xx-…` → 开发并 `scripts/mvn.ps1 test` → PR（模板 `.github/PULL_REQUEST_TEMPLATE.md`：关联 Issue、改动、验证方式、DoD 检查）→ 合入 `feature/<area>` 或 `develop` → 里程碑时 `develop` → PR → `main`（1 人评审）。PR 必填要素见 `15 §2.3`，模板已同步 `.github/PULL_REQUEST_TEMPLATE.md`。

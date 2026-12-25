@@ -1481,6 +1481,31 @@
 **回退点**：如需回退，`git revert` 本 CN 对应提交即可；不涉及业务代码、接口或数据。
 
 
+### CN-041 · 2026-12-25 A 端任务推进：I-01 验证、I-03 配置校验、I-05 CI 必需检查
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-041 |
+| 日期 | 2026-12-25 |
+| 提出人 | 项目组（A 端） |
+| 类型 | 基础设施/配置校验（不改变接口与口径） |
+| 状态 | 已实施 |
+
+**变更内容**：
+
+1. **I-03 配置项 fail-fast 校验**：新增 `code/src/main/java/com/didian/config/ConfigValidator.java`，启动期校验 `didian.dispatch.*`、`effective-day.*`、`pay.*`、`pickup-code.*`、`overdue.*` 的取值；非法配置立即抛出 `IllegalArgumentException`，合法配置仍由现有 `@Value` 注入，无需改代码。新增 `ConfigValidatorTest`（5 项），本机 `mvn.ps1 test` **17/17** 通过；
+2. **I-05 CI required check**：在 main/develop 规则集 `29889398` 中增加 `required_status_checks`，context=`CI · Maven test (H2)`、integration_id=15368；同步更新 `docs/06 §8.2` 的启用状态；
+3. **I-01 MySQL 验证**：启动本机 MySQL 8.4，执行 `mysql-init.ps1 -Reset` 重建 `didian`（14 张表、6 账号、2 驿站、5 包裹、5 档价）；`smoke.ps1 -Profile mysql -NoBuild` **SELF-CHECK: PASS**；
+4. 同步 README/STATUS/CHANGELOG 与 `DiDian.slnx`（含新增 ConfigValidator/测试文件）；未修改任何接口路径、字段、错误码、表结构或冻结口径。
+
+**验证方式**：
+- `code/scripts/mvn.ps1 test`：Tests run **17**, Failures 0, Errors 0, Skipped 0；BUILD SUCCESS；
+- `code/scripts/smoke.ps1 -Profile h2` 与 `-Profile mysql -NoBuild`：均 SELF-CHECK PASS；
+- GitHub Actions CI（`CI · Maven test (H2)`）在 main/develop 规则集中作为必需检查启用。
+
+**回退点**：撤销本提交并还原规则集 29889398 的 `required_status_checks` 规则；MySQL 种子可用 `mysql-init.ps1 -Reset` 重建。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
