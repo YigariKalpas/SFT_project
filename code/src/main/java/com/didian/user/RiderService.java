@@ -9,11 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class RiderService {
 
     private final RiderMapper m;
-    private final UserMapper users;
+    private final RoleService roles;
 
-    public RiderService(RiderMapper m, UserMapper u) {
+    public RiderService(RiderMapper m, RoleService roles) {
         this.m = m;
-        this.users = u;
+        this.roles = roles;
     }
 
     /** (23) 申请：同一用户重复申请由 insert ignore + 幂等语义兜底（PENDING 期间不重复建档）。 */
@@ -28,10 +28,10 @@ public class RiderService {
 
     /** (24) 站长单级审核：仅 PENDING 可审；驳回写 reject_reason。 */
     @Transactional
-    public void review(long id, boolean ok, String reason) {
+    public void review(long id, boolean ok, String reason, long actor) {
         int n = m.review(id, ok ? "ACTIVE" : "REJECTED", reason);
         if (n == 0) throw new BizException(ErrorCode.STATE_NOT_ALLOWED, "状态不允许或已审核");
-        // TODO(I-10): 通过后同步 user.role = RIDER 并写 status_flow
+        if (ok) roles.change(m.applicant(id), "RIDER", actor);
     }
 
     /** (25) 排班（DTO 版本，与接口层字段一致）。 */
