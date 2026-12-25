@@ -1506,6 +1506,39 @@
 **回退点**：撤销本提交并还原规则集 29889398 的 `required_status_checks` 规则；MySQL 种子可用 `mysql-init.ps1 -Reset` 重建。
 
 
+### CN-042 · 2026-12-25 口径冻结收口（I-07/I-08 关单）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-042 |
+| 日期 | 2026-12-25 |
+| 提出人 | 项目组（A 端） |
+| 类型 | 过程记录/口径冻结收口（不改接口、字段、错误码、表结构或冻结口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-07（#42 接口口径冻结）与 I-08（#43 写作口径冻结）在 CN-030/CN-033 后仍因 D 的确认滞后而保持 open；D 于 2026-12-25 已明确同意按 CN-030/CN-033 冻结，四方确认闭环，按 `docs/06` §2.6 与 `docs/15` §3.4 收口关单。
+
+**变更内容**：
+
+1. 在 #42/#43 发布收口评论（含最新 DDL 截止 2026-12-20 18:00、B/C/D 确认记录、关单原因、后续变更规则），将 #42 标签由 `状态：待评审` 调整为 `状态：已收尾`，两 Issue 均置为 `closed`（completed）；
+2. 发布收口记录 `docs/records/2026-12-25-口径冻结收口记录.md`；
+3. 同步 `README`/`STATUS` 的 Issue 计数与冻结状态（7 closed / 41 open），`DiDian.slnx` 收录收口记录，刷新 `docs/dashboard`（GitHub 实时数据 issues=48、closed=7、open=41）；
+4. D 的 12-24 旧口径措辞清单确认为非阻断文档清洁项，转入 I-63~I-67 文档校验跟踪，不新增或修改冻结口径。
+
+**验证方式**：
+
+- GitHub API 核对：Issue 总数 48 条，`#42/#43` 均为 closed/completed，标签含 `状态：已收尾`；Issue 总计 7 closed / 41 open；
+- 收口评论链接：
+  - <https://github.com/YigariKalpas/SFT_project/issues/42#issuecomment-8059910249>
+  - <https://github.com/YigariKalpas/SFT_project/issues/43#issuecomment-8059910789>
+  - DDL/确认补充：<https://github.com/YigariKalpas/SFT_project/issues/42#issuecomment-8059930836>、<https://github.com/YigariKalpas/SFT_project/issues/43#issuecomment-8059931412>
+- 未修改任何接口路径、字段、错误码、表结构、状态机或冻结文档。
+
+**不做的事**：不修改 `docs/01`–`09` 冻结口径；不代替 PR 评审/合并；不处理无关 Issue；不新增接口。
+
+**回退点**：如需回退，重开 #42/#43、恢复 #42 原 `状态：待评审` 标签并撤销本记录即可；业务代码与冻结基线不受影响。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 

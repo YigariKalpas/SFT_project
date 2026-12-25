@@ -1,6 +1,6 @@
 # 项目状态（快照）
 
-> 快照时间：2026-12-23 · 阶段：**实施开始**（口径冻结完成；**I-00 环境与复核完成**，**接口骨架已搭建**；本机 `main` 仍为骨架 + A 端基础改动，C 的 5 个 PR 分支未合并，业务实现与前端待补）
+> 快照时间：2026-12-25 · 阶段：**实施开始**（I-07/I-08 冻结收口完成；**I-00 环境与复核完成**，**接口骨架已搭建**；本机 `main` 仍为骨架 + A 端基础改动，C 的 5 个 PR 分支未合并，业务实现与前端待补）
 > 本文随提交入库，用于说明「当前在哪个阶段、剩什么、谁要补什么」。
 
 ## 1 所处阶段
@@ -16,7 +16,7 @@
 | 环境与骨架 | ✅ I-00 完成 + 第二轮复核：H2/MySQL 8 + 脚本 + 28 组接口骨架；当前 **17 tests**（CN-041 新增 ConfigValidatorTest 5 项） | `code/`、`scripts/` |
 | 界面设计 | ✅ 完成：09 规约 + 可点击原型 + 21 张截图 + docx/pdf 导出 | `09`、`docs/ui/`、`docs/图片/ui/`、`docs/export/` |
 | 进度分析 | ✅ 完成：10 骨架进度与课程结构分析（2026-12-15 基线） | `10` |
-| 启动与口径冻结 | 🟡 I-06 已关闭（#41）；I-07/I-08（#42/#43）B/C 已确认冻结、D 未确认，Issue 仍 open 待 A 收口；I-05/I-63/I-65/I-67 → P0；I-63~I-67 待 W2–W3 落地；飞书简稿见 11 | `06` §2.5/§2.6、`12`、`11` |
+| 启动与口径冻结 | ✅ I-06（#41）、I-07/I-08（#42/#43）均已关闭；B/C 2026-12-20、D 2026-12-25 确认，A 按 CN-042 收口冻结（最新 DDL 2026-12-20 18:00）；I-05/I-63/I-65/I-67 → P0；I-63~I-67 待 W2–W3 落地；飞书简稿见 11 | `06` §2.5/§2.6、`12`、`11`、`records/2026-12-25-口径冻结收口记录.md` |
 | 编码与单测 | 🟡 本机 `main` 骨架 + A 端基础改动（75 个主 Java 文件、5 个测试类、main 实测 17/17）；C 的 5 个 PR 分支已 fetch 未合并；Service 业务实现/前端工程待补 | 代码、`records/2026-12-23-提交梳理与本机代码现状.md` |
 | 集成/系统测试 | ⬜ 未开始 | 05 的 43 TC 未落地 |
 | 部署与演示 | ⬜ 未开始 | — |
@@ -54,7 +54,7 @@
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456`；`password_hash` 已为 bcrypt 哈希（CN-031），但本机 `main` 登录仍未实现（`AuthService` 为 `TODO(I-10)`）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
-- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（2 关闭 / 46 open；I-07/I-08 已冻结待 A 收口；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）（I-00 #1、I-06 #41 已关闭；I-07/I-08 #42/#43 待 A 收口，其余 open）；规则与编号对照见 `docs/06` §8、`README` §7；
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（**7 关闭 / 41 open**；#1、#2、#4、#6、#41、#42、#43 已关闭；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）；规则与编号对照见 `docs/06` §8、`README` §7；
 - **计划（CN-018/CN-022）**：团队 4 人 **A/B/C/D**（A 23.5 / B 20 / C 16 / D 18.5 人日，合计 78.0；48 条 Issue）；周期 **W1–W4（2026-12-15 → 2027-01-08）**；里程碑 M4 W1、M5 W2–W3 初、M6 W3、M7 W4 前半、M8 01-07~01-08；裁剪清单见 `06` §5.3；
 - **启动与口径冻结（CN-020，2026-12-18）**：I-06~I-08 启动/口径冻结（A，W1）；四人分工界限见 `06` §2.5；**统一基本口径冻结 DDL：2026-12-18 24:00**（B/C/D 20:00 前确认；CN-026 提前；CN-027 将 I-07/I-08 重新打开待冻结）；飞书简稿见 `11`；
 - **回退强制分配与文档强化（CN-022，2026-12-18）**：**不强制 assign**（已清除全部 assignee；Issue 以主责代号 A/B/C/D 标注，成员认领后自行 assign 自己）；新增 I-63~I-67 文档校验与过程管理控制任务（A，W2–W3，3.5 d）；管理控制机制与模板见 `12-过程管理与质量控制.md`；
@@ -75,6 +75,7 @@
 - **CI/CD 基础流水线（CN-039，2026-12-24）**：新增 `.github/workflows/ci-cd.yml`，推送/PR 自动执行 JDK 17 Maven test（H2）并上传 Surefire 报告；`main` 推送构建并上传 jar artifact；`v*` tag 发布 GitHub Release；支持手动触发；首次运行 `main @ 9316ce0` 成功（run #1：CI success / CD package success / tag release skipped）。
 - **解决方案前后端分层归档（CN-040，2026-12-25）**：`DiDian.slnx` 逻辑文件夹拆为后端（user/task/station/billing/notify 按 Controller/Service/Mapper/Entity/DTO-VO/Test 分层；common/config/启动入口/测试基线/资源/构建）与前端（入口/路由/状态/接口/视图/组件/样式/静态资源/文档与截图，合入前端后生成）；生成器与 docs/16 同步；未改业务代码/接口约束/口径/架构；最终回测 `mvn test` 12/12、H2 冒烟 PASS，无需回退。
 - **A 端任务推进（CN-041，2026-12-25）**：新增 `ConfigValidator` 对 `didian.*` 业务参数做启动期 fail-fast 校验及 5 项测试（`mvn.ps1 test` 17/17）；main/develop 规则集增加 `CI · Maven test (H2)` required status check；本机 MySQL 8.4 启动并 `mysql-init.ps1 -Reset`（14 表/6 账号/2 驿站/5 包裹/5 档价）+ `smoke.ps1 -Profile mysql -NoBuild` PASS；未改接口路径/字段/错误码/表结构/冻结口径。
+- **口径冻结收口（CN-042，2026-12-25）**：B/C 2026-12-20、D 2026-12-25 确认冻结；#42 标签 `状态：待评审` → `状态：已收尾`，#42/#43 均 closed（completed）；发布 `docs/records/2026-12-25-口径冻结收口记录.md`；Issue 状态更新为 7 closed / 41 open；D 12-24 旧口径措辞清单作为非阻断文档清洁项转入 I-63~I-67；未改接口、字段、错误码、表结构或冻结口径。
 
 ## 5 待办（按优先级）
 
