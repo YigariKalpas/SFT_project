@@ -78,6 +78,7 @@
 - **口径冻结收口（CN-042，2026-12-25）**：B/C 2026-12-20、D 2026-12-25 确认冻结；#42 标签 `状态：待评审` → `状态：已收尾`，#42/#43 均 closed（completed）；发布 `docs/records/2026-12-25-口径冻结收口记录.md`；Issue 状态更新为 7 closed / 41 open；D 12-24 旧口径措辞清单作为非阻断文档清洁项转入 I-63~I-67；未改接口、字段、错误码、表结构或冻结口径。
 - **完整 CI/CD 质量产线（CN-043，2026-12-25）**：`.github/workflows/ci-cd.yml` 拆分为格式与结构、内容与接口契约、前端接口快照/构建、Maven H2 测试、构建产物、tag Release 作业；新增 `code/scripts/ci/` 校验脚本与 PowerShell 包装、`docs/api/frontend-api-snapshot.json`（28 组/44 归一化契约路由/41 后端路由）；构建产物含 Surefire、前端 dist tgz、jar + sha256，并在 tag 发布；main/develop 规则集登记 4 个 CI required context。
 - **用户/测试口径澄清（CN-044，2026-12-27）**：确认口令 6–64 Unicode 字符且 UTF-8 ≤72 字节（超出 1101）；接口 (24) 通过 `RIDER` / 驳回 `STUDENT`；成功登录同事务写 `status_flow`（`biz_type=USER`、`biz_id/operator=userId`、`to_status=LOGIN_SUCCESS`，失败返回 5000 不签发 Token）；RIDER→STUDENT 在途检查维持；TC-B-07 按 CN-030 F-14 顺延，本期有效 TC 42 条；PR #50 P0 修复 `bc5b19c` 复跑 33/33 通过，C 第 3–5 项待推送。
+- **文档校验补齐与旧计价措辞清洁（CN-045，2026-12-27）**：`check-docs.mjs` 增加必需词/旧词黑名单上下文校验、I-xx `docs/06 §4` 与 `issues.csv` 双源一致性、旧追溯标记禁止；`docs/01` 第 98 行、`docs/02` 第 507 行旧计价措辞改为五档固定价/计价规则；I-63（#44）补齐验收，CI 内容作业复验通过。
 
 ## 5 待办（按优先级）
 
