@@ -54,7 +54,7 @@
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456`；`password_hash` 已为 bcrypt 哈希（CN-031），但本机 `main` 登录仍未实现（`AuthService` 为 `TODO(I-10)`）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
-- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（**7 关闭 / 41 open**；#1、#2、#4、#6、#41、#42、#43 已关闭；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）；规则与编号对照见 `docs/06` §8、`README` §7；
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（**9 关闭 / 39 open**；#1、#2、#4、#6、#41、#42、#43、#44、#48 已关闭；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）；规则与编号对照见 `docs/06` §8、`README` §7；
 - **计划（CN-018/CN-022）**：团队 4 人 **A/B/C/D**（A 23.5 / B 20 / C 16 / D 18.5 人日，合计 78.0；48 条 Issue）；周期 **W1–W4（2026-12-15 → 2027-01-08）**；里程碑 M4 W1、M5 W2–W3 初、M6 W3、M7 W4 前半、M8 01-07~01-08；裁剪清单见 `06` §5.3；
 - **启动与口径冻结（CN-020，2026-12-18）**：I-06~I-08 启动/口径冻结（A，W1）；四人分工界限见 `06` §2.5；**统一基本口径冻结 DDL：2026-12-18 24:00**（B/C/D 20:00 前确认；CN-026 提前；CN-027 将 I-07/I-08 重新打开待冻结）；飞书简稿见 `11`；
 - **回退强制分配与文档强化（CN-022，2026-12-18）**：**不强制 assign**（已清除全部 assignee；Issue 以主责代号 A/B/C/D 标注，成员认领后自行 assign 自己）；新增 I-63~I-67 文档校验与过程管理控制任务（A，W2–W3，3.5 d）；管理控制机制与模板见 `12-过程管理与质量控制.md`；
