@@ -124,6 +124,7 @@ java -jar code/target/didian-0.1.0.jar
 | `ci/check-docs.mjs`（`check-docs.ps1`） | 内容：01–12 必需章节、相对链接/图片、CN/TC 编号唯一、`issues.csv` 完整性 |
 | `ci/check-api-doc.mjs`（`check-api-doc.ps1`） | 接口文档：`docs/08 §7` ↔ Controller 路由 ↔ `docs/03 §2.3` 请求路径 |
 | `ci/check-frontend-api.mjs`（`check-frontend-api.ps1`） | 前端接口快照：校验 `docs/api/frontend-api-snapshot.json`，并在 `code/frontend` 存在时校验前端 HTTP 调用命中契约 |
+| `metrics.mjs`（`metrics.ps1`） | I-65 过程度量：Issue 状态/按人分布、TODO(I-xx)、自动化测试、TC 覆盖、周工作量；`--write` 回填 `docs/STATUS.md` 度量段 |
 
 > **协作看板（A 端）**：执行 `powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/dashboard.ps1` 刷新 `docs/dashboard/index.html`；协作者按 `docs/15` 维护 `状态：推进中/待评审/已收尾` 与 `blocked` 标签即可在看板自动归类。
 
@@ -211,7 +212,7 @@ SFT_project/
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
-│  ├─ CHANGELOG.md                （CN-001..CN-045）
+│  ├─ CHANGELOG.md                （CN-001..CN-046）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 ├─ .github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml ← Issue 表单（15 §3.1/§3.5/§3.2）
@@ -295,7 +296,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
 | `docs/dashboard/index.html` | **A 端协作看板**：Issue 看板（待开始/推进中/待评审/阻塞/已完成）、筛选、里程碑/成员负载、逾期与冻结口径入口；数据由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 生成（CN-032） |
-| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-045）/ 阶段快照 |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-046）/ 阶段快照（含 I-65 自动生成的度量段） |
 | `docs/api/README.md` / `docs/api/frontend-api-snapshot.json` | **前端接口快照**：`docs/08 §7` 契约 + Controller 路由快照；校验前端 HTTP 调用是否命中（CN-043） |
 | `docs/records/口径冻结决议-2026-12-20.md` | 统一基本口径冻结决议（全员反馈汇总 + A 裁决；CN-030，拟 2026-12-20 18:00 生效） |
 | `docs/records/口径冻结前最终核对-2026-12-20.md` | **冻结前最终核对报告**：28 组接口、UC 设计、文档回写与冲突清零结果；采用“Issue 四人设计裁决优先于既有文档冲突”的核对口径（CN-033） |

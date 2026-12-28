@@ -229,6 +229,8 @@
     <File Path="code/scripts/ci/check-frontend-api.mjs" />
     <File Path="code/scripts/dashboard.mjs" />
     <File Path="code/scripts/dashboard.ps1" />
+    <File Path="code/scripts/metrics.mjs" />
+    <File Path="code/scripts/metrics.ps1" />
     <File Path="code/scripts/mvn.ps1" />
     <File Path="code/scripts/mysql-init.ps1" />
     <File Path="code/scripts/mysql-start.ps1" />

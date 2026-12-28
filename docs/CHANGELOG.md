@@ -1641,6 +1641,40 @@
 **回退点**：恢复 `check-docs.mjs` 与 `docs/01` 第 98 行、`docs/02` 第 507 行及本 CN；不影响业务代码与冻结接口边界。
 
 
+### CN-046 · 2026-12-28 过程度量脚本 metrics（I-65）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-046 |
+| 日期 | 2026-12-28 |
+| 提出人 | 项目组（A 端，I-65） |
+| 类型 | 过程度量工具（只读统计；不改业务代码/接口/口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-65 要求提供可独立运行的度量脚本，统计 Issue 状态/按人分布、TODO(I-xx)、自动化测试数、TC 覆盖与周工作量，并回填 `STATUS.md` 度量段；此前这些数字散落在多个报告里，缺少单一可复跑口径。
+
+**变更内容**：
+
+1. 新增 `code/scripts/metrics.mjs` 与等价 PowerShell 包装 `code/scripts/metrics.ps1`：
+   - Issue 状态与按人分布：读取 `docs/issues.csv` + `docs/dashboard/data.json`（state/labels），统计 open/closed、blocked、状态标签、按 A/B/C/D 的 open/closed 与剩余人日；
+   - 周工作量：按 due 归 W1–W4/未排期，输出 open 剩余 / 计划总人日；
+   - TODO(I-xx)：仅扫描 `code/src/main`，按 Issue 汇总出现次数；
+   - 自动化测试：优先读取 `code/target/surefire-reports/TEST-*.xml`，无报告时回退测试源码注解并标注来源；
+   - TC 覆盖：优先读取 `qa/TC-覆盖映射-2026-12-24.csv`；未合入时使用 CN-044 后的有效 42 条基线（B-07 延期单列）并标注来源；
+   - 文档校验状态：调用 `check-docs.mjs` / `check-api-doc.mjs`；
+   - 输出 Markdown 片段；`--write` 回填 `docs/STATUS.md` 的 `<!-- METRICS:START --> ... <!-- METRICS:END -->` 段（首次无段时追加 `## 7 度量快照（I-65 自动生成）`）。
+2. 在 `docs/STATUS.md` 回填 2026-12-28 度量快照；README 脚本表、目录树、CN 范围与 `DiDian.slnx` 同步；`docs/12` 已有 `metrics.ps1` 引用无需改口径。
+
+**验证方式**：
+
+- `node code/scripts/metrics.mjs`：输出 48 Issue（9 closed / 39 open）、blocked 2、测试 17、TODO(I-xx) 26、TC 有效 42（完整 0 / 部分 4 / 未覆盖 38 / 延期 1）、check-docs/check-api-doc PASS；
+- `node code/scripts/metrics.mjs --write`：成功回填 STATUS §7 并保持 Markdown 结构；
+- `node code/scripts/ci/check-format.mjs`、`check-docs.mjs`、`check-api-doc.mjs`、`check-frontend-api.mjs`：PASS；
+- `code/scripts/metrics.ps1` 经 PowerShell 执行输出同上。
+
+**回退点**：删除 `metrics.mjs`/`metrics.ps1`、还原 README/STATUS/DiDian.slnx 与本 CN；不影响任何业务代码或冻结口径。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 

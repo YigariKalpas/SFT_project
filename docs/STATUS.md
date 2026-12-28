@@ -79,6 +79,7 @@
 - **完整 CI/CD 质量产线（CN-043，2026-12-25）**：`.github/workflows/ci-cd.yml` 拆分为格式与结构、内容与接口契约、前端接口快照/构建、Maven H2 测试、构建产物、tag Release 作业；新增 `code/scripts/ci/` 校验脚本与 PowerShell 包装、`docs/api/frontend-api-snapshot.json`（28 组/44 归一化契约路由/41 后端路由）；构建产物含 Surefire、前端 dist tgz、jar + sha256，并在 tag 发布；main/develop 规则集登记 4 个 CI required context。
 - **用户/测试口径澄清（CN-044，2026-12-27）**：确认口令 6–64 Unicode 字符且 UTF-8 ≤72 字节（超出 1101）；接口 (24) 通过 `RIDER` / 驳回 `STUDENT`；成功登录同事务写 `status_flow`（`biz_type=USER`、`biz_id/operator=userId`、`to_status=LOGIN_SUCCESS`，失败返回 5000 不签发 Token）；RIDER→STUDENT 在途检查维持；TC-B-07 按 CN-030 F-14 顺延，本期有效 TC 42 条；PR #50 P0 修复 `bc5b19c` 复跑 33/33 通过，C 第 3–5 项待推送。
 - **文档校验补齐与旧计价措辞清洁（CN-045，2026-12-27）**：`check-docs.mjs` 增加必需词/旧词黑名单上下文校验、I-xx `docs/06 §4` 与 `issues.csv` 双源一致性、旧追溯标记禁止；`docs/01` 第 98 行、`docs/02` 第 507 行旧计价措辞改为五档固定价/计价规则；I-63（#44）补齐验收，CI 内容作业复验通过。
+- **过程度量脚本（CN-046，2026-12-28）**：新增 `metrics.mjs`/`metrics.ps1`，统计 Issue 状态/按人分布、TODO(I-xx)、Surefire 测试数、TC 覆盖、周工作量与文档校验状态；`--write` 回填本文件 §7 度量快照（48 Issue、9 closed/39 open、TODO 26、测试 17、有效 TC 42/完整 0/部分 4/未覆盖 38/延期 1）。
 
 ## 5 待办（按优先级）
 
@@ -97,3 +98,19 @@
 | 真实调研数据 | 01 §3 目前为模拟值 |
 | B-02「统计遗漏复核」是否独立用例 | 决定 01 是否需解冻一次 |
 | 团队分工 / 课程规范 / 封面要素 | 定稿与提交格式、GitHub Issue 分配 |
+
+## 7 度量快照（I-65 自动生成）
+
+> 由 `code/scripts/metrics.mjs --write` 生成；每周五演示前更新。
+
+<!-- METRICS:START -->
+> 生成日期：2026-12-28；数据源：`docs/issues.csv`（48 条）+ `docs/dashboard/data.json` 快照。
+
+- **Issue**：48 条；closed 9 / open 39；open 中 `blocked` 2（I-02、I-04）；状态标签：未标注 38、推进中 1。
+- **按人（open/closed，剩余人日）**：A 10/9（16.0 d）；B 12/0（20.0 d）；C 9/0（16.0 d）；D 8/0（18.5 d）。
+- **周工作量（open 剩余 / 计划总）**：W1 5.5 / 11.0 d（open 3）；W2 16.0 / 18.0 d（open 10）；W3 32.5 / 32.5 d（open 17）；W4 16.5 / 16.5 d（open 9）；未排期 0.0 / 0.0 d（open 0）。
+- **自动化测试**：17 条（Surefire（5 个报告））。
+- **TC 覆盖**：有效 42 条；完整 0、部分 4、未覆盖 38、延期 1（来源：CN-044/D 映射基线（qa CSV 未合入 main））。
+- **TODO(I-xx)**：26 处；按 Issue：I-10×6、I-21×1、I-23×2、I-24×1、I-25×3、I-30×1、I-31×3、I-34×1、I-35×3、I-36×1、I-37×2、I-41×1、I-42×1。
+- **文档校验**：check-docs=PASS；check-api-doc=PASS。
+<!-- METRICS:END -->
