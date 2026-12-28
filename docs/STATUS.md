@@ -80,6 +80,7 @@
 - **用户/测试口径澄清（CN-044，2026-12-27）**：确认口令 6–64 Unicode 字符且 UTF-8 ≤72 字节（超出 1101）；接口 (24) 通过 `RIDER` / 驳回 `STUDENT`；成功登录同事务写 `status_flow`（`biz_type=USER`、`biz_id/operator=userId`、`to_status=LOGIN_SUCCESS`，失败返回 5000 不签发 Token）；RIDER→STUDENT 在途检查维持；TC-B-07 按 CN-030 F-14 顺延，本期有效 TC 42 条；PR #50 P0 修复 `bc5b19c` 复跑 33/33 通过，C 第 3–5 项待推送。
 - **文档校验补齐与旧计价措辞清洁（CN-045，2026-12-27）**：`check-docs.mjs` 增加必需词/旧词黑名单上下文校验、I-xx `docs/06 §4` 与 `issues.csv` 双源一致性、旧追溯标记禁止；`docs/01` 第 98 行、`docs/02` 第 507 行旧计价措辞改为五档固定价/计价规则；I-63（#44）补齐验收，CI 内容作业复验通过。
 - **过程度量脚本（CN-046，2026-12-28）**：新增 `metrics.mjs`/`metrics.ps1`，统计 Issue 状态/按人分布、TODO(I-xx)、Surefire 测试数、TC 覆盖、周工作量与文档校验状态；`--write` 回填本文件 §7 度量快照（48 Issue、9 closed/39 open、TODO 26、测试 17、有效 TC 42/完整 0/部分 4/未覆盖 38/延期 1）。
+- **W2 评审/缺陷实例（CN-047，2026-12-28）**：新增 `REV-2026-12-27-01-PR55-I14前端评审.md` 与 `DEF-台账-2026-12-27.md`；DEF-001（PR #55 真实模式资料字段不一致，待 D 修复）、DEF-002（PR #50 Clock mock，已由 `bc5b19c` 修复）；I-64（#45）实例归档完成。
 
 ## 5 待办（按优先级）
 
