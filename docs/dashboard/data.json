@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T13:57:12+08:00",
+  "generatedAt": "2026-12-28T16:27:43+08:00",
   "generatedBy": "A 端 · code/scripts/dashboard.mjs",
   "source": "docs/issues.csv + GitHub API（实时）",
   "repo": "https://github.com/YigariKalpas/SFT_project",
@@ -1229,7 +1229,8 @@
       "labels": [
         "area:docs",
         "type:docs",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M5 主链路贯通",
       "assigneeCode": "A",
@@ -1237,16 +1238,16 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:51Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-28T08:27:30Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/45",
       "due": "2026-12-23",
       "estimateDays": 0.5,
       "dependsOn": "I-06",
       "acceptance": "docs/12 §5 模板齐（REV/DEF/SQA/周报/风险）；W2 至少 1 份评审记录实例",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -1256,7 +1257,8 @@
       "labels": [
         "area:docs",
         "type:chore",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M6 计酬与仓配完成",
       "assigneeCode": "A",
@@ -1264,16 +1266,16 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:47Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-28T08:27:26Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/46",
       "due": "2026-12-29",
       "estimateDays": 0.5,
       "dependsOn": "I-05",
       "acceptance": "metrics.ps1 输出 Issue 状态/按人分布、TODO(I-xx) 数、测试数、TC 覆盖、周工作量；结果写入 STATUS 度量段",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
