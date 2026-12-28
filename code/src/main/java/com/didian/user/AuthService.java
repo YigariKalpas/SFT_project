@@ -23,6 +23,10 @@ public class AuthService {
     }
 
     private void checkPassword(String password) {
+        int codePoints = password.codePointCount(0, password.length());
+        if (codePoints < 6 || codePoints > 64) {
+            throw new BizException(ErrorCode.BAD_PARAM, "密码长度须为 6～64 个 Unicode 字符");
+        }
         // BCrypt 按字节处理，多字节口令不能静默截断。
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new BizException(ErrorCode.BAD_PARAM, "密码不能超过 72 个 UTF-8 字节");
@@ -56,15 +60,22 @@ public class AuthService {
         return new BizException(ErrorCode.BAD_PARAM, "用户名已存在");
     }
 
+    @Transactional
     public LoginVO login(LoginDTO d) {
         checkPassword(d.password);
         User user = users.byName(d.username);
         if (user == null) throw invalid();
         attempts.check(user.id);
-        boolean valid = passwords.matches(d.password, user.passwordHash);
-        attempts.record(user.id, valid);
-        if (!valid) throw invalid();
-        return LoginVO.of(jwt.issue(user.id, user.role), user.role, jwt.getExpireSeconds());
+        if (!passwords.matches(d.password, user.passwordHash)) {
+            attempts.record(user.id, false);
+            throw invalid();
+        }
+        if (users.auditLogin(user.id, user.id.toString()) != 1) {
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "登录流水写入失败");
+        }
+        String token = jwt.issue(user.id, user.role);
+        attempts.record(user.id, true);
+        return LoginVO.of(token, user.role, jwt.getExpireSeconds());
     }
 
     private BizException invalid() {

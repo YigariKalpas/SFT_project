@@ -2,6 +2,8 @@ package com.didian.user;
 import org.apache.ibatis.annotations.*; import java.util.List;
 @Mapper public interface RiderMapper {
  @Select("select user_id from rider_profile where id=#{id}") long applicant(long id);
+ @Select("select id from rider_profile where user_id=#{userId}")
+ List<Long> profileIdsByUser(@Param("userId") long userId);
  @Insert("insert ignore into rider_profile(user_id,student_no,status) values(#{userId},#{studentNo},'PENDING')")
  @Options(useGeneratedKeys=true,keyProperty="id") int apply(RiderProfile p);
  @Update("update rider_profile set status=#{status}, reject_reason=#{reason}, approved_at=now() where id=#{id} and status='PENDING'")

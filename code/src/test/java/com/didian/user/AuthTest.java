@@ -108,6 +108,46 @@ class AuthTest {
     }
 
     @Test
+    void accepts72BytePasswordAndRejects75BytesAtBothEndpoints() throws Exception {
+        String password = "汉".repeat(24);
+        String tooLong = password + "汉";
+        request("register", "boundaryUser", password).andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1));
+        request("login", "boundaryUser", password).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.token").isNotEmpty());
+        request("register", "tooLongUser", tooLong).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1101));
+        assertNull(users.byName("tooLongUser"));
+        request("login", "boundaryUser", tooLong).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1101))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void threeEmojiFailPasswordLengthValidationAtBothEndpoints() throws Exception {
+        String password = "😀".repeat(3);
+        request("register", "shortEmoji", password).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1101));
+        assertNull(users.byName("shortEmoji"));
+        request("login", "student1", password).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1101))
+                .andExpect(jsonPath("$.msg").value("密码长度须为 6～64 个 Unicode 字符"))
+                .andExpect(jsonPath("$.data").doesNotExist());
+    }
+
+    @Test
+    void accepts63CodePointsAt72BytesForRegistrationAndLogin() throws Exception {
+        String password = "a".repeat(60) + "😀".repeat(3);
+        request("register", "mixedEmoji", password).andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1));
+        String body = request("login", "mixedEmoji", password).andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1))
+                .andReturn().getResponse().getContentAsString();
+        String token = json.readTree(body).at("/data/token").asText();
+        assertEquals(users.byName("mixedEmoji").id.toString(), jwt.verify(token).get("sub"));
+    }
+
+    @Test
     void invalidInputAndUnknownAccount() throws Exception {
         request("register", "xx", "Abcd1234").andExpect(status().isBadRequest());
         request("login", "unknown", "short").andExpect(status().isBadRequest());
@@ -228,6 +268,57 @@ class AuthTest {
         assertEquals("STUDENT", users.byId(5).role);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"DISPATCHED", "ACCEPTED", "TAKEN", "DELIVERING", "DELIVERED"})
+    void riderWithTaskInTransitCannotBeDowngraded(String status) throws Exception {
+        String adminToken = seedToken("admin");
+        assertEquals("RIDER", users.byId(6).role);
+        int flowCount = riderRoleFlowCount();
+        assignSeedTaskToRider(status);
+
+        mvc.perform(put("/api/admin/users/6/role").header("Authorization", "Bearer " + adminToken)
+                        .contentType("application/json").content("{\"role\":\"STUDENT\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(2002))
+                .andExpect(jsonPath("$.msg").value("请先完成或改派在途任务"));
+
+        assertEquals("RIDER", users.byId(6).role);
+        assertEquals(flowCount, riderRoleFlowCount());
+    }
+
+    @Test
+    void riderWithOnlyCompletedTasksCanBeDowngraded() throws Exception {
+        String adminToken = seedToken("admin");
+        assertEquals("RIDER", users.byId(6).role);
+        int flowCount = riderRoleFlowCount();
+        assignSeedTaskToRider("DONE");
+
+        mvc.perform(put("/api/admin/users/6/role").header("Authorization", "Bearer " + adminToken)
+                        .contentType("application/json").content("{\"role\":\"STUDENT\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1))
+                .andExpect(jsonPath("$.data").value(true));
+
+        assertEquals("STUDENT", users.byId(6).role);
+        assertEquals(flowCount + 1, riderRoleFlowCount());
+        assertEquals(1, db.queryForObject("""
+                select count(*) from status_flow where biz_type='USER' and biz_id=6
+                and from_status='RIDER' and to_status='STUDENT' and operator='1'
+                """, Integer.class));
+    }
+
+    private void assignSeedTaskToRider(String status) {
+        // 种子骑手的账号 ID 为 6，骑手档案 ID 为 1。
+        assertEquals(1, db.queryForObject(
+                "select count(*) from rider_profile where id=1 and user_id=6", Integer.class));
+        assertEquals(1, db.update("update task_order set status=?, rider_id=1 where id=1", status));
+    }
+
+    private int riderRoleFlowCount() {
+        return db.queryForObject("select count(*) from status_flow where biz_type='USER' and biz_id=6",
+                Integer.class);
+    }
+
     @Test
     void concurrentFailuresLockOnlyOneAccount() {
         LoginAttempts attempts = new LoginAttempts(Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC));
@@ -256,7 +347,8 @@ class AuthTest {
         mvc.perform(put(path).header("Authorization", "Bearer " + token)
                 .contentType("application/json").content(body)).andExpect(status().isForbidden());
         mvc.perform(put(path).header("Authorization", "Bearer " + seedToken("station1"))
-                .contentType("application/json").content(body)).andExpect(status().isOk());
+                .contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.role").value("RIDER"));
         assertEquals("RIDER", users.byId(5).role);
         assertEquals(1, db.queryForObject("""
                 select count(*) from status_flow where biz_type='USER' and biz_id=5
@@ -267,5 +359,34 @@ class AuthTest {
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value(1002));
         assertEquals("ADMIN", users.byId(1).role);
         assertEquals("RIDER", jwt.verify(seedToken("student2")).get("role"));
+    }
+
+    @Test
+    void rejectedRiderApplicationReturnsStudentAndKeepsRole() throws Exception {
+        long applicantId = users.byName("student2").id;
+        String application = mvc.perform(post("/api/rider/apply")
+                        .header("Authorization", "Bearer " + seedToken("student2"))
+                        .contentType("application/json").content("""
+                                {"studentNo":"2026123457"}
+                                """))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value(1))
+                .andReturn().getResponse().getContentAsString();
+        long applicationId = json.readTree(application).at("/data/applicationId").asLong();
+        assertTrue(applicationId > 0);
+
+        mvc.perform(put("/api/admin/rider/{id}/review", applicationId)
+                        .header("Authorization", "Bearer " + seedToken("station1"))
+                        .contentType("application/json").content("""
+                                {"result":"REJECTED","reason":"Scheduling conflict"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1))
+                .andExpect(jsonPath("$.data.role").value("STUDENT"));
+
+        assertEquals("STUDENT", users.byId(applicantId).role);
+        assertEquals(1, db.queryForObject("""
+                select count(*) from rider_profile
+                where id=? and user_id=? and status='REJECTED' and reject_reason=?
+                """, Integer.class, applicationId, applicantId, "Scheduling conflict"));
     }
 }

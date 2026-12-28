@@ -2,15 +2,20 @@ package com.didian.user;
 
 import com.didian.common.BizException;
 import com.didian.common.ErrorCode;
+import com.didian.task.TaskMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RoleService {
     private final UserMapper users;
+    private final RiderMapper riders;
+    private final TaskMapper tasks;
 
-    public RoleService(UserMapper users) {
+    public RoleService(UserMapper users, RiderMapper riders, TaskMapper tasks) {
         this.users = users;
+        this.riders = riders;
+        this.tasks = tasks;
     }
 
     @Transactional
@@ -21,6 +26,13 @@ public class RoleService {
             throw new BizException(ErrorCode.STATE_NOT_ALLOWED, "申请人已不是学生");
         }
         if (role.equals(user.role)) return;
+        if ("RIDER".equals(user.role) && "STUDENT".equals(role)) {
+            for (long profileId : riders.profileIdsByUser(id)) {
+                if (tasks.inTransit(profileId) > 0) {
+                    throw new BizException(ErrorCode.STATE_NOT_ALLOWED, "请先完成或改派在途任务");
+                }
+            }
+        }
         users.role(id, role);
         users.auditRole(id, user.role, role, Long.toString(actor));
     }
