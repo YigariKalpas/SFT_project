@@ -109,7 +109,7 @@
 <!-- METRICS:START -->
 > 生成日期：2026-12-29；数据源：`docs/issues.csv`（48 条）+ `docs/dashboard/data.json` 快照。
 
-- **Issue**：48 条；closed 13 / open 35；open 中 `blocked` 1（I-04）；状态标签：未标注 34、推进中 1。
+- **Issue**：48 条；closed 13 / open 35；open 中 `blocked` 2（I-04、I-32）；状态标签：未标注 34、推进中 1。
 - **按人（open/closed，剩余人日）**：A 7/12（13.0 d）；B 12/0（20.0 d）；C 8/1（14.0 d）；D 8/0（18.5 d）。
 - **周工作量（open 剩余 / 计划总）**：W1 1.5 / 11.0 d（open 1）；W2 15.5 / 18.0 d（open 9）；W3 32.0 / 32.5 d（open 16）；W4 16.5 / 16.5 d（open 9）；未排期 0.0 / 0.0 d（open 0）。
 - **自动化测试**：51 条（Surefire（7 个报告））。
