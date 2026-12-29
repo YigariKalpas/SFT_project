@@ -16,6 +16,14 @@ export const ROLE_LABEL = Object.freeze({
   ADMIN: '管理员'
 })
 
+function decodeBase64Url(segment) {
+  const normalized = segment.replace(/-/g, '+').replace(/_/g, '/')
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=')
+  const binary = atob(padded)
+  const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0))
+  return new TextDecoder('utf-8').decode(bytes)
+}
+
 function parseUserIdFromToken(token) {
   if (!token || typeof token !== 'string') return null
   // Mock token 格式：mock.<ROLE>.<id>.<ts>
@@ -24,12 +32,11 @@ function parseUserIdFromToken(token) {
     const id = Number(parts[2])
     return Number.isFinite(id) && id > 0 ? id : null
   }
-  // 标准 JWT：尝试读取 payload.sub（不做验签，仅用于展示/过渡参数兼容）
+  // 标准 JWT：按 base64url 规则补齐 padding 后读取 payload.sub（不做验签）
   const segments = token.split('.')
   if (segments.length === 3) {
     try {
-      const b64 = segments[1].replace(/-/g, '+').replace(/_/g, '/')
-      const payload = JSON.parse(atob(b64))
+      const payload = JSON.parse(decodeBase64Url(segments[1]))
       const sub = Number(payload?.sub)
       return Number.isFinite(sub) && sub > 0 ? sub : null
     } catch {

@@ -29,17 +29,17 @@
             <el-form-item label="角色">
               <el-tag size="small" type="primary">{{ profileForm.role || state.role }}</el-tag>
             </el-form-item>
-            <el-form-item label="昵称" prop="nickname">
-              <el-input v-model="profileForm.nickname" maxlength="32" placeholder="请输入昵称" />
+            <el-form-item label="昵称" prop="nickName">
+              <el-input v-model="profileForm.nickName" maxlength="64" placeholder="请输入昵称" />
             </el-form-item>
-            <el-form-item label="手机号" prop="phone">
+            <el-form-item label="脱敏手机" prop="phoneMasked">
               <el-input
-                v-model="profileForm.phone"
-                maxlength="11"
-                placeholder="11 位手机号（保存后脱敏展示）"
+                v-model="profileForm.phoneMasked"
+                maxlength="32"
+                placeholder="11 位手机号或脱敏格式（如 138****6621）"
                 clearable
               />
-              <div class="dd-field-hint">当前脱敏展示：{{ profileForm.maskedPhone || '未填写' }}</div>
+              <div class="dd-field-hint">当前脱敏展示：{{ profileForm.phoneMasked || '未填写' }}</div>
             </el-form-item>
             <el-form-item>
               <el-button type="primary" :loading="profileSaving" @click="saveProfile">
@@ -59,7 +59,15 @@
           </template>
 
           <el-alert
-            v-if="riderProfile?.status === 'PENDING'"
+            v-if="!USING_MOCK && !riderProfile"
+            type="info"
+            :closable="false"
+            show-icon
+            title="真实模式说明：28 组冻结接口不含本人申请状态查询；提交申请（接口 23）会直接写入后端"
+            style="margin-bottom: 12px"
+          />
+          <el-alert
+            v-else-if="riderProfile?.status === 'PENDING'"
             type="warning"
             :closable="false"
             show-icon
@@ -241,16 +249,18 @@ const profileSaving = ref(false)
 const profileForm = reactive({
   username: '',
   role: '',
-  nickname: '',
-  phone: '',
-  maskedPhone: ''
+  nickName: '',
+  phoneMasked: ''
 })
 const profileRules = {
-  nickname: [{ required: true, message: '请输入昵称', trigger: 'blur' }],
-  phone: [
+  nickName: [
+    { required: true, message: '请输入昵称', trigger: 'blur' },
+    { max: 64, message: '昵称不能超过 64 个字符', trigger: 'blur' }
+  ],
+  phoneMasked: [
     {
       pattern: /^(|1\d{10}|1\d{2}\*{4}\d{4})$/,
-      message: '请输入正确的 11 位手机号',
+      message: '请输入 11 位手机号或脱敏格式（如 138****6621）',
       trigger: 'blur'
     }
   ]
@@ -295,9 +305,8 @@ async function loadAll() {
     if (profile) {
       profileForm.username = profile.username || state.username
       profileForm.role = profile.role || state.role
-      profileForm.nickname = profile.nickname || ''
-      profileForm.phone = profile.phone || ''
-      profileForm.maskedPhone = profile.maskedPhone || profile.phone || '未填写'
+      profileForm.nickName = profile.nickName || ''
+      profileForm.phoneMasked = profile.phoneMasked || ''
     }
     addresses.value = Array.isArray(list) ? list : []
     riderProfile.value = rider
@@ -319,13 +328,14 @@ async function saveProfile() {
   profileSaving.value = true
   try {
     await updateProfileApi(state.userId, {
-      nickname: profileForm.nickname,
-      phone: profileForm.phone
+      nickName: profileForm.nickName,
+      phoneMasked: profileForm.phoneMasked
     })
     ElMessage.success('资料已保存')
     const refreshed = await getProfileApi(state.userId)
     if (refreshed) {
-      profileForm.maskedPhone = refreshed.maskedPhone || refreshed.phone || '未填写'
+      profileForm.nickName = refreshed.nickName || ''
+      profileForm.phoneMasked = refreshed.phoneMasked || ''
     }
   } catch (err) {
     ElMessage.error(err.message || '保存失败')

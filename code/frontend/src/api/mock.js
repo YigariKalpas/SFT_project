@@ -34,12 +34,12 @@ function maskPhone(phone = '') {
 
 // id 与 data-h2.sql 的种子账号保持一致，方便后续切到真实接口时核对身份。
 const accounts = [
-  { id: 1, username: 'admin', password: DEMO_PASSWORD, role: 'ADMIN', nickname: '系统管理员', phone: '13800000001' },
-  { id: 2, username: 'station1', password: DEMO_PASSWORD, role: 'STATION', nickname: '东区站长', phone: '13800000002' },
-  { id: 3, username: 'station2', password: DEMO_PASSWORD, role: 'STATION', nickname: '南区站长', phone: '13800000003' },
-  { id: 4, username: 'student1', password: DEMO_PASSWORD, role: 'STUDENT', nickname: '林同学', phone: '13812346621' },
-  { id: 5, username: 'student2', password: DEMO_PASSWORD, role: 'STUDENT', nickname: '周同学', phone: '13956789012' },
-  { id: 6, username: 'rider1', password: DEMO_PASSWORD, role: 'RIDER', nickname: '骑手一', phone: '13711112222' }
+  { id: 1, username: 'admin', password: DEMO_PASSWORD, role: 'ADMIN', nickName: '系统管理员', phoneMasked: '138****0001' },
+  { id: 2, username: 'station1', password: DEMO_PASSWORD, role: 'STATION', nickName: '东区站长', phoneMasked: '138****0002' },
+  { id: 3, username: 'station2', password: DEMO_PASSWORD, role: 'STATION', nickName: '南区站长', phoneMasked: '138****0003' },
+  { id: 4, username: 'student1', password: DEMO_PASSWORD, role: 'STUDENT', nickName: '林同学', phoneMasked: '138****6621' },
+  { id: 5, username: 'student2', password: DEMO_PASSWORD, role: 'STUDENT', nickName: '周同学', phoneMasked: '139****9012' },
+  { id: 6, username: 'rider1', password: DEMO_PASSWORD, role: 'RIDER', nickName: '骑手一', phoneMasked: '137****2222' }
 ]
 
 const addresses = [
@@ -54,8 +54,8 @@ const riderProfiles = [
     id: 1,
     userId: 6,
     username: 'rider1',
-    nickname: '骑手一',
-    phone: '13711112222',
+    nickName: '骑手一',
+    phoneMasked: '137****2222',
     studentNo: '202300106',
     slots: ['08:00-12:00', '14:00-20:00'],
     intent: '课余时间充裕，熟悉东区/南区宿舍路线',
@@ -68,8 +68,8 @@ const riderProfiles = [
     id: 2,
     userId: 5,
     username: 'student2',
-    nickname: '周同学',
-    phone: '13956789012',
+    nickName: '周同学',
+    phoneMasked: '139****9012',
     studentNo: '202300105',
     slots: ['12:00-14:00', '18:00-22:00'],
     intent: '申请勤工助学岗，晚上可稳定配送大件/易损件',
@@ -106,9 +106,8 @@ function serializeUser(account) {
     id: account.id,
     username: account.username,
     role: account.role,
-    nickname: account.nickname || account.username,
-    phone: account.phone || '',
-    maskedPhone: maskPhone(account.phone)
+    nickName: account.nickName || account.username,
+    phoneMasked: account.phoneMasked || ''
   }
 }
 
@@ -132,7 +131,7 @@ export async function mockRegister(payload = {}) {
   }
 
   const id = Math.max(...accounts.map((item) => item.id)) + 1
-  accounts.push({ id, username, password, role: 'STUDENT', nickname: username, phone: '' })
+  accounts.push({ id, username, password, role: 'STUDENT', nickName: username, phoneMasked: '' })
   return id
 }
 
@@ -186,17 +185,22 @@ export async function mockUpdateProfile(userId, payload = {}) {
   await wait(160)
   const acc = findAccountById(userId)
   if (!acc) throw apiError(1001, '登录已过期，请重新登录', { httpStatus: 401 })
-  const nickname = String(payload.nickname ?? '').trim()
-  const phone = String(payload.phone ?? '').trim()
-  if (!nickname || nickname.length > 32) {
-    throw apiError(1101, '昵称须为 1–32 个字符')
+  const nickName = String(payload.nickName ?? '').trim()
+  const phoneMasked = String(payload.phoneMasked ?? '').trim()
+  if (!nickName || nickName.length > 64) {
+    throw apiError(1101, '昵称须为 1–64 个字符')
   }
-  if (phone && !/^1\d{10}$/.test(phone) && !/^1\d{2}\*{4}\d{4}$/.test(phone)) {
-    throw apiError(1101, '手机号格式不正确（请输入 11 位手机号）')
+  if (phoneMasked && phoneMasked.length > 32) {
+    throw apiError(1101, '手机号长度不能超过 32 个字符')
   }
-  acc.nickname = nickname
-  if (phone && !phone.includes('*')) {
-    acc.phone = phone
+  if (phoneMasked && !/^1\d{10}$/.test(phoneMasked) && !/^1\d{2}\*{4}\d{4}$/.test(phoneMasked)) {
+    throw apiError(1101, '手机号格式不正确（请输入 11 位手机号或脱敏格式）')
+  }
+  acc.nickName = nickName
+  if (phoneMasked) {
+    acc.phoneMasked = maskPhone(phoneMasked)
+  } else {
+    acc.phoneMasked = ''
   }
   return true
 }
@@ -276,7 +280,8 @@ export async function mockGetMyRiderProfile(userId) {
   const acc = findAccountById(userId)
   return {
     ...profile,
-    maskedPhone: maskPhone(acc?.phone || profile.phone),
+    nickName: acc?.nickName || profile.nickName,
+    phoneMasked: acc?.phoneMasked || profile.phoneMasked || '',
     shifts: shifts.filter((s) => s.riderId === profile.id).map((s) => ({ ...s }))
   }
 }
@@ -309,8 +314,8 @@ export async function mockApplyRider(userId, payload = {}) {
     id,
     userId: Number(userId),
     username: acc?.username || `user${userId}`,
-    nickname: acc?.nickname || acc?.username || `用户${userId}`,
-    phone: acc?.phone || '',
+    nickName: acc?.nickName || acc?.username || `用户${userId}`,
+    phoneMasked: acc?.phoneMasked || '',
     studentNo,
     slots,
     intent,
@@ -326,7 +331,7 @@ export async function mockListRiderApplications() {
   await wait(120)
   return riderProfiles.map((item) => ({
     ...item,
-    maskedPhone: maskPhone(item.phone),
+    phoneMasked: item.phoneMasked || '',
     shifts: shifts.filter((s) => s.riderId === item.id).map((s) => ({ ...s }))
   }))
 }

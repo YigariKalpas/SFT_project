@@ -3,7 +3,18 @@
     <div class="dd-header-row">
       <h1 class="dd-page-title">UI-19 站长 · 用户（骑手审核与排班）</h1>
       <el-tag v-if="USING_MOCK" type="warning" effect="light">Mock 演示模式 · 非生产认证</el-tag>
+      <el-tag v-else type="info" effect="light">列表：Mock 演示 / 后续接口</el-tag>
     </div>
+
+    <el-alert
+      v-if="!USING_MOCK"
+      type="warning"
+      :closable="false"
+      show-icon
+      title="真实模式范围说明（CN-048）：28 组冻结接口不含待审申请与在岗骑手列表查询"
+      description="真实模式仅可执行 (24) 审核与 (25) 排班动作；列表数据仅在 Mock 模式下提供演示，不会将空列表伪装为成功。如需真实列表查询接口，需另开 CN。"
+      style="margin-bottom: 14px"
+    />
 
     <el-row :gutter="16" v-loading="loading">
       <!-- 待审申请 -->
@@ -24,10 +35,15 @@
             style="margin-bottom: 12px"
           />
 
-          <el-table :data="pendingList" border stripe empty-text="暂无待审核申请">
+          <el-table
+            :data="pendingList"
+            border
+            stripe
+            :empty-text="USING_MOCK ? '暂无待审核申请' : '真实模式无申请列表查询接口（CN-048），请切换 Mock 演示查看'"
+          >
             <el-table-column label="申请人" min-width="110">
               <template #default="{ row }">
-                <div>{{ row.nickname || row.username }}</div>
+                <div>{{ row.nickName || row.username }}</div>
                 <div class="dd-sub">{{ row.username }}</div>
               </template>
             </el-table-column>
@@ -67,12 +83,18 @@
             </div>
           </template>
 
-          <el-table :data="activeRiders" border stripe size="small" empty-text="暂无 ACTIVE 骑手">
+          <el-table
+            :data="activeRiders"
+            border
+            stripe
+            size="small"
+            :empty-text="USING_MOCK ? '暂无 ACTIVE 骑手' : '真实模式无在岗骑手列表查询接口（CN-048），请切换 Mock 演示查看'"
+          >
             <el-table-column prop="id" label="rider_id" width="80" align="center" />
             <el-table-column label="骑手" min-width="120">
               <template #default="{ row }">
-                <div>{{ row.nickname || row.username }}</div>
-                <div class="dd-sub">{{ row.maskedPhone || '—' }}</div>
+                <div>{{ row.nickName || row.username }}</div>
+                <div class="dd-sub">{{ row.phoneMasked || '—' }}</div>
               </template>
             </el-table-column>
             <el-table-column label="排班" min-width="160">
@@ -91,11 +113,18 @@
 
           <el-form ref="shiftFormRef" :model="shiftForm" :rules="shiftRules" label-width="80px" size="small">
             <el-form-item label="骑手" prop="riderId">
-              <el-select v-model="shiftForm.riderId" placeholder="请选择 ACTIVE 骑手" style="width: 100%">
+              <el-select
+                v-model="shiftForm.riderId"
+                filterable
+                allow-create
+                default-first-option
+                :placeholder="USING_MOCK ? '请选择 ACTIVE 骑手' : '可输入 rider_profile.id（如 1）'"
+                style="width: 100%"
+              >
                 <el-option
                   v-for="r in activeRiders"
                   :key="r.id"
-                  :label="`${r.nickname || r.username} (rider_id=${r.id})`"
+                  :label="`${r.nickName || r.username} (rider_id=${r.id})`"
                   :value="r.id"
                 />
               </el-select>
@@ -212,7 +241,7 @@ async function load() {
 async function approve(row) {
   try {
     await ElMessageBox.confirm(
-      `确认通过「${row.nickname || row.username}（学号 ${row.studentNo}）」的骑手申请吗？通过后其角色将变更为 RIDER。`,
+      `确认通过「${row.nickName || row.username}（学号 ${row.studentNo}）」的骑手申请吗？通过后其角色将变更为 RIDER。`,
       '通过确认',
       { type: 'success', confirmButtonText: '通过', cancelButtonText: '取消' }
     )
