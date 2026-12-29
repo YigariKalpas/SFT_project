@@ -214,7 +214,7 @@ SFT_project/
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
-│  ├─ CHANGELOG.md                （CN-001..CN-048）
+│  ├─ CHANGELOG.md                （CN-001..CN-049）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 ├─ .github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml ← Issue 表单（15 §3.1/§3.5/§3.2）
@@ -243,7 +243,7 @@ SFT_project/
 | `student1` / `student2` | STUDENT | — | 各 1 条 `PENDING` 任务 |
 | `rider1` | RIDER | 站点 1 | `user.id=6`、`rider_profile.id=1`（ACTIVE），今日 08:00–20:00 排班 |
 
-- 初始口令统一 `Dd#123456`；`password_hash` 已替换为 **bcrypt 哈希**（CN-031，每账号独立 salt）—— **登录鉴权仍待 I-10 接入 AuthService**；已有 MySQL 库需 `mysql-init.ps1 -Reset` 或按种子执行 update 同步哈希；
+- 初始口令统一 `Dd#123456`；`password_hash` 已为 **bcrypt 哈希**（CN-031，每账号独立 salt）；登录/JWT 已接入（CN-049，`didian.auth.enabled=true`，注册/登录/匿名试算放行）；已有 MySQL 库需 `mysql-init.ps1 -Reset` 或按种子执行 update 同步哈希；
 - **ID 约定**：`rider_id` 在 `shift / task_order / workday / settlement` 中一律指 **`rider_profile.id`**；
 - 数据量：2 驿站、6 账号、5 槽位、5 件包裹（M/L/F）、5 档价、2 条待派任务、1 条站内信。
 
@@ -298,7 +298,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
 | `docs/dashboard/index.html` | **A 端协作看板**：Issue 看板（待开始/推进中/待评审/阻塞/已完成）、筛选、里程碑/成员负载、逾期与冻结口径入口；数据由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 生成（CN-032） |
-| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-048）/ 阶段快照（含 I-65 自动生成的度量段） |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-049）/ 阶段快照（含 I-65 自动生成的度量段） |
 | `docs/api/README.md` / `docs/api/frontend-api-snapshot.json` | **前端接口快照**：`docs/08 §7` 契约 + Controller 路由快照；校验前端 HTTP 调用是否命中（CN-043） |
 | `docs/records/口径冻结决议-2026-12-20.md` | 统一基本口径冻结决议（全员反馈汇总 + A 裁决；CN-030，拟 2026-12-20 18:00 生效） |
 | `docs/records/口径冻结前最终核对-2026-12-20.md` | **冻结前最终核对报告**：28 组接口、UC 设计、文档回写与冲突清零结果；采用“Issue 四人设计裁决优先于既有文档冲突”的核对口径（CN-033） |
@@ -323,8 +323,8 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 
 ## 10 已知限制（详见 07 §8）
 
-- 骨架已建：28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器（`didian.auth.enabled=false`，I-10 后开启）+ 定时入口；**占位方法**统一抛 `5000 TODO(I-xx)`（清单见 08 §12）；
-- 登录/JWT 业务未实现（`password_hash` 已为 bcrypt 哈希，但注册/登录 AuthService 仍为占位；CN-031）、前端未开始；派发算法仍为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
+- 骨架已建：28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器（`didian.auth.enabled=true`，CN-049 已开启）+ 定时入口；**占位方法**统一抛 `5000 TODO(I-xx)`（清单见 08 §12）；
+- 登录/JWT 已实现（注册/登录/失败锁定/登录流水；CN-049）、前端未开始；任务/仓配/计酬/消息等模块的 `userId/riderId` 过渡参数随各自 Issue 清理；派发算法仍为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
 - 骨架过渡参数：`userId`/`riderId` 暂由 query/body 传入（鉴权接入后移除，见 08 §6/§7）；
 - `spring-boot:run` 在本机报 `ClassNotFoundException`，统一用 `package + java -jar`（`smoke.ps1` 走此路径）；
 - 本机 MySQL 非服务模式，重启后需 `mysql-start.ps1`；MySQL 中冒烟会推进任务状态，重复前先 `mysql-init.ps1 -Reset`；

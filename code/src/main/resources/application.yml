@@ -14,7 +14,7 @@ didian:
   pay: { daily-rate: 100.00, monthly-max-days: 15 }
   pickup-code: { length: 6, max-tries: 5, lock-minutes: 10 }
   overdue: { remind-days: 3, return-days: 7 }
-  # 鉴权开关：I-02/I-10 落地后改为 true（开启后除 /api/auth/** 外均需 Authorization: Bearer <token>）
-  auth: { enabled: false, secret: didian-dev-secret-change-me, expire-seconds: 7200 }
+  # 鉴权开关：I-02/I-10 已落地；除注册/登录/匿名试算外均需 Authorization: Bearer <token>（CN-049）
+  auth: { enabled: true, secret: didian-dev-secret-change-me, expire-seconds: 7200 }
   # 定时任务开关（骨架仅打印 TODO 日志；I-25/I-31/I-41/I-42 落地后真正执行）
   schedule: { enabled: true }

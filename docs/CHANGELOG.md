@@ -1728,6 +1728,36 @@
 **回退点**：还原 `docs/09` 上述两处说明并撤销本 CN；不影响业务代码与接口契约。
 
 
+### CN-049 · 2026-12-29 合入 I-10 并开启鉴权（匿名试算放行）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-049 |
+| 日期 | 2026-12-29 |
+| 提出人 | 项目组（A 端，I-02/I-10 集成） |
+| 类型 | 工程集成与配置生效（不改接口组数/表结构） |
+| 状态 | 已实施 |
+
+**背景与动因**：PR #50（I-10）已在 A 复审（46/46、H2 冒烟）后通过并合入 `feature/user`（merge `37bcd60`）；A 将 `feature/user` 合入 `main`（merge `4c5d446`）并按 #3 开启鉴权、完成用户模块 Token 身份切换与冒烟适配。PR #49 提出的匿名试算权限同步确认。
+
+**变更内容**：
+
+1. 合入 PR #50：注册/登录/BCrypt/JWT/失败锁定/登录流水、用户与骑手模块 Token 身份、审核返回 `RIDER/STUDENT`、RIDER 降级在途检查；
+2. `application.yml`：`didian.auth.enabled=true`（CN-049）；`WebConfig` 放行 `/api/auth/register`、`/api/auth/login` 与 `POST /api/billing/quote`（**匿名试算**，回应 #49/#27 的 A 确认；其余 `/api/**` 需 Token）；
+3. `docs/08` §6/§7：更新放行清单、开关与用户模块 (1)–(5)/(23)–(25) 状态/入参为 Token 身份；任务/仓配/计酬/消息过渡参数随对应 Issue 继续清理；
+4. 测试/冒烟适配：`ApiContractTest` 通过种子账号登录获取 Token 后调用受保护接口；`code/scripts/smoke.ps1` 启动参数传 `--server.port=$Port`（修复 `-Port` 仅探测不传参问题），登录 station1/rider1/student1 并使用 Token；匿名试算不传 Token；README/STATUS 同步。
+
+**验证方式**：
+
+- `code/scripts/mvn.ps1 test`：**51/51，0 failures/0 errors/0 skipped，BUILD SUCCESS**（含 AuthTest、LoginAuditIntegrationTest）；
+- `code/scripts/mvn.ps1 package`：BUILD SUCCESS；
+- `code/scripts/smoke.ps1 -Profile h2 -Port 18080 -NoBuild`：**SELF-CHECK: PASS**（启动、登录 Token、批次、确认、匿名试算、消息 6 项均 PASS）；
+- 401/403：由 AuthTest 的未登录/角色越权断言覆盖；匿名试算经 smoke 实测成功；
+- `check-docs`/`check-api-doc`/`check-format`/`check-frontend-api`：PASS。
+
+**回退点**：撤回 `main` 的 `4c5d446` 合入与本 CN/配置改动，恢复 `didian.auth.enabled=false` 与旧 smoke/ApiContractTest；不改变种子哈希与接口契约。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
