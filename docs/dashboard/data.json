@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T16:27:43+08:00",
+  "generatedAt": "2026-12-29T12:18:01+08:00",
   "generatedBy": "A 端 · code/scripts/dashboard.mjs",
   "source": "docs/issues.csv + GitHub API（实时）",
   "repo": "https://github.com/YigariKalpas/SFT_project",
@@ -90,7 +90,7 @@
         "area:infra",
         "type:feat",
         "prio:P0",
-        "blocked"
+        "状态：已收尾"
       ],
       "milestone": "M4 骨架可运行",
       "assigneeCode": "A",
@@ -98,17 +98,17 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-27T05:54:04Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-29T04:17:49Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/3",
       "due": "2026-12-18",
       "estimateDays": 2,
       "dependsOn": "I-01",
       "acceptance": "Result/BizException/401/403 生效",
       "priority": "P0",
-      "statusLabel": "",
-      "blocked": true
+      "statusLabel": "已收尾",
+      "blocked": false
     },
     {
       "id": "I-03",
@@ -199,7 +199,8 @@
       "labels": [
         "area:user",
         "type:feat",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M4 骨架可运行",
       "assigneeCode": "C",
@@ -207,16 +208,16 @@
       "assignees": [
         "Booooyy"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-27T05:52:48Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-29T04:17:53Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/7",
       "due": "2026-12-20",
       "estimateDays": 2,
       "dependsOn": "I-02",
       "acceptance": "TC-U-01~04",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
