@@ -49,11 +49,11 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE_SHA" ]; then
             git fetch --no-tags origin "$PR_BASE_SHA" 2>/dev/null || true
-            git diff --check "$PR_BASE_SHA...HEAD"
+            git diff --check "$PR_BASE_SHA...HEAD" -- . ':(exclude)docs/archive'
           elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
-            git diff --check "$BEFORE_SHA...HEAD"
+            git diff --check "$BEFORE_SHA...HEAD" -- . ':(exclude)docs/archive'
           else
-            git show --check --format= HEAD
+            git show --check --format= HEAD -- . ':(exclude)docs/archive'
           fi
 
       - name: Check formatting and file structure

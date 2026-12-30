@@ -1781,6 +1781,7 @@
 
 - 归档文件通过 `git show b26113d:docs/<file>` 导出，逐份字节数与来源一致；F1 归档目录 README 说明来源 commit；
 - `node code/scripts/ci/check-docs.mjs`：PASS（归档目录按约定不参与当前文档链接校验，当前文档与新 records 校验通过）；
+- 归档快照按“只读原样”保留（含历史行尾空白），CI 的 `git diff --check` 对 `docs/archive` 排除、`check-format.mjs` 跳过 archive，避免对历史文档做格式改写；
 - 不修改任何业务代码、接口、字段、错误码或表结构。
 
 **回退点**：删除 F1 归档目录与历史版本说明 records，还原 archive README/README/STATUS/DiDian.slnx 与本 CN；不影响当前实现。
