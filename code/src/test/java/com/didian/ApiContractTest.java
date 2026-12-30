@@ -1,5 +1,6 @@
 package com.didian;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -24,9 +25,22 @@ class ApiContractTest {
     @Autowired
     private MockMvc mvc;
 
+    @Autowired
+    private ObjectMapper json;
+
+    private String studentToken() throws Exception {
+        String body = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"student1\",\"password\":\"Dd#123456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1))
+                .andReturn().getResponse().getContentAsString();
+        return json.readTree(body).at("/data/token").asText();
+    }
+
     @Test
     void validationErrorReturns1101() throws Exception {
-        mvc.perform(post("/api/task").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/task").header("Authorization", "Bearer " + studentToken())
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"stationId\":1,\"waybillTail\":\"7890\",\"pickupCode\":\"12ab\",\"building\":\"12栋\",\"room\":\"305\",\"sizeTier\":\"M\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(1101))
@@ -35,7 +49,8 @@ class ApiContractTest {
 
     @Test
     void todoPlaceholderReturns5000WithoutStack() throws Exception {
-        mvc.perform(post("/api/task").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/task").header("Authorization", "Bearer " + studentToken())
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"stationId\":1,\"waybillTail\":\"7890\",\"pickupCode\":\"204815\",\"building\":\"12栋\",\"room\":\"305\",\"sizeTier\":\"M\"}"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value(5000))

@@ -11,17 +11,21 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/admin")
 public class AdminUserController {
 
-    private final UserMapper users;
+    private final RoleService roles;
+    private final CurrentUser current;
 
-    public AdminUserController(UserMapper users) {
-        this.users = users;
+    public AdminUserController(RoleService roles, CurrentUser current) {
+        this.roles = roles;
+        this.current = current;
     }
 
     @PutMapping("/users/{id}/role")
     public Result<Boolean> changeRole(@PathVariable long id, @Valid @RequestBody RoleDTO d) {
-        if (users.byId(id) == null) throw new BizException(ErrorCode.BAD_PARAM, "用户不存在");
-        users.role(id, d.role);
-        // TODO(I-10): 写 status_flow 审计流水
+        long actor = current.require("ADMIN");
+        if ("RIDER".equals(d.role)) {
+            throw new BizException(ErrorCode.BAD_PARAM, "骑手须通过申请审核");
+        }
+        roles.change(id, d.role, actor);
         return Result.ok(true);
     }
 }
