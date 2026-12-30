@@ -1,11 +1,8 @@
 import http from './http'
+import { USING_MOCK } from './config'
 import { mockLogin, mockRegister } from './mock'
 
-/**
- * W1 默认使用浏览器内 Mock，便于后端尚未合入时先走查界面；
- * 真实联调时在 .env.local 设置 VITE_USE_MOCK=false。
- */
-export const USING_MOCK = String(import.meta.env.VITE_USE_MOCK ?? 'true').toLowerCase() !== 'false'
+export { USING_MOCK }
 
 /**
  * (1) 注册：公开仅允许 STUDENT（CN-030）

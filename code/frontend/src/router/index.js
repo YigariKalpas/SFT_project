@@ -4,6 +4,9 @@ import { useAuth } from '@/stores/auth'
 import MainLayout from '@/components/MainLayout.vue'
 import LoginView from '@/views/auth/LoginView.vue'
 import PlaceholderPage from '@/components/PlaceholderPage.vue'
+import StudentMeView from '@/views/student/StudentMeView.vue'
+import RiderMeView from '@/views/rider/RiderMeView.vue'
+import StationRidersView from '@/views/station/StationRidersView.vue'
 
 /**
  * 路由严格对照 docs/09-界面设计规约.md §3.2（hash 路由与原型一致）
@@ -92,7 +95,7 @@ const routes = [
       {
         path: 's-me',
         name: 's-me',
-        component: PlaceholderPage,
+        component: StudentMeView,
         meta: {
           roles: ['STUDENT'],
           uiCode: 'UI-07',
@@ -185,7 +188,7 @@ const routes = [
       {
         path: 'r-me',
         name: 'r-me',
-        component: PlaceholderPage,
+        component: RiderMeView,
         meta: {
           roles: ['RIDER'],
           uiCode: 'UI-13',
@@ -265,7 +268,7 @@ const routes = [
       {
         path: 'st-riders',
         name: 'st-riders',
-        component: PlaceholderPage,
+        component: StationRidersView,
         meta: {
           roles: ['STATION', 'ADMIN'],
           uiCode: 'UI-19',
