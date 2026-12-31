@@ -54,7 +54,7 @@
 - 接口：**以 `docs/08-接口约束规约.md` 为准**（统一响应/错误码/HTTP 映射、校验枚举、鉴权、幂等并发、28 组接口状态、变更流程）；
 - 账号口径：6 个种子账号（admin / station1 / station2 / student1 / student2 / rider1），初始口令 `Dd#123456`；`password_hash` 已为 bcrypt 哈希（CN-031）；注册/登录/JWT 已实现（CN-049，`didian.auth.enabled=true`，注册/登录/匿名试算放行）；
 - ID 口径：`rider_id` 统一指 `rider_profile.id`（种子中 `rider1` = `rider_profile.id=1`、`user.id=6`）；
-- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（**13 关闭 / 35 open**；#1、#2、#3、#4、#6、#7、#41、#42、#43、#44、#45、#46、#48 已关闭；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）；规则与编号对照见 `docs/06` §8、`README` §7；
+- 远端（GitHub）：`main`/`develop` + 8 条 `feature/<area>` 分区分支；`main` 与 `develop` 均需 PR + 1 review（禁直推/禁强推/禁删；owner 仅应急绕过），并叠加 repository ruleset「main/develop 分支保护（PR 评审 + 禁强推/删）」（CN-027）；`feature/*` 由 ruleset 禁删/禁非快进；18 标签（新增 `prio:critical`）、5 里程碑、**48 条 Issue**（**14 关闭 / 34 open**；#1、#2、#3、#4、#6、#7、#27、#41、#42、#43、#44、#45、#46、#48 已关闭；**48/48 已 assign**：A=YigariKalpas 19、B=Rayrayrayray35 12、C=Booooyy 9、D=zzih1205 8）；规则与编号对照见 `docs/06` §8、`README` §7；
 - **计划（CN-018/CN-022）**：团队 4 人 **A/B/C/D**（A 23.5 / B 20 / C 16 / D 18.5 人日，合计 78.0；48 条 Issue）；周期 **W1–W4（2026-12-15 → 2027-01-08）**；里程碑 M4 W1、M5 W2–W3 初、M6 W3、M7 W4 前半、M8 01-07~01-08；裁剪清单见 `06` §5.3；
 - **启动与口径冻结（CN-020，2026-12-18）**：I-06~I-08 启动/口径冻结（A，W1）；四人分工界限见 `06` §2.5；**统一基本口径冻结 DDL：2026-12-18 24:00**（B/C/D 20:00 前确认；CN-026 提前；CN-027 将 I-07/I-08 重新打开待冻结）；飞书简稿见 `11`；
 - **回退强制分配与文档强化（CN-022，2026-12-18）**：**不强制 assign**（已清除全部 assignee；Issue 以主责代号 A/B/C/D 标注，成员认领后自行 assign 自己）；新增 I-63~I-67 文档校验与过程管理控制任务（A，W2–W3，3.5 d）；管理控制机制与模板见 `12-过程管理与质量控制.md`；
@@ -83,6 +83,8 @@
 - **W2 评审/缺陷实例（CN-047，2026-12-28）**：新增 `REV-2026-12-27-01-PR55-I14前端评审.md` 与 `DEF-台账-2026-12-27.md`；DEF-001（PR #55 真实模式资料字段不一致，待 D 修复）、DEF-002（PR #50 Clock mock，已由 `bc5b19c` 修复）；I-64（#45）实例归档完成。
 - **UI-13/UI-19 真实模式范围（CN-048，2026-12-28）**：按推荐保持 28 组接口冻结；UI-13/UI-19 真实模式只展示/执行现有接口，缺省数据以 Mock 演示并显式标注，不把空列表伪装为成功；P0 资料字段仍待 D 修复，P1 不再要求新增接口。
 - **开启鉴权与匿名试算（CN-049，2026-12-29）**：#50 合入 `main` 并开启 `didian.auth.enabled=true`；注册/登录与匿名试算放行，其余 `/api/**` 需 Token；用户模块改 Token 身份；`ApiContractTest` 增加登录 Token、smoke 用 station/rider/student Token 并修复 `-Port`；本机 51/51 测试与 H2 冒烟 PASS。
+- **答辩历史版本归档（CN-050，2026-12-29）**：新增 F1 冻结快照 `docs/archive/2026-12-20-口径冻结基线/`（来源 `b26113d`，01–12 共 12 份只读副本）与答辩索引 `docs/records/2026-12-29-历史版本与变更说明（答辩）.md`（B0→B1→B2→F1→W2、CN-042–CN-051 前后对照、历史查看命令）；不改变基线编号与当前文档。
+- **I-40 定价修复合入 main（CN-051，2026-12-31）**：PR #49 合并 feature/billing（`c5ea638`）并合入 main（`9958fc9`）；`PricingRuleMapper` 左闭右开、`BillingService` 五档白名单/非法配置 1101、`BillingServiceTest` 18 项；main 测试 **69/69**、H2 冒烟 PASS；#27 已关闭。
 
 ## 5 待办（按优先级）
 
@@ -107,12 +109,12 @@
 > 由 `code/scripts/metrics.mjs --write` 生成；每周五演示前更新。
 
 <!-- METRICS:START -->
-> 生成日期：2026-12-29；数据源：`docs/issues.csv`（48 条）+ `docs/dashboard/data.json` 快照。
+> 生成日期：2026-12-31；数据源：`docs/issues.csv`（48 条）+ `docs/dashboard/data.json` 快照。
 
-- **Issue**：48 条；closed 13 / open 35；open 中 `blocked` 2（I-04、I-32）；状态标签：未标注 34、推进中 1。
-- **按人（open/closed，剩余人日）**：A 7/12（13.0 d）；B 12/0（20.0 d）；C 8/1（14.0 d）；D 8/0（18.5 d）。
-- **周工作量（open 剩余 / 计划总）**：W1 1.5 / 11.0 d（open 1）；W2 15.5 / 18.0 d（open 9）；W3 32.0 / 32.5 d（open 16）；W4 16.5 / 16.5 d（open 9）；未排期 0.0 / 0.0 d（open 0）。
-- **自动化测试**：51 条（Surefire（7 个报告））。
+- **Issue**：48 条；closed 14 / open 34；open 中 `blocked` 2（I-04、I-32）；状态标签：未标注 33、推进中 1。
+- **按人（open/closed，剩余人日）**：A 7/12（13.0 d）；B 12/0（20.0 d）；C 7/2（12.0 d）；D 8/0（18.5 d）。
+- **周工作量（open 剩余 / 计划总）**：W1 1.5 / 11.0 d（open 1）；W2 13.5 / 18.0 d（open 8）；W3 32.0 / 32.5 d（open 16）；W4 16.5 / 16.5 d（open 9）；未排期 0.0 / 0.0 d（open 0）。
+- **自动化测试**：69 条（Surefire（8 个报告））。
 - **TC 覆盖**：有效 42 条；完整 0、部分 4、未覆盖 38、延期 1（来源：CN-044/D 映射基线（qa CSV 未合入 main））。
 - **TODO(I-xx)**：20 处；按 Issue：I-21×1、I-23×2、I-24×1、I-25×3、I-30×1、I-31×3、I-34×1、I-35×3、I-36×1、I-37×2、I-41×1、I-42×1。
 - **文档校验**：check-docs=PASS；check-api-doc=PASS。

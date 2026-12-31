@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T12:29:59+08:00",
+  "generatedAt": "2026-12-31T15:25:51+08:00",
   "generatedBy": "A 端 · code/scripts/dashboard.mjs",
   "source": "docs/issues.csv + GitHub API（实时）",
   "repo": "https://github.com/YigariKalpas/SFT_project",
@@ -237,7 +237,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-24T10:43:11Z",
+      "updatedAt": "2026-12-31T07:04:11Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/8",
       "due": "W2",
       "estimateDays": 1.5,
@@ -318,7 +318,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-25T06:41:22Z",
+      "updatedAt": "2026-12-30T04:09:30Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/11",
       "due": "W2",
       "estimateDays": 2.5,
@@ -741,7 +741,8 @@
       "labels": [
         "area:billing",
         "type:feat",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M5 主链路贯通",
       "assigneeCode": "C",
@@ -749,16 +750,16 @@
       "assignees": [
         "Booooyy"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-29T04:18:34Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-31T07:25:41Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/27",
       "due": "W2",
       "estimateDays": 2,
       "dependsOn": "I-01",
       "acceptance": "试算 3–10 元；无匹配报错",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {

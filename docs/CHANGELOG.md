@@ -1758,6 +1758,63 @@
 **回退点**：撤回 `main` 的 `4c5d446` 合入与本 CN/配置改动，恢复 `didian.auth.enabled=false` 与旧 smoke/ApiContractTest；不改变种子哈希与接口契约。
 
 
+### CN-050 · 2026-12-29 答辩历史版本归档与变更说明
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-050 |
+| 日期 | 2026-12-29 |
+| 提出人 | 项目组（A 端，答辩材料） |
+| 类型 | 历史版本归档与答辩说明（不改业务代码/接口/口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：答辩需要讲清“冻结前基线 → 2026-12-20 口径冻结 → 当前实现”的变更轨迹，并保证先前版本可查、说明不被后续修改覆盖。此前归档只保存 B0/B1/B2 的部分文档，冻结后 CN-042–CN-049 的变更缺少一个集中的历史版本快照与答辩索引。
+
+**变更内容**：
+
+1. 新增 `docs/archive/2026-12-20-口径冻结基线/`：从 commit `b26113d`（CN-033）原样导出 01–12 的 12 份文档快照，并附 README；只读，不覆盖当前 `docs/` 根目录；
+2. 新增 `docs/records/2026-12-29-历史版本与变更说明（答辩）.md`：给出 B0→B1→B2→F1→W2 当前演进、历史版本查看命令、CN-042–CN-049 变更前后对照与答辩证据链；
+3. 更新 `docs/archive/README.md` 登记 F1 快照与使用约定；不改变 B0–B2 基线编号；
+4. README/STATUS/本 CN 与 `DiDian.slnx` 同步（归档文件仅作浏览）。
+
+**验证方式**：
+
+- 归档文件通过 `git show b26113d:docs/<file>` 导出，逐份字节数与来源一致；F1 归档目录 README 说明来源 commit；
+- `node code/scripts/ci/check-docs.mjs`：PASS（归档目录按约定不参与当前文档链接校验，当前文档与新 records 校验通过）；
+- 归档快照按“只读原样”保留（含历史行尾空白），CI 的 `git diff --check` 对 `docs/archive` 排除、`check-format.mjs` 跳过 archive，避免对历史文档做格式改写；
+- 不修改任何业务代码、接口、字段、错误码或表结构。
+
+**回退点**：删除 F1 归档目录与历史版本说明 records，还原 archive README/README/STATUS/DiDian.slnx 与本 CN；不影响当前实现。
+
+
+### CN-051 · 2026-12-31 合入 I-40 定价修正（#49）至 main
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-051 |
+| 日期 | 2026-12-31 |
+| 提出人 | 项目组（A 端，集成） |
+| 类型 | 工程集成（定价实现修正；不改接口/表/口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：PR #49 按 #27 / CN-030 F-17 完成五档计价生效区间与非法配置校验；C 于 2026-12-31 补 MySQL 8.4.10 边界时间回归；A 复审通过后合并到 `feature/billing`（`c5ea638`），再合入 `main`（`9958fc9`）。CN-049 已确认 (20) 允许匿名试算，权限阻塞解除。
+
+**变更内容**：
+
+1. `PricingRuleMapper` 按 `effective_from <= now < effective_to` 过滤生效规则；`BillingService` 只接受 3/5/6/8/10 并拒绝无匹配/非法配置（1101）；新增 `BillingServiceTest` 18 项；
+2. `main` 合入 feature/billing 的上述修正；无新增接口、字段、错误码、表/种子；
+3. #27（I-40）关闭；PR #49 合并；文档/度量与计数同步。
+
+**验证方式**：
+
+- `main @ 9958fc9`：`mvn.ps1 test` **69/69，0 failures/0 errors/0 skipped，BUILD SUCCESS**；
+- `mvn.ps1 package` BUILD SUCCESS；`smoke.ps1 -Profile h2 -Port 18080 -NoBuild` **SELF-CHECK: PASS**（含匿名试算 5 元）；
+- C 的 MySQL 8.4.10 回归：11:59:59 旧规则 401/3.00 元；12:00:00 新规则 402/5.00 元；12:00:01 新规则 402/5.00 元（见 #27 评论）；
+- `check-docs`/`check-api-doc`/`check-format`/`check-frontend-api`：PASS。
+
+**回退点**：撤回 `main` 的 `9958fc9` 合入及本 CN，恢复 billing 三个文件与旧测试；不改变已冻结接口与权限口径。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
