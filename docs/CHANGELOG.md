@@ -1904,8 +1904,9 @@
 **验证方式**：
 
 - PR #52 @ `3cb5958`：JDK 24.0.2 下 `mvn.ps1 test` **141/141，0 failures/0 errors/0 skipped，BUILD SUCCESS**；新增/更新的 `SettlementIntegrationTest` 覆盖 0 有效日 0 元单、`(28)` 查询补生成、审计 operator=骑手档案 `user_id`、明细不一致阻止确认、确认与审计同事务回滚；
+- 合并后 `main @ e3276e4`：`mvn.ps1 test` **141/141，BUILD SUCCESS**；
 - 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过；
-- 合并后 main 复跑与 MySQL 回归按 #29/#2 继续跟进（不阻断本 CN 文档口径）。
+- MySQL 回归按 #29/#2 继续跟进（不阻断本 CN 文档口径）。
 
 **回退点**：撤回 PR #52 的 `ScheduleTasks/SettlementService/RiderMapper/SettlementIntegrationTest` 改动与本 CN/文档回写；恢复 `SettlementService.confirm` 原 operator 写法与旧测试；不改变已冻结的 28 组接口、表结构与状态枚举。
 
