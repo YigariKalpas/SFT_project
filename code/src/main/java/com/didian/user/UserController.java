@@ -10,21 +10,20 @@ import java.util.List;
 
 /**
  * 资料与地址簿接口（03 §2.3(3)(4)）：/api/user/profile、/api/user/address。
- * 本人身份由鉴权拦截器提供。
+ * 本人身份由鉴权拦截器提供；地址写入统一委托 AddressService 管理归属与默认地址事务。
  */
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
 
     private final UserMapper users;
-    private final AddressMapper addresses;
-
+    private final AddressService addresses;
     private final CurrentUser current;
 
-    public UserController(UserMapper users, AddressMapper addresses, CurrentUser current) {
-        this.current = current;
+    public UserController(UserMapper users, AddressService addresses, CurrentUser current) {
         this.users = users;
         this.addresses = addresses;
+        this.current = current;
     }
 
     @GetMapping("/profile")
@@ -41,8 +40,7 @@ public class UserController {
         u.id = current.id();
         u.nickName = d.nickName;
         u.phoneMasked = d.phoneMasked;
-        users.update(u);
-        return Result.ok(true);
+        return Result.ok(users.update(u) > 0);
     }
 
     @GetMapping("/address")
@@ -52,34 +50,16 @@ public class UserController {
 
     @PostMapping("/address")
     public Result<Long> addAddress(@Valid @RequestBody AddressDTO d) {
-        long userId = current.id();
-        Address a = toAddress(userId, d);
-        if (a.isDefault) addresses.clearDefault(userId);
-        addresses.insert(a);
-        return Result.ok(a.id);
+        return Result.ok(addresses.add(current.id(), d));
     }
 
     @PutMapping("/address/{id}")
     public Result<Boolean> updateAddress(@PathVariable long id, @Valid @RequestBody AddressDTO d) {
-        long userId = current.id();
-        Address a = toAddress(userId, d);
-        a.id = id;
-        if (a.isDefault) addresses.clearDefault(userId);
-        return Result.ok(addresses.update(a) > 0);
+        return Result.ok(addresses.update(current.id(), id, d));
     }
 
     @DeleteMapping("/address/{id}")
     public Result<Boolean> deleteAddress(@PathVariable long id) {
-        return Result.ok(addresses.delete(id, current.id()) > 0);
-    }
-
-    private static Address toAddress(long userId, AddressDTO d) {
-        Address a = new Address();
-        a.userId = userId;
-        a.building = d.building;
-        a.room = d.room;
-        a.isDefault = d.isDefault;
-        a.note = d.note;
-        return a;
+        return Result.ok(addresses.delete(current.id(), id));
     }
 }
