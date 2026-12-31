@@ -216,7 +216,7 @@ SFT_project/
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
-│  ├─ CHANGELOG.md                （CN-001..CN-051）
+│  ├─ CHANGELOG.md                （CN-001..CN-052）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 ├─ .github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml ← Issue 表单（15 §3.1/§3.5/§3.2）
@@ -300,7 +300,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
 | `docs/dashboard/index.html` | **A 端协作看板**：Issue 看板（待开始/推进中/待评审/阻塞/已完成）、筛选、里程碑/成员负载、逾期与冻结口径入口；数据由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 生成（CN-032） |
-| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-051）/ 阶段快照（含 I-65 自动生成的度量段） |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-052）/ 阶段快照（含 I-65 自动生成的度量段） |
 | `docs/api/README.md` / `docs/api/frontend-api-snapshot.json` | **前端接口快照**：`docs/08 §7` 契约 + Controller 路由快照；校验前端 HTTP 调用是否命中（CN-043） |
 | `docs/records/口径冻结决议-2026-12-20.md` | 统一基本口径冻结决议（全员反馈汇总 + A 裁决；CN-030，拟 2026-12-20 18:00 生效） |
 | `docs/records/口径冻结前最终核对-2026-12-20.md` | **冻结前最终核对报告**：28 组接口、UC 设计、文档回写与冲突清零结果；采用“Issue 四人设计裁决优先于既有文档冲突”的核对口径（CN-033） |
@@ -313,6 +313,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/records/REV-2026-12-27-01-PR55-I14前端评审.md` | **W2 评审实例**：PR #55 前端评审的 R1–R8、P0/P1/P2 发现与整改要求（I-64，CN-047） |
 | `docs/records/DEF-台账-2026-12-27.md` | **W2 缺陷台账**：DEF-001（待修复）/DEF-002（已修复）及复验证据（I-64，CN-047） |
 | `docs/records/2026-12-29-历史版本与变更说明（答辩）.md` | **答辩历史版本说明**：B0→B1→B2→F1→W2 当前演进、CN-042–CN-050 变更前后对照、历史版本查看命令（CN-050） |
+| `docs/records/2026-12-31-A审核-I-12-驳回理由与冷却期.md` | **I-12 口径审核记录**：Issue #9 三项口径（驳回理由 1101、冷却期 2002、恰好满 30 天可重申）的 A 审核结论、文档同步与合入门槛（CN-052） |
 | `docs/archive/2026-12-20-口径冻结基线/` | **F1 冻结快照**：从 `b26113d` 导出的 01–12 只读副本，用于答辩对比（CN-050） |
 
 ## 9 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
