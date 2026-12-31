@@ -1,5 +1,6 @@
 package com.didian.config;
 
+import com.didian.billing.SettlementService;
 import com.didian.billing.WorkdayBatchService;
 import com.didian.user.RiderMapper;
 import org.slf4j.Logger;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 
 /**
@@ -26,10 +28,12 @@ public class ScheduleTasks {
     private static final Logger log = LoggerFactory.getLogger(ScheduleTasks.class);
     private final WorkdayBatchService workdayBatch;
     private final RiderMapper riders;
+    private final SettlementService settlements;
 
-    public ScheduleTasks(WorkdayBatchService workdayBatch, RiderMapper riders) {
+    public ScheduleTasks(WorkdayBatchService workdayBatch, RiderMapper riders, SettlementService settlements) {
         this.workdayBatch = workdayBatch;
         this.riders = riders;
+        this.settlements = settlements;
     }
 
     @Scheduled(cron = "0 */15 * * * ?")
@@ -60,6 +64,20 @@ public class ScheduleTasks {
 
     @Scheduled(cron = "0 10 0 1 * ?")
     public void generateSettlement() {
-        log.info("[skeleton] TODO(I-42): 次月 1 日 00:10 月度补助调度入口");
+        String month = YearMonth.now().minusMonths(1).toString();
+        List<Long> riderIds = riders.activeIds();
+        int processed = 0;
+        int failed = 0;
+        for (Long riderId : riderIds) {
+            try {
+                // 自动生成名单=全部 ACTIVE 骑手；零有效日也生成 0 元 PENDING_CONFIRM，与 (28) 按需生成口径一致。
+                settlements.generate(riderId, month);
+                processed++;
+            } catch (RuntimeException ex) {
+                failed++;
+                log.warn("月度补助生成失败 month={} riderId={}", month, riderId, ex);
+            }
+        }
+        log.info("月度补助生成完成 month={} total={} processed={} failed={}", month, riderIds.size(), processed, failed);
     }
 }
