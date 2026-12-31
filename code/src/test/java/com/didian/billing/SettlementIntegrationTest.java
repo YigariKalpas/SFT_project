@@ -5,6 +5,7 @@ import org.apache.ibatis.executor.Executor;
 import org.apache.ibatis.mapping.MappedStatement;
 import org.apache.ibatis.plugin.*;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -34,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("h2")
 class SettlementIntegrationTest {
     private static final long A = 42001L, B = 42002L;
+    private static final long A_USER = 52001L, B_USER = 52002L;
     private static final String MONTH = "2028-02";
     @Autowired SettlementService service;
     @Autowired JdbcTemplate jdbc;
@@ -68,6 +70,14 @@ class SettlementIntegrationTest {
         }
     }
 
+    @BeforeEach
+    void profiles() {
+        jdbc.update("insert into rider_profile(id,user_id,student_no,status) values(?,?,?,'ACTIVE')",
+                A, A_USER, "A42001");
+        jdbc.update("insert into rider_profile(id,user_id,student_no,status) values(?,?,?,'ACTIVE')",
+                B, B_USER, "B42002");
+    }
+
     @AfterEach
     void cleanup() {
         probe.failAfter = null;
@@ -76,6 +86,7 @@ class SettlementIntegrationTest {
                 + "(select id from settlement where rider_id in (?,?))", A, B);
         jdbc.update("delete from settlement where rider_id in (?,?)", A, B);
         jdbc.update("delete from workday where rider_id in (?,?)", A, B);
+        jdbc.update("delete from rider_profile where id in (?,?)", A, B);
     }
 
     private void day(long rider, LocalDate date, String status) {
@@ -95,7 +106,7 @@ class SettlementIntegrationTest {
     private int audits(long id) {
         return jdbc.queryForObject("select count(*) from status_flow where biz_type='SETTLEMENT' "
                 + "and biz_id=? and from_status='PENDING_CONFIRM' and to_status='SETTLED' and operator=?",
-                Integer.class, id, Long.toString(A));
+                Integer.class, id, Long.toString(A_USER));
     }
 
     @ParameterizedTest
@@ -218,6 +229,16 @@ class SettlementIntegrationTest {
         assertEquals(2002, assertThrows(BizException.class, () -> service.confirm(id, A)).code);
         assertEquals(state, service.generate(A, MONTH).status);
         assertEquals(0, audits(id));
+    }
+
+    @Test
+    void zeroValidDayQueryCreatesZeroAmountStatement() throws Exception {
+        mvc.perform(get("/api/settlement/" + MONTH).param("riderId", Long.toString(A)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value(1))
+                .andExpect(jsonPath("$.data.validDays").value(0))
+                .andExpect(jsonPath("$.data.totalAmount").value(0.0))
+                .andExpect(jsonPath("$.data.status").value("PENDING_CONFIRM"));
+        assertEquals(1, rows());
     }
 
     @Test

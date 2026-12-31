@@ -3,6 +3,7 @@ package com.didian.billing;
 import com.didian.common.BizException;
 import com.didian.common.ErrorCode;
 import com.didian.common.PageResult;
+import com.didian.user.RiderMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,14 +24,16 @@ public class SettlementService {
     private static final Logger log = LoggerFactory.getLogger(SettlementService.class);
 
     private final SettlementMapper sm;
+    private final RiderMapper riders;
 
     @Value("${didian.pay.daily-rate:100.00}")
     BigDecimal daily = BigDecimal.valueOf(100);
     @Value("${didian.pay.monthly-max-days:15}")
     int maxDays = 15;
 
-    public SettlementService(SettlementMapper s) {
+    public SettlementService(SettlementMapper s, RiderMapper riders) {
         this.sm = s;
+        this.riders = riders;
     }
 
     private YearMonth validate(long riderId, String month) {
@@ -119,7 +122,12 @@ public class SettlementService {
         if (sm.confirm(id, riderId) == 0) {
             throw new BizException(ErrorCode.STATE_NOT_ALLOWED, "结算单不存在或状态不允许确认");
         }
-        sm.auditConfirmation(id, Long.toString(riderId));
+        // 审计 operator 统一为登录用户 ID（CN-053）；过渡期 (21)/(28) 仍传 riderId，需由档案映射到 user_id。
+        Long riderUserId = riders.userIdOf(riderId);
+        if (riderUserId == null) {
+            throw new BizException(ErrorCode.STATE_NOT_ALLOWED, "骑手档案不存在，无法确认结算单");
+        }
+        sm.auditConfirmation(id, Long.toString(riderUserId));
         return SettlementVO.of(sm.byId(id));
     }
 }
