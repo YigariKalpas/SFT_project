@@ -76,7 +76,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/smoke.ps1
 | 命令 | 通过标准 |
 | --- | --- |
 | `check-env.ps1` | 6 项全 PASS，末尾 `SELF-CHECK: PASS`（输出 `-Json` 便于脚本读取） |
-| `mvn.ps1 test` | **12 tests / 0 failures / BUILD SUCCESS**（EnvSmoke 4、Workday 4、ApiContract 3、Dispatch 1） |
+| `mvn.ps1 test` | **17 tests / 0 failures / BUILD SUCCESS**（EnvSmoke 4、Workday 4、ApiContract 3、ConfigValidator 5、Dispatch 1） |
 | `smoke.ps1`（默认 `-Profile h2`） | jar、端口、Tomcat、`batch/run`（`code=1`）、`ack`（`data=true`）、`billing/quote`（M/跨校区 → 5 元）、`messages`（total≥1）全 PASS，结束后自动停应用 |
 
 ### 4.2 以 MySQL 模式运行（生产口径，默认 profile）
@@ -120,6 +120,11 @@ java -jar code/target/didian-0.1.0.jar
 | `run-app.ps1` | 按 h2/mysql profile 打包并前台启动应用（供 Visual Studio 2026 任务/终端使用；日志输出到当前窗口） |
 | `open-vs2026.ps1` | 一键用 Visual Studio 2026 打开本项目（默认 Open Folder；`-Solution` 打开 `DiDian.slnx`；`-DryRun` 只校验路径） |
 | `update-vs-slnx.mjs` | 刷新 `DiDian.slnx` 文件清单（按目录分组，跳过图片/导出二进制/构建产物） |
+| `ci/check-format.mjs`（`check-format.ps1`） | 格式与结构：行尾空白、混合换行、`*.ps1` UTF-8 BOM、JSON 可解析、XML/`.slnx` 良构 |
+| `ci/check-docs.mjs`（`check-docs.ps1`） | 内容：01–12 必需章节、相对链接/图片、CN/TC 编号唯一、`issues.csv` 完整性 |
+| `ci/check-api-doc.mjs`（`check-api-doc.ps1`） | 接口文档：`docs/08 §7` ↔ Controller 路由 ↔ `docs/03 §2.3` 请求路径 |
+| `ci/check-frontend-api.mjs`（`check-frontend-api.ps1`） | 前端接口快照：校验 `docs/api/frontend-api-snapshot.json`，并在 `code/frontend` 存在时校验前端 HTTP 调用命中契约 |
+| `metrics.mjs`（`metrics.ps1`） | I-65 过程度量：Issue 状态/按人分布、TODO(I-xx)、自动化测试、TC 覆盖、周工作量；`--write` 回填 `docs/STATUS.md` 度量段 |
 
 > **协作看板（A 端）**：执行 `powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/dashboard.ps1` 刷新 `docs/dashboard/index.html`；协作者按 `docs/15` 维护 `状态：推进中/待评审/已收尾` 与 `blocked` 标签即可在看板自动归类。
 
@@ -139,6 +144,33 @@ powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/open-vs2026.ps1
 - **`.editorconfig`**：统一 UTF-8/LF 与缩进；`*.ps1` 使用 UTF-8 BOM；`.gitignore` 已忽略 `.vs/`、`*.suo`、`*.user`；
 - 详细任务清单、限制与验证见 **`docs/16-Visual Studio 2026 接入说明.md`**。
 
+### 4.6 CI/CD 流水线与质量门禁（CN-043）
+
+`.github/workflows/ci-cd.yml` 将质量检查、构建与发布拆成独立作业（名称即分支保护 required status check 的 context）：
+
+| 作业 | 内容 | 产物 |
+| --- | --- | --- |
+| `CI · Format & structure` | 改动行 `git diff --check` + 仓库格式/JSON/XML 校验 | — |
+| `CI · Content & API contract` | 文档章节/链接/CN/TC/CSV 校验 + `docs/08 §7` ↔ Controller ↔ `docs/03 §2.3` 一致性 | — |
+| `CI · Frontend snapshot & build` | 接口快照校验；`code/frontend` 存在时 `npm ci`、lint/format/test（有脚本才跑）、`npm run build` | 前端 `dist` tgz |
+| `CI · Maven test (H2)` | `mvn -B -ntp test` | Surefire 报告 |
+| `CI · Build artifacts` | 依赖以上 4 个作业；构建 Spring Boot jar 并生成 SHA-256 | jar + `.sha256` |
+| `CD · Release artifacts (tag v*)` | `v*` 标签时下载 jar/前端/校验和并发布 GitHub Release | GitHub Release 附件 |
+
+本地复核（任选一种；PowerShell 包装需绕过执行策略）：
+
+```powershell
+node code/scripts/ci/check-format.mjs
+node code/scripts/ci/check-docs.mjs
+node code/scripts/ci/check-api-doc.mjs
+node code/scripts/ci/check-frontend-api.mjs
+# 或：powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/check-docs.ps1
+```
+
+- 前端接口快照见 `docs/api/frontend-api-snapshot.json`；契约变更后用 `node code/scripts/ci/check-frontend-api.mjs --update` 同步快照并随 CN 提交；
+- `main`/`develop` 的必需检查包含上述 4 个 `CI · ...` 作业（`package`/`release` 是构建与发布作业，不作为 PR 门禁）；
+- 构建产物：每次运行上传 Surefire 报告；前端存在时上传 `didian-frontend-<sha>`；`CI · Build artifacts` 上传 `didian-jar-<sha>`（含 jar 与 `didian-jar.sha256`）；`v*` 标签发布以上全部附件。
+
 ## 5 目录结构
 
 ```text
@@ -151,6 +183,18 @@ SFT_project/
 ├─ docs/                          ← 课程交付文档（01–16、issues.csv、CHANGELOG、STATUS）
 │  ├─ records/口径冻结决议-2026-12-20.md ← 统一基本口径冻结决议（CN-030）
 │  ├─ records/口径冻结前最终核对-2026-12-20.md ← 冻结前最终核对报告（CN-033）
+│  ├─ records/2026-12-22-反馈跟进与A审核清单.md ← 2026-12-22 反馈进度/A 审核/新增约束（CN-035）
+│  ├─ records/2026-12-23-提交梳理与本机代码现状.md ← 提交梳理与本机代码现状（CN-036）
+│  ├─ records/2026-12-23-相关Issue考察与A审核材料.md ← I-10/I-11/I-40/I-41/I-42 审核材料（CN-037）
+│  ├─ records/2026-12-25-未处理提交汇总与本地运行考察.md ← 未处理提交与本地运行考察（CN-040）
+│  ├─ records/2026-12-25-解决方案结构归档提交与最终回测.md ← 结构归档与最终回测/拉取要求（CN-040）
+│  ├─ records/2026-12-25-口径冻结收口记录.md ← I-07/I-08 冻结收口与关单记录（CN-042）
+│  ├─ records/REV-2026-12-27-01-PR55-I14前端评审.md ← W2 评审实例（I-64，CN-047）
+│  ├─ records/DEF-台账-2026-12-27.md ← W2 缺陷台账实例（I-64，CN-047）
+│  ├─ records/2026-12-29-历史版本与变更说明（答辩）.md ← 答辩历史版本/变更索引（CN-050）
+│  ├─ archive/2026-12-20-口径冻结基线/ ← F1 冻结文档快照（来源 b26113d）
+│  ├─ api/frontend-api-snapshot.json ← 前端接口契约快照（docs/08 §7 + Controller；CN-043）
+│  ├─ api/README.md               ← 快照生成/校验说明（CN-043）
 │  ├─ dashboard/index.html        ← A 端协作看板（+ data.json 快照；dashboard.ps1 刷新）
 │  ├─ 01-需求规约.md               （v2.0 冻结）
 │  ├─ 02-需求分析规约.md
@@ -172,13 +216,15 @@ SFT_project/
 │  ├─ 图片/ui/ui-01..21-*.png      ← 原型页面截图（1440×1180，21 张）
 │  ├─ export/                     ← 导出件：递点-界面设计.docx / .pdf（HTML 预览按 .gitignore 不入库）
 │  ├─ issues.csv                  （48 条 Issue，含 I-00、I-06~I-08、I-63~I-67）
-│  ├─ CHANGELOG.md                （CN-001..CN-034）
+│  ├─ CHANGELOG.md                （CN-001..CN-051）
 │  └─ STATUS.md
 ├─ .github/PULL_REQUEST_TEMPLATE.md
 ├─ .github/ISSUE_TEMPLATE/{task,bug_report,progress_feedback}.yml ← Issue 表单（15 §3.1/§3.5/§3.2）
+├─ .github/workflows/ci-cd.yml      ← GitHub Actions：格式/内容/前端快照/Maven test/构建产物/tag Release（CN-039/CN-043）
 └─ code/
    ├─ pom.xml
-   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init / dashboard / run-app / open-vs2026 / update-vs-slnx
+   ├─ scripts/                    ← check-env / mvn / smoke / mysql-start / mysql-stop / mysql-init / dashboard / run-app / open-vs2026 / update-vs-slnx / check-format|docs|api-doc|frontend-api（Node 包装）
+   ├─ scripts/ci/                 ← CI 校验实现：check-format/docs/api-doc/frontend-api.mjs + api-contract.mjs
    ├─ dashboard/template.html      ← 协作看板前端模板（无外部依赖，A 端）
    └─ src/
       ├─ main/java/com/didian/    ← common(5) / config(4) / user(22) / task(11) / station(11) / billing(16) / notify(4) / DidianApplication（共 74 个 Java 文件，含 DTO/VO）
@@ -187,6 +233,8 @@ SFT_project/
 ```
 
 **骨架现状（I-00 第二轮）**：28 组接口（03 §2.3 (1)–(28)）均已建路由与 DTO/VO；`common` 含统一异常处理/错误码、`config` 含 JWT 签发校验与鉴权拦截器（默认关闭）/定时任务入口；五档试算、今日进度、有效日列表、月结查询/确认、入库/上架、资料/地址簿、站内信、排班与骑手审核可运行；其余方法以 `TODO(I-xx)` 占位（返回 `code=5000`）。逐项状态与约束见 `docs/08-接口约束规约.md` §7/§12。
+
+> **2026-12-23 本机核对**：`main` @ `426e2fa` 工作区干净，`mvn.ps1 test` **12/12** 通过；C 的 5 个 `feat/I-*` 分支已 fetch 为远程跟踪引用但**未合入 main**，本机仍未实现真实注册登录（`AuthService` 为 `TODO(I-10)`）。详见 `docs/records/2026-12-23-提交梳理与本机代码现状.md`（CN-036）。
 
 ## 6 种子账号与数据（详见 `docs/07-I-00-环境构建与自查.md` §6）
 
@@ -197,7 +245,7 @@ SFT_project/
 | `student1` / `student2` | STUDENT | — | 各 1 条 `PENDING` 任务 |
 | `rider1` | RIDER | 站点 1 | `user.id=6`、`rider_profile.id=1`（ACTIVE），今日 08:00–20:00 排班 |
 
-- 初始口令统一 `Dd#123456`；`password_hash` 已替换为 **bcrypt 哈希**（CN-031，每账号独立 salt）—— **登录鉴权仍待 I-10 接入 AuthService**；已有 MySQL 库需 `mysql-init.ps1 -Reset` 或按种子执行 update 同步哈希；
+- 初始口令统一 `Dd#123456`；`password_hash` 已为 **bcrypt 哈希**（CN-031，每账号独立 salt）；登录/JWT 已接入（CN-049，`didian.auth.enabled=true`，注册/登录/匿名试算放行）；已有 MySQL 库需 `mysql-init.ps1 -Reset` 或按种子执行 update 同步哈希；
 - **ID 约定**：`rider_id` 在 `shift / task_order / workday / settlement` 中一律指 **`rider_profile.id`**；
 - 数据量：2 驿站、6 账号、5 槽位、5 件包裹（M/L/F）、5 档价、2 条待派任务、1 条站内信。
 
@@ -206,6 +254,8 @@ SFT_project/
 仓库：<https://github.com/YigariKalpas/SFT_project>（默认分支 `main`；规则详见 `docs/06-实施计划与Issue分工.md` §8）。
 
 ### 7.1 分支模型（按模块分区）
+
+> CI/CD：推送/PR 自动运行 GitHub Actions `.github/workflows/ci-cd.yml`（CN-039/CN-043）——格式与结构、内容与接口契约、前端接口快照（有前端时构建）、JDK 17 + H2 测试、jar/前端构建产物；`v*` 标签发布 GitHub Release。作业、本地命令与产物见 §4.6。
 
 | 分支 | 用途 | 规则 |
 | --- | --- | --- |
@@ -223,7 +273,7 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 
 - 标签（18 个）：`area:*`×8（infra/user/station/task/billing/front/qa/docs）、`type:*`×5（feat/test/docs/chore/bug）、`prio:*`×4（**`prio:critical`（P0 之上）**、P0/P1/P2）、`blocked`；
 - 里程碑（5 个）：M4 骨架可运行、M5 主链路贯通、M6 计酬与仓配完成、M7 测试通过、M8 验收交付；
-- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48）；**I-00/I-06 共 2 条已关闭（I-07/I-08 于 CN-027 重新打开，待 2026-12-18 24:00 冻结后关闭），其余 46 条 open**；**启动/口径 3 条保留 `prio:critical`（新增标签，P0 之上），I-05/I-63/I-65/I-67 提升为 P0**；**账号映射**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；**48/48 已 assign**（A 19/B 12/C 9/D 8；B 于 2026-12-19 接受邀请后补 assign）；启动模块 DDL 细化与统一基本口径冻结（DDL 2026-12-18 24:00）见 #41/#42/#43 评论与 `docs/13`；编号 ↔ `#` 对照表见 `docs/06` §8.5；
+- **工程化 Issue 48 条已发布**（40 条初始 I-00..#1 … I-62..#40 + 3 条启动 I-06..#41 / I-07..#42 / I-08..#43 + 5 条文档/过程控制 I-63..#44 … I-67..#48）；**截至 2026-12-31 共 14 条已关闭（#1、#2、#3、#4、#6、#7、#27、#41、#42、#43、#44、#45、#46、#48），其余 34 条 open**（#42/#43 按 CN-042 冻结收口；#44 I-63、#45 I-64、#46 I-65、#48 I-67 已关单；#3 I-02、#7 I-10 于 CN-049 集成后关单；#27 I-40 于 2026-12-31 集成后关单）；**启动/口径 3 条保留 `prio:critical`（新增标签，P0 之上），I-05/I-63/I-65/I-67 提升为 P0**；**账号映射**：A=YigariKalpas、B=Rayrayrayray35、C=Booooyy、D=zzih1205；**48/48 已 assign**（A 19/B 12/C 9/D 8；B 于 2026-12-19 接受邀请后补 assign）；启动模块 DDL 细化与统一基本口径冻结（CN-030，DDL 2026-12-20 18:00）见 #42/#43 评论与 `docs/13`；编号 ↔ `#` 对照表见 `docs/06` §8.5；
 - **2026-12-15 调整**：团队 4 人代号 **A/B/C/D**（原 6 角色合并）、截止 **W1–W4（DDL 2027-01-08）**，已同步到 40 条 Issue 正文与 5 个里程碑描述（详见 `docs/06` §2/§5、CN-018）。
 
 ## 8 文档索引
@@ -250,14 +300,25 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 | `docs/export/递点-界面设计.docx` / `.pdf` | 界面设计规约导出件（含 21 张原型截图；可用 Word / PDF 阅读器打开，HTML 预览可 Ctrl+P 另存） |
 | `docs/issues.csv` | 48 条 Issue 的 CSV（主责 A/B/C/D、截止 W1–W4；含 I-06~I-08 启动/口径项与 I-63~I-67 文档/过程控制项；账号映射 A=YigariKalpas / B=Rayrayrayray35 / C=Booooyy / D=zzih1205，已发派；截止 W1–W4 或具体日期） |
 | `docs/dashboard/index.html` | **A 端协作看板**：Issue 看板（待开始/推进中/待评审/阻塞/已完成）、筛选、里程碑/成员负载、逾期与冻结口径入口；数据由 `code/scripts/dashboard.ps1` 从 `issues.csv` + GitHub 生成（CN-032） |
-| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-034）/ 阶段快照 |
+| `docs/CHANGELOG.md` / `docs/STATUS.md` | 变更台账（CN 单，CN-001..CN-051）/ 阶段快照（含 I-65 自动生成的度量段） |
+| `docs/api/README.md` / `docs/api/frontend-api-snapshot.json` | **前端接口快照**：`docs/08 §7` 契约 + Controller 路由快照；校验前端 HTTP 调用是否命中（CN-043） |
 | `docs/records/口径冻结决议-2026-12-20.md` | 统一基本口径冻结决议（全员反馈汇总 + A 裁决；CN-030，拟 2026-12-20 18:00 生效） |
 | `docs/records/口径冻结前最终核对-2026-12-20.md` | **冻结前最终核对报告**：28 组接口、UC 设计、文档回写与冲突清零结果；采用“Issue 四人设计裁决优先于既有文档冲突”的核对口径（CN-033） |
+| `docs/records/2026-12-22-反馈跟进与A审核清单.md` | **2026-12-22 反馈跟进**：冻结确认（B/C 已确认、D 未确认）、C 的 5 个 PR（#49–#53）进度、A 审核/决策清单、新约束与合并顺序（CN-035；2026-12-23 追加本机实况补充） |
+| `docs/records/2026-12-23-提交梳理与本机代码现状.md` | **2026-12-23 提交梳理**：本机 main 提交（CN-029–CN-035）、74 Java 文件/12 tests 实况、C 的 5 个远程分支提交与代码要点、临时 worktree 复跑结果（CN-036 及补充） |
+| `docs/records/2026-12-23-相关Issue考察与A审核材料.md` | **I-10/I-11/I-40/I-41/I-42 考察材料**：Issue #7/#8/#27/#28/#29 与 PR #49–#53 的验收口径、关键代码、缺口与 A 待裁决清单（CN-037） |
+| `docs/records/2026-12-25-未处理提交汇总与本地运行考察.md` | **未处理提交汇总**：开放 PR #49–#54、本机 D 前端构建/CDP 实测、分支基线与审查关注点（CN-040） |
+| `docs/records/2026-12-25-解决方案结构归档提交与最终回测.md` | **结构归档与最终回测**：前后端分层归档范围、接口/口径/架构不变性核对、12/12 测试与 H2 冒烟、个人拉取要求（CN-040） |
+| `docs/records/2026-12-25-口径冻结收口记录.md` | **口径冻结收口**：I-07/I-08 四方确认记录、最新 DDL、#42/#43 关单与遗留文档清洁项（CN-042） |
+| `docs/records/REV-2026-12-27-01-PR55-I14前端评审.md` | **W2 评审实例**：PR #55 前端评审的 R1–R8、P0/P1/P2 发现与整改要求（I-64，CN-047） |
+| `docs/records/DEF-台账-2026-12-27.md` | **W2 缺陷台账**：DEF-001（待修复）/DEF-002（已修复）及复验证据（I-64，CN-047） |
+| `docs/records/2026-12-29-历史版本与变更说明（答辩）.md` | **答辩历史版本说明**：B0→B1→B2→F1→W2 当前演进、CN-042–CN-050 变更前后对照、历史版本查看命令（CN-050） |
+| `docs/archive/2026-12-20-口径冻结基线/` | **F1 冻结快照**：从 `b26113d` 导出的 01–12 只读副本，用于答辩对比（CN-050） |
 
 ## 9 环境自查要求（摘要；完整表见 `docs/07-I-00-环境构建与自查.md` §7）
 
 1. `check-env.ps1` 6 项全 PASS（JDK≥17、Maven、Node≥18、Git、数据库、8080 空闲）；
-2. `mvn test` 全部通过（基线 **12 tests / 0 failures**，含 `ApiContractTest`：校验 1101、TODO 5000、五档试算）；
+2. `mvn test` 全部通过（当前 **17 tests / 0 failures**，含 `ApiContractTest`：校验 1101、TODO 5000、五档试算；`ConfigValidatorTest` 5 项）；
 3. H2 启动后 `information_schema` 中 `public` 下 14 张表、≥5 个唯一约束、种子数量正确（`EnvSmokeTest`）；
 4. `smoke.ps1` 全 PASS（H2 默认；MySQL 用 `-Profile mysql`；含 `quote`/`messages` 两项接口检查），冒烟后 8080 自动释放；
 5. 改 `schema.sql` 必须同步 `schema-h2.sql`，并同步 `data-mysql.sql` / `data-h2.sql`；`mvn test` 通过视为一致；
@@ -266,8 +327,8 @@ PR 模板：`.github/PULL_REQUEST_TEMPLATE.md`（P1–P10 最小要素）；PR �
 
 ## 10 已知限制（详见 07 §8）
 
-- 骨架已建：28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器（`didian.auth.enabled=false`，I-10 后开启）+ 定时入口；**占位方法**统一抛 `5000 TODO(I-xx)`（清单见 08 §12）；
-- 登录/JWT 业务未实现（`password_hash` 已为 bcrypt 哈希，但注册/登录 AuthService 仍为占位；CN-031）、前端未开始；派发算法仍为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
+- 骨架已建：28 组接口路由 + DTO/VO + 统一异常 + 鉴权拦截器（`didian.auth.enabled=true`，CN-049 已开启）+ 定时入口；**占位方法**统一抛 `5000 TODO(I-xx)`（清单见 08 §12）；
+- 登录/JWT 已实现（注册/登录/失败锁定/登录流水；CN-049）、前端未开始；任务/仓配/计酬/消息等模块的 `userId/riderId` 过渡参数随各自 Issue 清理；派发算法仍为骨架简化版（容量按单数近似 6 分，未做件型拼单/楼栋聚类/排序键）；
 - 骨架过渡参数：`userId`/`riderId` 暂由 query/body 传入（鉴权接入后移除，见 08 §6/§7）；
 - `spring-boot:run` 在本机报 `ClassNotFoundException`，统一用 `package + java -jar`（`smoke.ps1` 走此路径）；
 - 本机 MySQL 非服务模式，重启后需 `mysql-start.ps1`；MySQL 中冒烟会推进任务状态，重复前先 `mysql-init.ps1 -Reset`；
