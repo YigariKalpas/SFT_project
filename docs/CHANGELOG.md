@@ -1787,6 +1787,34 @@
 **回退点**：删除 F1 归档目录与历史版本说明 records，还原 archive README/README/STATUS/DiDian.slnx 与本 CN；不影响当前实现。
 
 
+### CN-051 · 2026-12-31 合入 I-40 定价修正（#49）至 main
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-051 |
+| 日期 | 2026-12-31 |
+| 提出人 | 项目组（A 端，集成） |
+| 类型 | 工程集成（定价实现修正；不改接口/表/口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：PR #49 按 #27 / CN-030 F-17 完成五档计价生效区间与非法配置校验；C 于 2026-12-31 补 MySQL 8.4.10 边界时间回归；A 复审通过后合并到 `feature/billing`（`c5ea638`），再合入 `main`（`9958fc9`）。CN-049 已确认 (20) 允许匿名试算，权限阻塞解除。
+
+**变更内容**：
+
+1. `PricingRuleMapper` 按 `effective_from <= now < effective_to` 过滤生效规则；`BillingService` 只接受 3/5/6/8/10 并拒绝无匹配/非法配置（1101）；新增 `BillingServiceTest` 18 项；
+2. `main` 合入 feature/billing 的上述修正；无新增接口、字段、错误码、表/种子；
+3. #27（I-40）关闭；PR #49 合并；文档/度量与计数同步。
+
+**验证方式**：
+
+- `main @ 9958fc9`：`mvn.ps1 test` **69/69，0 failures/0 errors/0 skipped，BUILD SUCCESS**；
+- `mvn.ps1 package` BUILD SUCCESS；`smoke.ps1 -Profile h2 -Port 18080 -NoBuild` **SELF-CHECK: PASS**（含匿名试算 5 元）；
+- C 的 MySQL 8.4.10 回归：11:59:59 旧规则 401/3.00 元；12:00:00 新规则 402/5.00 元；12:00:01 新规则 402/5.00 元（见 #27 评论）；
+- `check-docs`/`check-api-doc`/`check-format`/`check-frontend-api`：PASS。
+
+**回退点**：撤回 `main` 的 `9958fc9` 合入及本 CN，恢复 billing 三个文件与旧测试；不改变已冻结接口与权限口径。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
