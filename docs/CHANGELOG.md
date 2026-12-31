@@ -1857,6 +1857,59 @@
 **回退点**：撤回本 CN 与上述文档/记录改动即可；不涉及业务代码、接口路径、字段、错误码或表结构，无需回滚数据库。
 
 
+### CN-053 · 2027-01-01 I-42/I-41 月结与批量核定口径确认（ACTIVE 名单、0 元单、operator 与异常）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-053 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（按确认结果落档；C 在 #29 反馈，历史 #28 反馈一并收口） |
+| 类型 | 口径澄清与工程集成（不改接口组数、字段、表结构或状态枚举） |
+| 状态 | 已实施 |
+
+**背景与动因**：C 在 #29（I-42）本地 H2 联调后提出自动月结名单、0 有效日是否落单、定时跳过后查询是否补生成，以及 #52 评审遗留的明细不一致、审计 operator、`4001` 可达性/越权码、MySQL 回归等问题。A 审核确认：自动月结采用**当前 ACTIVE 骑手**的收缩名单，并**保留 0 有效日的 0 元结算单**，以避免与接口 (28) 的查询按需生成行为不一致；明细不一致按“阻断确认 + `2002` + 告警日志、不改状态”固定；operator 统一为登录用户 ID；`4001` 不新增 HTTP 入口；I-41 系统错误分类按现实现固定。
+
+**对应 Issue / 功能设计引用**：
+
+- 自动月结名单与 0 元单：**Issue #29（I-42 月度补助生成）**；功能设计 `docs/04 §5.3`（次月 1 日 00:10 汇总上月 `workday`）；接口 `docs/08 §7(28)`（查询不存在时按有效日计算并幂等落库）；
+- 明细不一致：`docs/01 §5.4.4 B-01 异常事件流`、`docs/02 §2.3.1 B-01`、`docs/03 §2.6.4.9 settlement 表`；
+- operator：`docs/08 §6 第 5/7 条`（身份来源与审计操作者）；
+- `4001`：`docs/08 §8 月度补助`、`docs/08 §7 (21)(28)`；
+- I-41 批量核定与系统错误分类：`docs/04 §5.3`、Issue #28、PR #51。
+
+**变更内容**：
+
+1. **自动月结**：`ScheduleTasks.generateSettlement()` 接入次月 1 日 00:10；对当前 `ACTIVE` 骑手逐人调用 `SettlementService.generate(riderId, 上月)`；0 有效日也生成 `validDays=0`、`totalAmount=0`、状态 `PENDING_CONFIRM` 的记录；定时跳过后由 `GET /api/settlement/{month}` 按 `docs/08 §7(28)` 补生成；
+2. **明细不一致**：接受 C 现有实现——确认时按有效日重算校验，明细与汇总不一致则阻止确认、返回 `2002`、记录告警日志，不改变结算单状态、不新增状态/字段；回写 `docs/01/02/03/04/08`；
+3. **审计 operator**：`status_flow.operator` 统一为登录用户 ID（`userId` 字符串）；结算确认取 `rider_profile.user_id`（新增 `RiderMapper.userIdOf`），骑手档案缺失时确认返回 `2002` 且不写审计；回写 `docs/04/08`；
+4. **`4001`**：保持 28 组接口冻结，不新增显式生成 HTTP 入口；`generateExplicitly` 的 `4001` 仅作为服务层预留语义，在 CN/接口文档注明；
+5. **I-41 系统错误分类**：按 main #51 现实现固定——连接/权限/映射/事务类系统异常中止本批次并保留已提交骑手；其余单人异常记入返回 `failures` 并继续；失败结果仅返回值/日志，不新增 HTTP 接口或表；回写 `docs/04 §5.3`；
+6. **验证**：PR #52 分支 `feat/I-42-monthly-settlement @ 3cb5958` 包含调度接线、operator 映射与 0 有效日/审计测试，本机 `mvn.ps1 test` **141/141 BUILD SUCCESS**；Issue #29/#28 按本 CN 更新。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/01-需求规约.md | B-01 明细不一致异常事件流改为“阻止确认 + 2002 + 告警日志、不改状态（CN-053）” |
+| docs/02-需求分析规约.md | B-01 异常说明同步 |
+| docs/03-概要设计规约.md | settlement 表补充“无异常状态、明细不一致拦截”说明 |
+| docs/04-详细设计规约.md | §4.4.2 结算 Service、§5.3 自动月结/批量失败分类同步 |
+| docs/05-测试规约.md | TC-B-04/B-06 补充 0 有效日、ACTIVE 名单与明细不一致断言 |
+| docs/08-接口约束规约.md | §6 审计操作者、§7 (21)(28)、§8 月度补助/结算确认规则 |
+| docs/STATUS.md / README.md | CN 范围与实施记录同步 |
+| PR #52 | `ScheduleTasks`（00:10 调度）、`SettlementService`（operator）、`RiderMapper.userIdOf`、`SettlementIntegrationTest`（0 元 HTTP、operator 档案映射） |
+
+**不做的事**：不新增接口/HTTP 入口、状态枚举、表字段或种子；不改 `rider_profile`/`workday`/`settlement` 表结构；不改变 B-02 统计遗漏复核顺延口径；不改 28 组接口清单。
+
+**验证方式**：
+
+- PR #52 @ `3cb5958`：JDK 24.0.2 下 `mvn.ps1 test` **141/141，0 failures/0 errors/0 skipped，BUILD SUCCESS**；新增/更新的 `SettlementIntegrationTest` 覆盖 0 有效日 0 元单、`(28)` 查询补生成、审计 operator=骑手档案 `user_id`、明细不一致阻止确认、确认与审计同事务回滚；
+- 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过；
+- 合并后 main 复跑与 MySQL 回归按 #29/#2 继续跟进（不阻断本 CN 文档口径）。
+
+**回退点**：撤回 PR #52 的 `ScheduleTasks/SettlementService/RiderMapper/SettlementIntegrationTest` 改动与本 CN/文档回写；恢复 `SettlementService.confirm` 原 operator 写法与旧测试；不改变已冻结的 28 组接口、表结构与状态枚举。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
