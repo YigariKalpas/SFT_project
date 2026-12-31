@@ -12,4 +12,6 @@ import org.apache.ibatis.annotations.*; import java.util.List;
  @Options(useGeneratedKeys=true,keyProperty="id") int addShift(Shift s);
  @Select("select r.* from rider_profile r join shift s on s.rider_id=r.id where s.day=curdate() and r.status='ACTIVE'")
  List<RiderProfile> availableToday(@Param("stationId") long stationId);
+ @Select("select id from rider_profile where status='ACTIVE'")
+ List<Long> activeIds();
 }
