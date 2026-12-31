@@ -1,5 +1,6 @@
 package com.didian.user;
 
+import com.didian.common.AuditService;
 import com.didian.common.BizException;
 import com.didian.common.ErrorCode;
 import org.springframework.stereotype.Service;
@@ -11,10 +12,12 @@ import java.util.List;
 public class AddressService {
     private final AddressMapper addresses;
     private final UserMapper users;
+    private final AuditService audit;
 
-    public AddressService(AddressMapper addresses, UserMapper users) {
+    public AddressService(AddressMapper addresses, UserMapper users, AuditService audit) {
         this.addresses = addresses;
         this.users = users;
+        this.audit = audit;
     }
 
     public List<Address> listByUser(long userId) {
@@ -51,7 +54,10 @@ public class AddressService {
     public boolean delete(long userId, long id) {
         lockAddressBook(userId);
         Address target = lockOwned(userId, id);
-        if (target == null || target.isDefault) return false;
+        if (target == null) return false;
+        if (target.isDefault) {
+            throw new BizException(ErrorCode.STATE_NOT_ALLOWED, "删除默认地址前请先指定新的默认地址");
+        }
         return addresses.delete(id, userId) > 0;
     }
 
@@ -65,6 +71,7 @@ public class AddressService {
     private Address lockOwned(long userId, long id) {
         Address target = addresses.lockById(id);
         if (target != null && target.userId != userId) {
+            audit.denied("ADDRESS", id, userId, "NOT_OWNER");
             throw new BizException(ErrorCode.NO_PERMISSION, "无权操作该地址");
         }
         return target;

@@ -53,13 +53,16 @@ $outLog = Join-Path $codeDir 'target\smoke-run.log'
 $errLog = Join-Path $codeDir 'target\smoke-run.err.log'
 if ($Profile) { $env:SPRING_PROFILES_ACTIVE = $Profile } else { Remove-Item Env:SPRING_PROFILES_ACTIVE -ErrorAction SilentlyContinue }
 Report '激活 profile' $true $(if ($Profile) { $Profile } else { '(默认 MySQL，application.yml)' })
-$proc = Start-Process -FilePath $java -ArgumentList @('-jar', "`"$jar`"") -PassThru -WindowStyle Hidden `
+$proc = Start-Process -FilePath $java -ArgumentList @('-jar', "`"$jar`"", "--server.port=$Port") -PassThru -WindowStyle Hidden `
   -RedirectStandardOutput $outLog -RedirectStandardError $errLog
 
-function Invoke-Api([string]$url, [string]$method, [string]$body = $null) {
+function Invoke-Api([string]$url, [string]$method, [string]$body = $null, [string]$token = $null) {
   $req = [System.Net.WebRequest]::Create($url)
   $req.Method = $method
   $req.Timeout = 15000
+  if (-not [string]::IsNullOrEmpty($token)) {
+    $req.Headers.Add('Authorization', 'Bearer ' + $token)
+  }
   if (-not [string]::IsNullOrEmpty($body)) {
     $req.ContentType = 'application/json; charset=utf-8'
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
@@ -77,6 +80,14 @@ function Invoke-Api([string]$url, [string]$method, [string]$body = $null) {
   }
 }
 
+function Get-LoginToken([string]$username) {
+  $loginBody = '{"username":"' + $username + '","password":"Dd#123456"}'
+  $res = Invoke-Api ("http://127.0.0.1:{0}/api/auth/login" -f $Port) 'POST' $loginBody
+  $obj = $res.body | ConvertFrom-Json
+  if ($res.status -eq 200 -and $obj.code -eq 1) { return $obj.data.token }
+  return $null
+}
+
 $started = $false
 for ($i = 0; $i -lt 60; $i++) {
   Start-Sleep -Milliseconds 1000
@@ -92,8 +103,13 @@ Report ("应用启动（http://127.0.0.1:{0}）" -f $Port) $started $(if ($start
 
 $runOk = $false; $ackOk = $false
 if ($started) {
+  $stationToken = Get-LoginToken 'station1'
+  $riderToken = Get-LoginToken 'rider1'
+  $studentToken = Get-LoginToken 'student1'
+  $loginOk = [bool]($stationToken -and $riderToken -and $studentToken)
+  Report '登录换取 Token（station1/rider1/student1）' $loginOk $(if ($loginOk) { 'ok' } else { 'login failed' })
   try {
-    $r = Invoke-Api ("http://127.0.0.1:{0}/api/task/batch/run?stationId=1" -f $Port) 'POST'
+    $r = Invoke-Api ("http://127.0.0.1:{0}/api/task/batch/run?stationId=1" -f $Port) 'POST' $null $stationToken
     $json = $r.body | ConvertFrom-Json
     $runOk = ($r.status -eq 200 -and $json.code -eq 1)
     Report 'POST /api/task/batch/run?stationId=1' $runOk (($r.body -replace '\s+', ' '))
@@ -101,7 +117,7 @@ if ($started) {
     Report 'POST /api/task/batch/run?stationId=1' $false $_.Exception.Message
   }
   try {
-    $r2 = Invoke-Api ("http://127.0.0.1:{0}/api/task/1/ack?riderId=1" -f $Port) 'POST'
+    $r2 = Invoke-Api ("http://127.0.0.1:{0}/api/task/1/ack?riderId=1" -f $Port) 'POST' $null $riderToken
     $json2 = $r2.body | ConvertFrom-Json
     $ackOk = ($r2.status -eq 200 -and $json2.code -eq 1 -and $json2.data -eq $true)
     Report 'POST /api/task/1/ack?riderId=1' $ackOk (($r2.body -replace '\s+', ' '))
@@ -112,12 +128,12 @@ if ($started) {
     $q = Invoke-Api ("http://127.0.0.1:{0}/api/billing/quote" -f $Port) 'POST' '{"stationId":1,"sizeTier":"M","distanceTier":"CROSS_CAMPUS","fragile":false}'
     $jq = $q.body | ConvertFrom-Json
     $quoteOk = ($q.status -eq 200 -and $jq.code -eq 1 -and $jq.data.price -eq 5)
-    Report 'POST /api/billing/quote（M/跨校区 → 5 元）' $quoteOk (($q.body -replace '\s+', ' '))
+    Report 'POST /api/billing/quote（匿名，M/跨校区 → 5 元）' $quoteOk (($q.body -replace '\s+', ' '))
   } catch {
     Report 'POST /api/billing/quote' $false $_.Exception.Message
   }
   try {
-    $m = Invoke-Api ("http://127.0.0.1:{0}/api/messages?userId=4" -f $Port) 'GET'
+    $m = Invoke-Api ("http://127.0.0.1:{0}/api/messages?userId=4" -f $Port) 'GET' $null $studentToken
     $jm = $m.body | ConvertFrom-Json
     $msgOk = ($m.status -eq 200 -and $jm.code -eq 1 -and $jm.data.total -ge 1)
     Report 'GET /api/messages?userId=4' $msgOk (($m.body -replace '\s+', ' '))

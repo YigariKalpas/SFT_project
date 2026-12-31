@@ -1,5 +1,6 @@
 package com.didian.user;
 
+import com.didian.config.JwtUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.ibatis.executor.Executor;
 import org.apache.ibatis.mapping.MappedStatement;
@@ -24,7 +25,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "didian.auth.enabled=true")
 @ActiveProfiles("h2")
 @AutoConfigureMockMvc
 class AddressIntegrationTest {
@@ -35,6 +36,11 @@ class AddressIntegrationTest {
     @Autowired JdbcTemplate db;
     @Autowired AddressMapper mapper;
     @Autowired WriteProbe probe;
+    @Autowired JwtUtil jwt;
+
+    private String bearer(long userId) {
+        return "Bearer " + jwt.issue(userId, "STUDENT");
+    }
 
     // 不给测试加外层事务，直接观察业务写入是否原子提交。
     @TestConfiguration
@@ -72,6 +78,7 @@ class AddressIntegrationTest {
         probe.failAfter = null;
         probe.wrote = false;
         db.update("delete from address where user_id in (?,?)", A, B);
+        db.update("delete from status_flow where biz_type='ADDRESS' and operator in (?,?)", Long.toString(A), Long.toString(B));
         db.update("delete from user where id in (?,?)", A, B);
     }
 
@@ -87,19 +94,19 @@ class AddressIntegrationTest {
                 "isDefault", primary, "note", note));
     }
 
-    // userId 为 feature/user 当前过渡参数；这里验证归属，不替代后续 JWT 身份测试。
+    // 身份来自真实 JWT；不再使用 feature/user 的 userId 过渡参数。
     private ResultActions add(String payload) throws Exception {
-        return mvc.perform(post(PATH).param("userId", Long.toString(A))
+        return mvc.perform(post(PATH).header("Authorization", bearer(A))
                 .contentType(APPLICATION_JSON).content(payload));
     }
 
     private ResultActions edit(long id, boolean primary) throws Exception {
-        return mvc.perform(put(PATH + "/{id}", id).param("userId", Long.toString(A))
+        return mvc.perform(put(PATH + "/{id}", id).header("Authorization", bearer(A))
                 .contentType(APPLICATION_JSON).content(body("13栋", "406", primary, "new")));
     }
 
     private ResultActions remove(long id) throws Exception {
-        return mvc.perform(delete(PATH + "/{id}", id).param("userId", Long.toString(A)));
+        return mvc.perform(delete(PATH + "/{id}", id).header("Authorization", bearer(A)));
     }
 
     private void onlyDefault(long owner, long expected) {
@@ -110,7 +117,7 @@ class AddressIntegrationTest {
     @Test
     void noOtherUsersAddressesInEmptyList() throws Exception {
         seed(B, "12栋", true);
-        mvc.perform(get(PATH).param("userId", Long.toString(A)))
+        mvc.perform(get(PATH).header("Authorization", bearer(A)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty());
     }
 
@@ -119,7 +126,7 @@ class AddressIntegrationTest {
         long ordinary = seed(A, "11栋", false);
         long primary = seed(A, "12栋", true);
         seed(B, "12栋", true);
-        mvc.perform(get(PATH).param("userId", Long.toString(A)))
+        mvc.perform(get(PATH).header("Authorization", bearer(A)))
                 .andExpect(jsonPath("$.data.length()").value(2))
                 .andExpect(jsonPath("$.data[0].id").value((int) primary))
                 .andExpect(jsonPath("$.data[0].isDefault").value(true))
@@ -178,13 +185,21 @@ class AddressIntegrationTest {
     @Test
     void foreignEditMustBeForbidden() throws Exception {
         long other = seed(B, "12栋", true);
+        int before = db.queryForObject("select count(*) from status_flow where biz_type='ADDRESS' "
+                + "and biz_id=? and to_status='DENIED' and operator=?", Integer.class, other, Long.toString(A));
         edit(other, false).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value(1002));
+        assertEquals(before + 1, db.queryForObject("select count(*) from status_flow where biz_type='ADDRESS' "
+                + "and biz_id=? and to_status='DENIED' and operator=?", Integer.class, other, Long.toString(A)));
     }
 
     @Test
     void foreignDeleteMustBeForbidden() throws Exception {
         long other = seed(B, "12栋", false);
+        int before = db.queryForObject("select count(*) from status_flow where biz_type='ADDRESS' "
+                + "and biz_id=? and to_status='DENIED' and operator=?", Integer.class, other, Long.toString(A));
         remove(other).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value(1002));
+        assertEquals(before + 1, db.queryForObject("select count(*) from status_flow where biz_type='ADDRESS' "
+                + "and biz_id=? and to_status='DENIED' and operator=?", Integer.class, other, Long.toString(A)));
     }
 
     @Test
@@ -220,7 +235,7 @@ class AddressIntegrationTest {
     void defaultCannotBeDeletedBeforeReplacement() throws Exception {
         long old = seed(A, "10栋", true);
         seed(A, "11栋", false);
-        remove(old);
+        remove(old).andExpect(status().isOk()).andExpect(jsonPath("$.code").value(2002));
         onlyDefault(A, old);
         assertEquals(2, mapper.listByUser(A).size());
     }
