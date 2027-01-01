@@ -1,6 +1,11 @@
 package com.didian.station;
 
+import com.didian.common.BizException;
+import com.didian.common.ErrorCode;
 import com.didian.common.Result;
+import com.didian.user.CurrentUser;
+import com.didian.user.User;
+import com.didian.user.UserMapper;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,10 +24,14 @@ public class ParcelController {
 
     private final ParcelService svc;
     private final SlotMapper slots;
+    private final CurrentUser current;
+    private final UserMapper users;
 
-    public ParcelController(ParcelService svc, SlotMapper slots) {
+    public ParcelController(ParcelService svc, SlotMapper slots, CurrentUser current, UserMapper users) {
         this.svc = svc;
         this.slots = slots;
+        this.current = current;
+        this.users = users;
     }
 
     /** (15) 包裹入库 → { parcelId, recommendSlot } */
@@ -63,11 +72,15 @@ public class ParcelController {
         return Result.ok(svc.queryCode(waybillNo));
     }
 
-    /** (18) 核销取件 → { parcelId, slotCode }（骨架返回 Long，字段以正式接口为准） */
+    /** (18) 核销取件 → { parcelId, slotCode }（A 端接管的最小实现，CN-055） */
     @PostMapping("/pickup")
-    public Result<Long> pickup(@Valid @RequestBody PickupDTO d,
-                               @RequestParam(required = false, defaultValue = "0") long stationId) {
-        return Result.ok(svc.pickup(d, stationId));
+    public Result<Map<String, Object>> pickup(@Valid @RequestBody PickupDTO d,
+                                              @RequestParam(required = false, defaultValue = "0") long stationId) {
+        long operatorId = current.require("STATION", "ADMIN");
+        User user = users.byId(operatorId);
+        long effectiveStation = user != null && user.stationId != null ? user.stationId : stationId;
+        if (effectiveStation <= 0) throw new BizException(ErrorCode.BAD_PARAM, "站点 ID 无效");
+        return Result.ok(svc.pickup(d, effectiveStation, operatorId));
     }
 
     /** (19) 滞留清单 */
