@@ -1954,6 +1954,56 @@
 **回退点**：撤回 PR #57 的 `a3a967c` 及本 CN/文档回写；恢复 `ReviewDTO` 无 `@Size` 与旧文档字段说明；不涉及表结构、接口路径或错误码含义。
 
 
+### CN-055 · 2027-01-01 I-31/I-24 阻塞接管最小实现（待 B 审核完善）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-055 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（接管 B 逾期阻塞项的最小实现） |
+| 类型 | 工程接管与边界标注（不改接口组数、表结构或冻结口径） |
+| 状态 | 已实施（最小实现已合入 main；完整实现待 B 审核完善） |
+
+**背景与动因**：B（@Rayrayrayray35）在 2026-12-30 18:00 与 2027-01-01 12:00 两次约定时间后仍无分支/PR/进展回复；#21（I-32）因 #20（I-31）阻塞，#5（I-04）因 #16（I-24）阻塞。A 端按 `docs/06 §5.3` 接管两项依赖的**最小实现**以解除阻塞，并在 Issue/PR 中标明边界与缺失功能，要求 B 以模块负责人身份审核并完善；相关 Issue 不关闭。
+
+**变更内容**：
+
+1. **I-31 批次生成最小实现（PR #58，`feat/task` → main `53b3312`）**
+   - `DispatchService.run`：站点 + 15 分钟窗口幂等、手动/定时共用窗口截断、`ACTIVE` 且今日排班且站点归属的候选骑手、M=2/L=4/F=3 容量 6 分近似检查、回填 `task_count/capacity_score/status`；
+   - `BatchController`：实现 (13) `POST /api/batch/run` 返回 `{batchId,taskCount,dispatched}` 与 (14) `GET /api/batch`、`/api/batch/{id}`，补 STATION/ADMIN 角色校验；`TaskController` 兼容别名补角色校验与窗口截断；
+   - `ScheduleTasks.dispatchBatch`：每 15 分钟遍历站点触发；`RiderMapper.availableToday` 补站点过滤；
+   - `TaskBatchIntegrationTest` 3 项（幂等、列表/详情、容量不超）；
+   - **边界/缺失**：完整 I-32 分组/楼栋聚类/公平排序未实现（当前仅创建时间 + 容量分近似）；I-30 发布链路仍 TODO；I-33/I-34 改派/调配未实现；批次不自动重试失败任务；#20/#21 保持 open，B 审核并完善。
+2. **I-24 核销取件最小实现（PR #59，`feat/station` → main `8e72dab`）**
+   - `ParcelService.pickup`：人工（运单后 4 位 + 手机尾号）与取件码（`waybillNo+code` 或本站点哈希匹配）核销；包裹 `SHELVED/WAITING → PICKED`、库位 `OCCUPIED → CLEANING`；
+   - `ParcelController` (18)：STATION/ADMIN 身份校验、按站长所属站点核销、返回 `{parcelId, slotCode}`；
+   - `AuditService.flow`：成功迁移流水加入调用方事务；核销写 `status_flow(biz_type=PARCEL, from_status, to_status=PICKED, operator=userId, reason=MANUAL/CODE)`；
+   - `ParcelPickupIntegrationTest` 3 项（人工核销+流水、取件码核销+流水、错误码不落库）；
+   - **边界/缺失**：I-23 取件码仍为 `123456` 占位哈希，随机码/加盐哈希、`GET /api/parcel/code`、5 次错误锁 `3003/10 分钟` 未做；任务 `TAKEN` 联动、通知未做；为兼容骨架允许 `SHELVED/WAITING` 直核销；B 审核并完善，#16/#5 保持 open。
+3. **Issue/PR 边界与责任人**
+   - PR #58（Refs #20/#21/#33）与 PR #59（Refs #16/#5）正文已列出交付/缺失/审核要求，并请求 @Rayrayrayray35 审核；
+   - #20/#16 增加 A 接管最小实现说明与 B 待补齐清单；#21/#5 解除 `blocked` 标签并记录 A 继续项；
+   - 未新增接口路径、表字段、种子或错误码含义；不改变 CN-052/053/054 口径。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/08-接口约束规约.md | §7 (13)(14)(18) 标注最小实现与缺失；§12 缺口清单同步 |
+| docs/CHANGELOG.md / README.md / docs/STATUS.md | CN-055、范围与实施记录 |
+| 代码 | task：`DispatchService/TaskMapper/Batch/BatchController/TaskController/ScheduleTasks/RiderMapper`；station/common：`ParcelService/ParcelController/ParcelMapper/AuditService` |
+| 测试 | `TaskBatchIntegrationTest` 3 项、`ParcelPickupIntegrationTest` 3 项 |
+
+**验证方式**：
+
+- PR #58 分支与 PR #59 分支各自 H2 `mvn.ps1 test`：**144/144 BUILD SUCCESS**；
+- 合并后 `main @ 8e72dab`：`mvn.ps1 test` **147/147，0 failures/0 errors/0 skipped，BUILD SUCCESS**；
+- PR #58/#59 CI 检查通过；main 合并后以 CI 复验为准；
+- 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过。
+
+**回退点**：revert PR #58/#59 及其 feature/main 合并提交，恢复 task/station/common 原骨架与本 CN/文档；不影响既有接口路径、表结构、种子或已冻结口径。B 后续完善时以 Issue #20/#16/#21/#5 的边界清单为准。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
