@@ -1911,6 +1911,49 @@
 **回退点**：撤回 PR #52 的 `ScheduleTasks/SettlementService/RiderMapper/SettlementIntegrationTest` 改动与本 CN/文档回写；恢复 `SettlementService.confirm` 原 operator 写法与旧测试；不改变已冻结的 28 组接口、表结构与状态枚举。
 
 
+### CN-054 · 2027-01-01 I-11/I-12/I-13 评审反馈收口（审核时间、理由上限、排班 1101 与地址审计）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-054 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（评审 PR #57、Issue #10/#8 反馈并按推荐方案调整） |
+| 类型 | 口径澄清、PR 代码调整与文档回写（不改接口组数、表结构或状态枚举） |
+| 状态 | 已实施（PR #57 尚未合并，仍待 C 同步 main 与 MySQL 回归） |
+
+**背景与动因**：PR #57（I-12）按 CN-052 实现申请幂等/驳回冷却期；评审发现 `docs/03` 将 `approved_at` 定义为“审核通过时间”，而代码在驳回时也写入该字段并作为冷却期起点；同时 `reason` 仅校验非空白，未覆盖 `reject_reason varchar(255)` 上限。Issue #10（I-13）C 询问排班校验失败统一 `1101` 是否可接受；Issue #8（I-11）C 已复验 Token/403/拒绝审计，等待 A 侧收口。
+
+**确认与调整**：
+
+1. **I-12 `approved_at` 口径（方案 A）**：`approved_at` 作为统一“审核时间”，通过/驳回均写入审核时刻；不再新增 `rejected_at` 字段；回写 `docs/03 §2.6.4.12`、`docs/04 §4.1.1`、`docs/04 §4.1.3`；
+2. **I-12 驳回理由上限**：`ReviewDTO.reason` 增加 `@Size(max=255)`（与 `reject_reason` 列一致），缺失/纯空白/超长均返回 `1101` 且申请保持 `PENDING`；回写 `docs/04 §5.2`、`docs/05 TC-U-07`、`docs/08 §5.2`；PR #57 增加超长断言；
+3. **I-13 排班错误码（方案 A）**：档案不存在、非 ACTIVE（待审/驳回/停用）、开始时间不早于结束时间等校验失败统一返回 `1101`，不新增班次；回写 `docs/03 §2.3(25)`、`docs/04 §4.1.3`、`docs/08 §7(25)`；不改 `2101`（骑手接口/拦截器专用）；
+4. **I-11 越权审计落档**：`AuditService.denied` 使用 `REQUIRES_NEW`，写 `status_flow(biz_type=ADDRESS, biz_id=addressId, from_status=NULL, to_status=DENIED, operator=userId, reason=NOT_OWNER)`；越权返回 `1002`/HTTP 403；回写 `docs/04 §4.1.3`、`docs/08 §7(4)`/`§8`；关闭 #8（C 已在 main `d452775` 复验 59 项通过，main 全量 141/141）；
+5. **PR #57 合并门槛**：C 推送的是 `feature/user @ 87fe96c` 旧基线（105 项）；A 复审后要求先同步最新 main、补 MySQL 冷却/并发回归并重跑全量测试，再 Approve/合并；A 已在 PR 分支补 `ReviewDTO` 长度校验与测试（commit `a3a967c`），分支 H2 `mvn.ps1 test` **106/106 BUILD SUCCESS**。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/03-概要设计规约.md | (25) 排班错误码口径；rider_profile `approved_at` 说明 |
+| docs/04-详细设计规约.md | AddressService 审计、RiderProfile 审核时间、RiderService 规则、ReviewDTO 上限、createShift 校验 |
+| docs/05-测试规约.md | TC-U-07 增加 reason 最长 255/超长 1101 |
+| docs/08-接口约束规约.md | §5.2 reason 上限；§7(4)(25)；§8 地址越权审计 |
+| docs/STATUS.md / README.md | CN 范围与实施记录同步 |
+| PR #57 | `ReviewDTO` `@Size(max=255)`、`RiderMapper` 审核时间注释、`RiderApplicationIntegrationTest` 超长理由断言 |
+
+**不做的事**：不新增接口、表字段、状态或种子；不改 `2101` 的骑手接口含义；不改变 CN-052 的 30 天边界与并发口径；PR #57 不在本次直接合并（等待 main 同步与 MySQL 回归）。
+
+**验证方式**：
+
+- PR #57 @ `a3a967c`：`mvn.ps1 test` **106/106，0 failures/0 errors/0 skipped，BUILD SUCCESS**（含新增超长驳回理由用例）；
+- main @ `d452775`：既有 141/141 与 #8 复验证据（C 59 项通过）保持有效；
+- 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过；
+- PR #57 合并前按推荐门槛补同步 main、MySQL 回归与全量复跑。
+
+**回退点**：撤回 PR #57 的 `a3a967c` 及本 CN/文档回写；恢复 `ReviewDTO` 无 `@Size` 与旧文档字段说明；不涉及表结构、接口路径或错误码含义。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
