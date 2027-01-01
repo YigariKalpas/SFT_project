@@ -2,6 +2,9 @@ package com.didian.config;
 
 import com.didian.billing.SettlementService;
 import com.didian.billing.WorkdayBatchService;
+import com.didian.station.Station;
+import com.didian.station.StationMapper;
+import com.didian.task.DispatchService;
 import com.didian.user.RiderMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,16 +32,28 @@ public class ScheduleTasks {
     private final WorkdayBatchService workdayBatch;
     private final RiderMapper riders;
     private final SettlementService settlements;
+    private final DispatchService dispatch;
+    private final StationMapper stations;
 
-    public ScheduleTasks(WorkdayBatchService workdayBatch, RiderMapper riders, SettlementService settlements) {
+    public ScheduleTasks(WorkdayBatchService workdayBatch, RiderMapper riders, SettlementService settlements,
+                         DispatchService dispatch, StationMapper stations) {
         this.workdayBatch = workdayBatch;
         this.riders = riders;
         this.settlements = settlements;
+        this.dispatch = dispatch;
+        this.stations = stations;
     }
 
     @Scheduled(cron = "0 */15 * * * ?")
     public void dispatchBatch() {
-        log.info("[skeleton] TODO(I-31): 15 分钟派发批次调度入口 @{}", LocalDateTime.now());
+        LocalDateTime windowStart = DispatchService.windowOf(LocalDateTime.now());
+        for (Station station : stations.listAll()) {
+            try {
+                dispatch.run(station.id, windowStart);
+            } catch (RuntimeException ex) {
+                log.error("派发批次失败 stationId={} windowStart={}", station.id, windowStart, ex);
+            }
+        }
     }
 
     @Scheduled(cron = "0 0 2 * * ?")
