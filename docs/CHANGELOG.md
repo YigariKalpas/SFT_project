@@ -1269,6 +1269,691 @@
 
 **回退点**：删除 `DiDian.slnx`、`tasks.vs.json`、`.editorconfig`、`code/scripts/{run-app,open-vs2026}.ps1`、`code/scripts/update-vs-slnx.mjs`、`docs/16-Visual Studio 2026 接入说明.md`；还原 `.gitignore` 与 README/STATUS/CHANGELOG 相关条目；回到 CN-033 状态。
 
+### CN-035 · 2026-12-22 反馈跟进与 A 审核清单
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-035 |
+| 日期 | 2026-12-22 |
+| 提出人 | 项目组（A 端跟进） |
+| 类型 | 项目过程记录（反馈进度 / A 审核清单 / 新约束汇总） |
+| 状态 | 已实施 |
+
+**背景与动因**：冻结前核对（CN-033）后，B/C 已在 #42/#43 确认冻结；C 于 12-21/12-22 提交 I-10 反馈与 5 个 PR（#49–#53）；需整理反馈进度、A（组长）审核/决策事项，以及 PR 引入的新约束/改动，便于后续评审与合并。
+
+**变更内容**：
+
+1. 新增 **`docs/records/2026-12-22-反馈跟进与A审核清单.md`**：记录冻结确认（B/C 已确认、D 未确认；#43 标签 状态：已收尾、#42 状态：待评审）、C 的 #7 进度评论（I-10 真实 BCrypt、dc2f84d、33 tests/AuthTest 21、H2 冒烟通过、TC-U-01~04 通过、默认 auth 关闭待 #3）、5 个 PR 详情（#49–#53：分支/目标/规模/草稿/reviewer/自测/A 审核点）、A 审核与决策清单（A-1..A-10）、新约束/改动表、合并顺序与测试/MySQL/CI 缺口；
+2. 结论要点：#50 先于 #53（UserController/UserMapper 重叠、lockById）；#49 待 A 裁决 (20) 匿名试算权限（08 §6 vs §7，#50 默认 auth 关闭）；#51/#52 待 A 接 23:59 / 次月 00:10 调度与 #28；各 PR 未做 MySQL 回归；#6 CI 未建（PR 无 checks）；#53 等 A 公共审计；D 仍未确认冻结/无新 PR；
+3. 文档同步：README（records 索引/CHANGELOG 范围 CN-001..CN-035）、STATUS 增 CN-035 条目；刷新 `docs/dashboard`（实时 48 Issue / 2 closed / 46 open，与最新标签一致）与 `DiDian.slnx`（144 文件）；本 CN。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `docs/records/2026-12-22-反馈跟进与A审核清单.md` | 新增 |
+| README/STATUS/CHANGELOG | 索引、快照、CN 同步 |
+| `docs/dashboard/index.html`/`data.json` | 刷新（实时 48 Issue、2 closed / 46 open） |
+| `DiDian.slnx` | 重新生成（144 文件，收录本报告） |
+| 代码/PR/Issue 状态 | **不改**（仅跟进分析；PR 仍未 review/merge，Issue 状态不变） |
+
+**不做的事**：不代替 PR 审核/批准/合并；不修改 C 的 PR 分支；不修改冻结口径/PR 代码；不改 Issue 状态（仍 48 条实际 Issue：2 closed / 46 open；5 个 PR open）。
+
+**验证方式**：GitHub API 核对：Issue 实际 48 条（2 closed/46 open）+ 5 个 open PR；PR #49–#53 均 mergeable clean；#49 non-draft 且 requested reviewer=YigariKalpas，#50 non-draft、#51–#53 draft 且无 review；B/C 冻结确认评论时间（12-20 17:01 / 16:31）、C #7 评论（12-21 13:33）、C 的 5 个分支 HEAD；本地 `git status` 仅文档/看板/生成文件变更。
+
+**回退点**：删除 `docs/records/2026-12-22-反馈跟进与A审核清单.md`；还原 README/STATUS/CHANGELOG 与看板生成物至 CN-034 状态；本 CN 仅记录分析，不改代码/PR。
+
+### CN-036 · 2026-12-23 提交梳理与本机代码现状
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-036 |
+| 日期 | 2026-12-23 |
+| 提出人 | 项目组（A 端本机核对） |
+| 类型 | 项目过程记录（提交梳理 / 本机代码现状 / 文档同步） |
+| 状态 | 已实施 |
+
+**背景与动因**：CN-035 报告引用的是 GitHub PR/评论口径；为避免把 C 的远程分支实现误当成已进入本机 `main` 的代码，需按本机真实 git 状态与实测结果重新梳理提交并同步文档。
+
+**变更内容**：
+
+1. 新增 **`docs/records/2026-12-23-提交梳理与本机代码现状.md`**：记录本机 `main` @ `426e2fa`、工作区干净、74 个 Java 文件、`mvn.ps1 test` 实测 **12/12**（ApiContractTest 3、WorkdayServiceTest 4、EnvSmokeTest 4、DispatchServiceTest 1）；逐条列 CN-029–CN-035 的 main 提交与代码改动；列明 main 当前仍为骨架（`AuthService` 为 TODO、无 `CurrentUser/LoginAttempts/RoleService/AddressService/WorkdayBatchService`、`ScheduleTasks` 为 TODO 日志、`BillingService`/ `SettlementService` 为骨架子集）；单独列出 C 的 5 个 `origin/feat/*` 分支的提交、差异、代码要点与“未合入/未复跑”状态；
+2. 在 `docs/records/2026-12-22-反馈跟进与A审核清单.md` 追加第 6 节“本机实况补充（2026-12-23 核对）”，保留原 12-22 内容；
+3. 同步 README（记录索引、CHANGELOG 范围、骨架现状本机核对注记）、STATUS（快照时间、Issue/代码/账号/远端事实、CN-036 条目）、CHANGELOG 本 CN；重新生成 `DiDian.slnx` 并刷新看板。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `docs/records/2026-12-23-提交梳理与本机代码现状.md` | 新增 |
+| `docs/records/2026-12-22-反馈跟进与A审核清单.md` | 追加第 6 节本机补充 |
+| README/STATUS/CHANGELOG | 索引、快照、CN 同步 |
+| `DiDian.slnx`、`docs/dashboard/*` | 重新生成/刷新 |
+| 代码/分支/Issue | **不改**（未合并 C 分支、未创建本地 feat 分支、未修改 Issue 状态） |
+
+**不做的事**：不把 C 的远程分支合入 `main`；不修改 C 的分支代码；不在本机复跑 C 的分支测试（因此文中分支测试数标注为 C 的 PR/评论声明）；不改冻结口径。
+
+**验证方式**：本机 `git status --short`（干净）、`git log -6`、`git diff --stat origin/main...origin/feat/*`、`git show` 检查分支代码；`git ls-tree` 对比 main/分支测试文件；`powershell -NoProfile -ExecutionPolicy Bypass -File code/scripts/mvn.ps1 test` 实跑 **12/12**；README/STATUS/CHANGELOG 关键词检索确认同步。
+
+**回退点**：删除新增报告；还原 CN-035 报告追加段、README/STATUS/CHANGELOG 与 `DiDian.slnx`/看板生成物至 CN-035 状态（`426e2fa`）。
+
+### CN-037 · 2026-12-23 相关 Issue 考察与 A 审核材料
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-037 |
+| 日期 | 2026-12-23 |
+| 提出人 | 项目组（A 端审核准备） |
+| 类型 | 项目过程记录（Issue 考察 / 代码证据 / A 待裁决口径） |
+| 状态 | 已实施（待 A 审核裁决） |
+
+**背景与动因**：I-10/I-11/I-40/I-41/I-42 的 PR #49–#53 已提交，需要按 Issue 验收标准与冻结口径逐项考察代码，给 A 提供可审核的代码证据和明确待裁决项；同时在本机临时 worktree 复跑分支测试，核实 C 的 PR 自测声明。
+
+**变更内容**：
+
+1. 新增 **`docs/records/2026-12-23-相关Issue考察与A审核材料.md`**：按 Issue #7/#8/#27/#28/#29 分节列出验收标准（TC-U-01~05、TC-B-01~08）、CN-030/01/03/04/05/08 依据、关键代码（AuthService/LoginAttempts/CurrentUser、AddressService、PricingRuleMapper/BillingService、WorkdayBatchService、SettlementService）、本机实测结果与 A 待审核 P0/P1 清单；
+2. 本机临时 worktree 复跑结果：#50 I-10 **33 项 1 Error**（`AuthTest.expirationAndSuccessfulLoginResetFailures`，Java 24 下 Mockito/ByteBuddy 不支持 `mock(Clock.class)`；其余 32 项通过），#49 I-40 30/30、#51 I-41 32/32、#52 I-42 35/35、#53 I-11 40/40 通过；均为 H2，MySQL 未测；
+3. 关键待 A 裁决项：口令 6–64 字符与 72 UTF-8 字节附加限制、`(24)` 驳回返回角色、登录审计、RIDER→STUDENT 在途检查、#53 必须改用 `CurrentUser` 并补 TC-U-05 审计、删除默认地址/同楼栋重复口径、匿名试算权限（08 §6 vs §7）、系统错误分类、I-42 自动生成名单与零有效日、明细不一致处理、`status_flow.operator` 统一、I-41/I-42 调度与 B I-35 联调；
+4. 同步：`docs/records/2026-12-23-提交梳理与本机代码现状.md` 追加分支复跑结果；README（记录索引/CHANGELOG 范围）、STATUS（CN-037 条目）、CHANGELOG 本 CN；重新生成 `DiDian.slnx` 并刷新看板。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `docs/records/2026-12-23-相关Issue考察与A审核材料.md` | 新增 |
+| `docs/records/2026-12-23-提交梳理与本机代码现状.md` | 追加第 6 节分支测试复跑结果 |
+| README/STATUS/CHANGELOG | 索引、快照、CN 同步 |
+| `DiDian.slnx`、`docs/dashboard/*` | 重新生成/刷新 |
+| 代码/分支/Issue | **不改**（未修改/合并 C 分支，未关闭 Issue，未改冻结文档） |
+
+**不做的事**：不代替 A 作出裁决；不合并 #49–#53；不修改 C 的分支代码；不修改冻结的 01/03/04/05/08 口径；不跑 MySQL（#2 待补）。
+
+**验证方式**：本机临时 worktree 五个分支 `code/scripts/mvn.ps1 test`（JDK 24.0.2、H2）实跑；`git show`/`git diff` 核对关键代码；本机 `main` 12/12；GitHub API 读取 Issue #7/#8/#27/#28/#29 与 PR #49–#53 正文/评论；README/STATUS/CHANGELOG 检索确认同步。
+
+**回退点**：删除新增报告；还原 CN-036 报告追加段、README/STATUS/CHANGELOG 与 `DiDian.slnx`/看板生成物至 CN-036 状态（`1fd3de9`）。
+
+### CN-038 · 2026-12-23 概要设计图表优化（架构细分与设计类图）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-038 |
+| 日期 | 2026-12-23 |
+| 提出人 | 项目组（A 端排版优化） |
+| 类型 | 文档格式优化（不改口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：原 `03` §2.1 仅有一张粗粒度架构图、§2.2 只有类清单，缺少可评审的细分视图、图元说明与类图。按“仅优化文档内容与图表格式、不改变已有规约口径/不新增约束”的原则补充图示与说明。
+
+**变更内容**：
+
+1. `docs/03-概要设计规约.md` §2.1 细分为：2.1.1 总体分层架构图、2.1.2 模块依赖与跨模块接口图、2.1.3 部署与外部接口视图；每图后附“图中元素说明/图中节点说明”，逐项关联接口编号、表或章节；
+2. §2.2.1–§2.2.5 补 user、task、station、billing、notify/common 五张 Mermaid 设计类图及类/元素说明；类名、字段、方法与接口映射沿用 02/03/04 既有设计；
+3. **保留用户未提交修改**：`03` 的修订历史日期、`1.2 参考资料` 第 1 条、`**关键取舍说明**：` 标题，以及 `04` 的修订历史日期均未被覆盖；
+4. 同步 README（CHANGELOG 范围 CN-001..CN-038）与 STATUS（本 CN 条目）；未改动 `docs/04` 的其他内容。
+
+**影响范围（条目级）**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| `docs/03-概要设计规约.md` | 架构图细分、图中元素/节点说明、5 张设计类图；保留用户修改 |
+| `docs/04-详细设计规约.md` | 仅保留用户已有的修订历史日期修改（本 CN 不改动） |
+| README/STATUS/CHANGELOG | 索引范围、状态快照与 CN 记录 |
+
+**不做的事**：不改变任何接口、字段、状态机、表结构、错误码或约束口径；不新增业务规则；不修改 C 的分支、不合并 PR、不关闭 Issue。
+
+**当前遗留问题声明（详见 CN-037 报告与各 Issue 反馈）**：I-10 本机测试 1 Error 与 72 字节/审核响应/登录审计等口径项；I-11 #53 仍使用 userId 查询参数且缺 403 审计；I-40 匿名试算权限待裁决；I-41/I-42 调度与 B I-35 未接、I-42 自动名单/零有效日未定、审计 operator 不一致；五个分支均未做 MySQL 回归。
+
+**验证方式**：`docs/03` Mermaid 块 9 个（3 张架构/部署图 + 5 张类图 + 原 ER 图），结构/围栏闭合检查通过；`docs/03` 中用户修改行（1.2 第 1 条、关键取舍标题）与 `docs/04` 原修改均保留；本机 `main` 代码未改动。
+
+**回退点**：按 CN-038 逆序还原 `docs/03` 图表与表格、README/STATUS/CHANGELOG；保留用户原有修改。提交见本次 docs 提交。
+
+
+### CN-039 · 2026-12-24 CI/CD 基础流水线
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-039 |
+| 日期 | 2026-12-24 |
+| 提出人 | 项目组（A 端，I-05 基础设施） |
+| 类型 | 工程配置（CI/CD） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-05（#6）要求每次推送自动运行 `mvn test` 并提供构建产物；此前 `.github/workflows/` 为空，PR/推送无自动检查。新增一条基于 GitHub Actions 的基础 CI/CD 流水线。
+
+**变更内容**：
+
+1. 新增 `.github/workflows/ci-cd.yml`：
+   - 触发：`push` 到 `main/develop/feature/**/feat/**/fix/**` 与 `v*` 标签；`pull_request` 到 `main/develop/feature/**`；支持 `workflow_dispatch`；
+   - 并发控制：同一 workflow + ref 的新运行取消旧运行；
+   - 权限：默认 `contents: read`，tag 发布 job 单独 `contents: write`；
+   - **CI job**：JDK 17（Temurin）+ Maven 缓存，在 `code/` 执行 `mvn -B -ntp test`（测试 profile 为 H2），上传 Surefire 报告；
+   - **CD package job**：仅 `push` 到 `main` 或 `v*` 标签时运行，执行 `mvn -B -ntp -DskipTests package`，上传 `didian-*.jar` 构建产物；
+   - **CD release job**：仅 `v*` 标签运行，下载 jar 并用 `softprops/action-gh-release@v2` 发布 GitHub Release。
+2. 文档同步：README 目录树/CHANGELOG 范围、STATUS 快照、本 CN；`DiDian.slnx` 重新生成以收录 workflow；未修改业务代码与冻结口径。
+
+**验证方式**：
+
+- 本机 `main` 基线测试仍为 `mvn.ps1 test` **12/12**；
+- 首次推送 `main @ 9316ce0` 触发 GitHub Actions 运行 #1（`CI/CD · 递点`）**success**，运行链接：<https://github.com/YigariKalpas/SFT_project/actions/runs/51714759712>；
+- 作业结果：`CI · Maven test (H2)` success；`CD · Package jar artifact` success；`CD · Release artifact (tag v*)` 因非 tag 条件 skipped；已上传 Surefire 报告与 `didian-jar-9316ce0...` 产物。
+
+**回退点**：删除 `.github/workflows/ci-cd.yml`，还原本 CN 与文档索引生成物；不影响业务代码。
+
+
+### CN-040 · 2026-12-25 解决方案前后端分层归档与最终回测
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-040 |
+| 日期 | 2026-12-25 |
+| 提出人 | 项目组（A 端结构归档） |
+| 类型 | 工程文档结构优化（不改代码/接口约束/口径/架构） |
+| 状态 | 已实施并提交 |
+
+**背景与动因**：`DiDian.slnx` 上一版按业务模块归档；本次在不移动实际文件、不修改业务代码的前提下，进一步拆分为“前端 / 后端”并按技术分层展示，方便在 Visual Studio 2026 中按 Controller/Service/Mapper/Entity/DTO-VO/Test 与前端页面/组件/路由/状态/接口层浏览。
+
+**变更内容**：
+
+1. `DiDian.slnx`：逻辑文件夹改为前后端分层结构：前端（入口与构建/路由/状态管理/接口/视图/组件/样式/静态资源/文档与截图，待 frontend 分支合入后生成）；后端按 user/task/station/billing/notify 模块再分 Controller/Service/Mapper/Entity/DTO-VO/Test；common/config/启动入口/测试基线/资源/构建 独立分组；文档、看板、协作、脚本、工程配置保持分类归档；
+2. `code/scripts/update-vs-slnx.mjs`：生成器增加前后端/模块/分层分类规则（仅解决方案视图分组，不参与应用运行）；
+3. `docs/16-Visual Studio 2026 接入说明.md`：同步新的逻辑文件夹结构、模块/分层映射与 2026-12-25 修订记录；
+4. 纳入前一轮审查文档 `docs/records/2026-12-25-未处理提交汇总与本地运行考察.md`，并新增最终回测记录 `docs/records/2026-12-25-解决方案结构归档提交与最终回测.md`（含接口约束/口径/架构核对与个人拉取要求）；
+5. 同步 README/STATUS 索引与范围。
+
+**最终回测与不变性核对**：
+
+- 以 `5b61cf4` 为基线，`git diff -- code/src code/pom.xml` 无差异；`docs/01`–`09`、`docs/06`、`docs/08` 无差异；Java 包结构/调用关系/模块依赖/接口路径与字段/错误码/口径均未变；
+- 唯一 `code/` 改动为解决方案生成工具 `code/scripts/update-vs-slnx.mjs`，不是业务代码；
+- 本机 `code/scripts/mvn.ps1 test`：**12/12，BUILD SUCCESS**；`code/scripts/smoke.ps1 -Profile h2`：**SELF-CHECK: PASS**；
+- `DiDian.slnx` XML 解析通过，所有 78 个 Java 文件均归入模块/分层，无重复/缺失路径；
+- 结论：**未发现对具体代码、接口约束、口径或架构的变更，无需回退**。
+
+**影响范围**：
+
+| 文件 | 变更 |
+| --- | --- |
+| `DiDian.slnx` | 前后端分层逻辑分组 |
+| `code/scripts/update-vs-slnx.mjs` | 分组规则（工具脚本） |
+| `docs/16-Visual Studio 2026 接入说明.md` | 文件夹结构说明 |
+| `docs/records/2026-12-25-*.md` | 审查汇总与最终回测记录 |
+| README/STATUS/CHANGELOG | 索引/快照/CN 记录 |
+
+**回退点**：如需回退，`git revert` 本 CN 对应提交即可；不涉及业务代码、接口或数据。
+
+
+### CN-041 · 2026-12-25 A 端任务推进：I-01 验证、I-03 配置校验、I-05 CI 必需检查
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-041 |
+| 日期 | 2026-12-25 |
+| 提出人 | 项目组（A 端） |
+| 类型 | 基础设施/配置校验（不改变接口与口径） |
+| 状态 | 已实施 |
+
+**变更内容**：
+
+1. **I-03 配置项 fail-fast 校验**：新增 `code/src/main/java/com/didian/config/ConfigValidator.java`，启动期校验 `didian.dispatch.*`、`effective-day.*`、`pay.*`、`pickup-code.*`、`overdue.*` 的取值；非法配置立即抛出 `IllegalArgumentException`，合法配置仍由现有 `@Value` 注入，无需改代码。新增 `ConfigValidatorTest`（5 项），本机 `mvn.ps1 test` **17/17** 通过；
+2. **I-05 CI required check**：在 main/develop 规则集 `29889398` 中增加 `required_status_checks`，context=`CI · Maven test (H2)`、integration_id=15368；同步更新 `docs/06 §8.2` 的启用状态；
+3. **I-01 MySQL 验证**：启动本机 MySQL 8.4，执行 `mysql-init.ps1 -Reset` 重建 `didian`（14 张表、6 账号、2 驿站、5 包裹、5 档价）；`smoke.ps1 -Profile mysql -NoBuild` **SELF-CHECK: PASS**；
+4. 同步 README/STATUS/CHANGELOG 与 `DiDian.slnx`（含新增 ConfigValidator/测试文件）；未修改任何接口路径、字段、错误码、表结构或冻结口径。
+
+**验证方式**：
+- `code/scripts/mvn.ps1 test`：Tests run **17**, Failures 0, Errors 0, Skipped 0；BUILD SUCCESS；
+- `code/scripts/smoke.ps1 -Profile h2` 与 `-Profile mysql -NoBuild`：均 SELF-CHECK PASS；
+- GitHub Actions CI（`CI · Maven test (H2)`）在 main/develop 规则集中作为必需检查启用。
+
+**回退点**：撤销本提交并还原规则集 29889398 的 `required_status_checks` 规则；MySQL 种子可用 `mysql-init.ps1 -Reset` 重建。
+
+
+### CN-042 · 2026-12-25 口径冻结收口（I-07/I-08 关单）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-042 |
+| 日期 | 2026-12-25 |
+| 提出人 | 项目组（A 端） |
+| 类型 | 过程记录/口径冻结收口（不改接口、字段、错误码、表结构或冻结口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-07（#42 接口口径冻结）与 I-08（#43 写作口径冻结）在 CN-030/CN-033 后仍因 D 的确认滞后而保持 open；D 于 2026-12-25 已明确同意按 CN-030/CN-033 冻结，四方确认闭环，按 `docs/06` §2.6 与 `docs/15` §3.4 收口关单。
+
+**变更内容**：
+
+1. 在 #42/#43 发布收口评论（含最新 DDL 截止 2026-12-20 18:00、B/C/D 确认记录、关单原因、后续变更规则），将 #42 标签由 `状态：待评审` 调整为 `状态：已收尾`，两 Issue 均置为 `closed`（completed）；
+2. 发布收口记录 `docs/records/2026-12-25-口径冻结收口记录.md`；
+3. 同步 `README`/`STATUS` 的 Issue 计数与冻结状态（7 closed / 41 open），`DiDian.slnx` 收录收口记录，刷新 `docs/dashboard`（GitHub 实时数据 issues=48、closed=7、open=41）；
+4. D 的 12-24 旧口径措辞清单确认为非阻断文档清洁项，转入 I-63~I-67 文档校验跟踪，不新增或修改冻结口径。
+
+**验证方式**：
+
+- GitHub API 核对：Issue 总数 48 条，`#42/#43` 均为 closed/completed，标签含 `状态：已收尾`；Issue 总计 7 closed / 41 open；
+- 收口评论链接：
+  - <https://github.com/YigariKalpas/SFT_project/issues/42#issuecomment-8059910249>
+  - <https://github.com/YigariKalpas/SFT_project/issues/43#issuecomment-8059910789>
+  - DDL/确认补充：<https://github.com/YigariKalpas/SFT_project/issues/42#issuecomment-8059930836>、<https://github.com/YigariKalpas/SFT_project/issues/43#issuecomment-8059931412>
+- 未修改任何接口路径、字段、错误码、表结构、状态机或冻结文档。
+
+**不做的事**：不修改 `docs/01`–`09` 冻结口径；不代替 PR 评审/合并；不处理无关 Issue；不新增接口。
+
+**回退点**：如需回退，重开 #42/#43、恢复 #42 原 `状态：待评审` 标签并撤销本记录即可；业务代码与冻结基线不受影响。
+
+
+### CN-043 · 2026-12-25 完整 CI/CD 质量产线（格式/内容/前端接口快照/构建产物）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-043 |
+| 日期 | 2026-12-25 |
+| 提出人 | 项目组（A 端） |
+| 类型 | 工程配置（CI/CD 与质量门禁；不改业务接口、字段、错误码、表结构或冻结口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：原 CI 只有 Maven test + main jar 打包，缺少格式/文档内容/接口文档/前端接口契约的前置门禁，且 PR 无构建产物。本次把“格式与结构、内容与接口契约、前端接口快照（含前端构建）、后端测试与构建产物、tag 发布”拆为可审计的独立作业，并统一产物命名与上传。
+
+**变更内容**：
+
+1. **重写 `.github/workflows/ci-cd.yml`**：新增 `CI · Format & structure`、`CI · Content & API contract`、`CI · Frontend snapshot & build`，保留原 `CI · Maven test (H2)` 作为必需检查；`CI · Build artifacts` 依赖 4 个 CI 作业，在 push/PR/tag 上构建 jar 并生成 `didian-jar.sha256`；`CD · Release artifacts (tag v*)` 汇总下载 `didian-*` 产物并发布 GitHub Release。前端仅在 `code/frontend/package.json` + `package-lock.json` 存在时安装/构建，缺失时输出 notice 并跳过（脚本快照检查仍执行）；PR 也产出 jar/前端 dist 构建产物；
+2. **CI 脚本**（Node，无额外依赖，可跨平台）：`code/scripts/ci/api-contract.mjs`（08 §7/03 §2.3/Controller/前端 HTTP 调用解析公共库）；`check-format.mjs`（行尾空白/混合换行/PS1 BOM/JSON/XML `.slnx`）；`check-docs.mjs`（01–12 必需章节、相对链接与图片、CN/TC 编号、issues.csv）；`check-api-doc.mjs`（08 §7 ↔ Controller ↔ 03 请求路径 + 04 §5.2 DTO/VO 类）；`check-frontend-api.mjs`（快照一致性 + 前端调用命中检查）。同时提供 `check-format|docs|api-doc|frontend-api.ps1` 包装（保留 `.ps1` 入口约定）；
+3. **前端接口快照**：新增 `docs/api/frontend-api-snapshot.json`（28 组契约、44 条归一化契约路由、41 条后端路由、兼容别名 `POST /api/task/batch/run`）与 `docs/api/README.md`；快照由脚本生成，契约/路由变更需 `--update` 同步；
+4. **门禁与构建产物**：main/develop 规则集 29889398 的 `required_status_checks` 登记 4 个 CI context；上传 Surefire 报告、`didian-frontend-<sha>` tgz、`didian-jar-<sha>`（jar + sha256）；tag `v*` 发布以上全部附件；
+5. **文档同步**：README §4.4/§4.6/§5/§7、`docs/12` 校验工具行、本 CN；不修改 `docs/01`–`09`、业务 Java 代码与任何接口口径。
+
+**本地验证**：
+
+- `node code/scripts/ci/check-format.mjs`：PASS（行尾空白/混合换行/PS1 BOM/JSON/XML 全量扫描）；
+- `node code/scripts/ci/check-docs.mjs`：PASS（01–12 章节、相对链接/图片、CN/TC/CSV）；
+- `node code/scripts/ci/check-api-doc.mjs`：PASS（08 接口组=28、08 归一化路由=44、Controller 9 个/41 路由、03 路径=36；基线例外：`(4)` 可选路径组、`(22)` 扩展接口、`RiderBriefVO` 尚无源码类，均显式记录）；
+- `node code/scripts/ci/check-frontend-api.mjs --check`：main 无前端时快照 PASS；在临时 worktree `origin/feat/I-14-pages @ 2b1157d` 上验证 11 个前端 HTTP 调用 11/11 命中快照，`npm ci` + `npm run build` 成功；
+- `code/scripts/mvn.ps1 test`：17/17，BUILD SUCCESS（未改 Java 代码）。
+
+**CI 运行验证**：
+
+- GitHub Actions 运行 `51754520764`（`main @ b6014c3`）**success**：`CI · Format & structure`、`CI · Content & API contract`、`CI · Frontend snapshot & build`、`CI · Maven test (H2)`、`CI · Build artifacts` 全部 success，`CD · Release artifacts (tag v*)` 非 tag 条件 skipped；
+- 规则集 `29889398` 的 `required_status_checks` 已核对为上述 4 个 CI context（integration_id=15368）；运行链接：<https://github.com/YigariKalpas/SFT_project/actions/runs/51754520764>。
+
+**回退点**：还原 `.github/workflows/ci-cd.yml` 为 CN-039 版本，删除新增 CI 脚本/包装/快照与 `docs/api/`，并还原规则集 29889398 的 required_status_checks；不影响业务代码与冻结口径。
+
+
+### CN-044 · 2026-12-27 用户/测试口径澄清（密码 72 字节、审核返回角色、登录流水、TC-B-07 顺延）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-044 |
+| 日期 | 2026-12-27 |
+| 提出人 | 项目组（A 端口径澄清） |
+| 类型 | 口径澄清与文档回写（不改接口组数、表结构、业务口径范围） |
+| 状态 | 已实施 |
+
+**背景与动因**：C 在 #7 反馈 PR #50 的第 2–4 项口径待确认，D 在 #33 请 A 明确 TC-B-07 是否移出本期。A 复核 PR #50 的 P0 修复（`AuthTest` Clock mock）已在 `bc5b19c` 落地；本次统一给出可执行口径并回写文档，解除 C/D 的阻塞。
+
+**变更内容**：
+
+1. **口令边界**：批准“**6–64 个 Unicode 字符且 UTF-8 编码不超过 72 字节**（BCrypt 上限）”；不限制为 ASCII，超过 72 字节返回 `1101`；回写 `docs/08 §5.2`；
+2. **接口 (24) 审核返回**：通过返回 `{role:"RIDER"}`，驳回返回 `{role:"STUDENT"}`；回写 `docs/03 §2.3(24)`、`docs/08 §7(24)`，C 保留现有实现并补两分支测试；
+3. **登录流水**：每次成功登录在同一事务写 `status_flow`：`biz_type=USER`、`biz_id=userId`、`from_status=NULL`、`to_status=LOGIN_SUCCESS`、`operator=userId`（字符串）、`created_at=登录时间`；不新增 `last_login`；流水写入失败则登录失败并返回 `5000`、不签发 Token；回写 `docs/08 §6` 第 6 条；
+4. **RIDER→STUDENT 在途检查**：维持 `docs/01 U-02` 要求，有在途任务返回 `2002` 并保持角色/流水不变；由 C 在 PR #50 补实现与测试；
+5. **TC-B-07 顺延**：按 CN-030 F-14 明确 B-02 统计遗漏复核/异议本期顺延；`docs/05` 标注 TC-B-07 不计入本期通过率，本期有效 TC **42 条**（U 8 / O 15 / W 12 / B 7），D 的映射按 42 条口径更新。
+
+**影响范围**：
+
+| 文件 | 变更 |
+| --- | --- |
+| docs/03-概要设计规约.md | (24) 返回角色补充 |
+| docs/05-测试规约.md | TC-B-07 顺延标注与有效 TC 42 条说明 |
+| docs/08-接口约束规约.md | 口令 72 字节、登录流水字段、接口 (24) 响应 |
+
+**验证方式**：
+
+- `node code/scripts/ci/check-docs.mjs`：PASS；`node code/scripts/ci/check-api-doc.mjs`：PASS；`node code/scripts/ci/check-format.mjs`：PASS；
+- PR #50 复验：`bc5b19c` 上本机 JDK 24 执行 `mvn.ps1 test`，**33/33 BUILD SUCCESS**（P0 已关闭；C 本地第 3–5 项 40 项测试尚未推送，不计入本轮验证）。
+
+**回退点**：还原 `docs/03/05/08` 上述三处修改并恢复本 CN；不涉及业务源码、接口路径、错误码或表结构。
+
+
+### CN-045 · 2026-12-27 文档校验补齐（术语黑名单/必需词/I 编号）与旧计价措辞清洁
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-045 |
+| 日期 | 2026-12-27 |
+| 提出人 | 项目组（A 端，I-63） |
+| 类型 | 文档校验与旧口径措辞清洁（不改接口/字段/错误码/表结构） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-63（#44）的 `check-docs.mjs` 在 CN-043 已覆盖必需章节/链接/CN/TC/CSV，但术语黑名单与必需词、I-xx 清单双源唯一性尚未补齐；同时 D 12-24 旧口径清单中的两处旧计价表述（`01` 的“件型系数”、`02` 的“计价系数”）与 CN-030 五档固定价口径不一致。
+
+**变更内容**：
+
+1. `code/scripts/ci/check-docs.mjs`：
+   - 增加关键口径必需词校验（`M/L/F`、`3/5/6/8/10`、有效工作日/有效日、28 组、统一响应等）；
+   - 增加旧词黑名单（`楼层费`/`工时`/`系数`/`抢单`）的上下文校验：保留历史、否定、废除、CN 追溯说明，禁止当作现行口径；禁止 `〔I…〕` 旧追溯标记；
+   - 增加 `docs/06 §4` I-xx 清单唯一性与与 `issues.csv` 的双源一致性校验；
+2. 旧口径措辞清洁：`docs/01` 第 98 行计价规则改为“五档固定价 3/5/6/8/10 元”；`docs/02` 第 507 行“计价系数”改为“计价规则”；两处均标注 CN-045；
+3. README CN 范围、STATUS 快照、本 CN 同步；不修改任何接口、字段、错误码、表结构或测试 TC 编号。
+
+**验证方式**：
+
+- `node code/scripts/ci/check-docs.mjs`：PASS（01–12 章节、必需词、旧词上下文、链接/图片、CN/TC/I 编号、`issues.csv` 48 条）；
+- `node code/scripts/ci/check-api-doc.mjs`、`node code/scripts/ci/check-format.mjs`、`node code/scripts/ci/check-frontend-api.mjs`：PASS；
+- 推送后由 GitHub Actions 的 `CI · Content & API contract` 复验。
+
+**回退点**：恢复 `check-docs.mjs` 与 `docs/01` 第 98 行、`docs/02` 第 507 行及本 CN；不影响业务代码与冻结接口边界。
+
+
+### CN-046 · 2026-12-28 过程度量脚本 metrics（I-65）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-046 |
+| 日期 | 2026-12-28 |
+| 提出人 | 项目组（A 端，I-65） |
+| 类型 | 过程度量工具（只读统计；不改业务代码/接口/口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-65 要求提供可独立运行的度量脚本，统计 Issue 状态/按人分布、TODO(I-xx)、自动化测试数、TC 覆盖与周工作量，并回填 `STATUS.md` 度量段；此前这些数字散落在多个报告里，缺少单一可复跑口径。
+
+**变更内容**：
+
+1. 新增 `code/scripts/metrics.mjs` 与等价 PowerShell 包装 `code/scripts/metrics.ps1`：
+   - Issue 状态与按人分布：读取 `docs/issues.csv` + `docs/dashboard/data.json`（state/labels），统计 open/closed、blocked、状态标签、按 A/B/C/D 的 open/closed 与剩余人日；
+   - 周工作量：按 due 归 W1–W4/未排期，输出 open 剩余 / 计划总人日；
+   - TODO(I-xx)：仅扫描 `code/src/main`，按 Issue 汇总出现次数；
+   - 自动化测试：优先读取 `code/target/surefire-reports/TEST-*.xml`，无报告时回退测试源码注解并标注来源；
+   - TC 覆盖：优先读取 `qa/TC-覆盖映射-2026-12-24.csv`；未合入时使用 CN-044 后的有效 42 条基线（B-07 延期单列）并标注来源；
+   - 文档校验状态：调用 `check-docs.mjs` / `check-api-doc.mjs`；
+   - 输出 Markdown 片段；`--write` 回填 `docs/STATUS.md` 的 `<!-- METRICS:START --> ... <!-- METRICS:END -->` 段（首次无段时追加 `## 7 度量快照（I-65 自动生成）`）。
+2. 在 `docs/STATUS.md` 回填 2026-12-28 度量快照；README 脚本表、目录树、CN 范围与 `DiDian.slnx` 同步；`docs/12` 已有 `metrics.ps1` 引用无需改口径。
+
+**验证方式**：
+
+- `node code/scripts/metrics.mjs`：输出 48 Issue（9 closed / 39 open）、blocked 2、测试 17、TODO(I-xx) 26、TC 有效 42（完整 0 / 部分 4 / 未覆盖 38 / 延期 1）、check-docs/check-api-doc PASS；
+- `node code/scripts/metrics.mjs --write`：成功回填 STATUS §7 并保持 Markdown 结构；
+- `node code/scripts/ci/check-format.mjs`、`check-docs.mjs`、`check-api-doc.mjs`、`check-frontend-api.mjs`：PASS；
+- `code/scripts/metrics.ps1` 经 PowerShell 执行输出同上。
+
+**回退点**：删除 `metrics.mjs`/`metrics.ps1`、还原 README/STATUS/DiDian.slnx 与本 CN；不影响任何业务代码或冻结口径。
+
+
+### CN-047 · 2026-12-28 W2 评审/缺陷实例落档（I-64）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-047 |
+| 日期 | 2026-12-28 |
+| 提出人 | 项目组（A 端，I-64） |
+| 类型 | 过程记录（评审/缺陷实例；不改业务代码/接口/口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-64 要求 `docs/12 §5` 模板落地并在 W2 至少形成 1 份 REV 实例与 1 条 DEF 实例；此前只有模板与 GitHub 评审评论，缺少归档到 `docs/records/` 的实例文件。
+
+**变更内容**：
+
+1. 新增 `docs/records/REV-2026-12-27-01-PR55-I14前端评审.md`：记录 PR #55（I-14）`feat/I-14-pages @ 2b1157d` 的评审对象、证据、R1–R8、P0/P1/P2 发现与复审要求；
+2. 新增 `docs/records/DEF-台账-2026-12-27.md`：登记 DEF-001（PR #55 真实模式资料字段不一致，S2，待 D 修复）与 DEF-002（PR #50 JDK 24 Clock mock 测试失败，S2，已由 `bc5b19c` 修复；见 #7）；
+3. 关联：`#11/#33/#7/#50/#55`；后续新发现按 DEF-003 起顺延编号并同步 Issue/PR；`docs/12 §5` 模板未改口径。
+
+**验证方式**：
+
+- `node code/scripts/ci/check-docs.mjs`：PASS（相对链接/图片与编号校验包含新增 records）；
+- `node code/scripts/metrics.mjs`：REV/DEF 归档不改变 Issue/测试/TC 统计；
+- 新增实例已由 A 审核，作者 D/C 回避对应缺陷/评审批准；评审状态以 PR 评论为准。
+
+**回退点**：删除两个 records 文件并恢复本 CN；不涉及代码/接口/表结构。
+
+
+### CN-048 · 2026-12-28 UI-13/UI-19 真实模式范围确认（不新增接口）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-048 |
+| 日期 | 2026-12-28 |
+| 提出人 | 项目组（A 端，PR #55 范围决策） |
+| 类型 | 范围决策与页面说明回写（不改接口组数/表结构/业务口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：D 的 PR #55 中 UI-13（骑手档案/排班）与 UI-19（待审申请/骑手列表）在真实模式下为空；28 组冻结接口没有对应的骑手档案/申请列表查询接口。按推荐方案确认本期范围，解除 D 的 P1 等待。
+
+**变更内容**：
+
+1. 保持 **28 组接口冻结**，本期不为 UI-13/UI-19 新增列表接口；
+2. `docs/09` 在 UI-13、UI-19 增加真实模式范围说明：真实模式仅展示/执行现有接口（UI-13 的 (26) 等、UI-19 的 (23)(24)(25)）；缺少的档案/申请/排班列表以 Mock 演示并在页面显式标注，不得把空列表伪装为成功；后续若需真实列表接口另开 CN；
+3. PR #55 的 P0（真实模式 ProfileDTO 字段不一致）仍为阻断项，需 D 修复；P1 不再要求新增接口，但需按上述说明标注与列入后续。
+
+**验证方式**：
+
+- `node code/scripts/ci/check-docs.mjs`：PASS；`check-api-doc`：28 组接口未变；`check-frontend-api`：快照未变；
+- 文档口径：与 CN-030/CN-033 的 28 组冻结边界一致，未新增接口/字段/错误码/表结构。
+
+**回退点**：还原 `docs/09` 上述两处说明并撤销本 CN；不影响业务代码与接口契约。
+
+
+### CN-049 · 2026-12-29 合入 I-10 并开启鉴权（匿名试算放行）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-049 |
+| 日期 | 2026-12-29 |
+| 提出人 | 项目组（A 端，I-02/I-10 集成） |
+| 类型 | 工程集成与配置生效（不改接口组数/表结构） |
+| 状态 | 已实施 |
+
+**背景与动因**：PR #50（I-10）已在 A 复审（46/46、H2 冒烟）后通过并合入 `feature/user`（merge `37bcd60`）；A 将 `feature/user` 合入 `main`（merge `4c5d446`）并按 #3 开启鉴权、完成用户模块 Token 身份切换与冒烟适配。PR #49 提出的匿名试算权限同步确认。
+
+**变更内容**：
+
+1. 合入 PR #50：注册/登录/BCrypt/JWT/失败锁定/登录流水、用户与骑手模块 Token 身份、审核返回 `RIDER/STUDENT`、RIDER 降级在途检查；
+2. `application.yml`：`didian.auth.enabled=true`（CN-049）；`WebConfig` 放行 `/api/auth/register`、`/api/auth/login` 与 `POST /api/billing/quote`（**匿名试算**，回应 #49/#27 的 A 确认；其余 `/api/**` 需 Token）；
+3. `docs/08` §6/§7：更新放行清单、开关与用户模块 (1)–(5)/(23)–(25) 状态/入参为 Token 身份；任务/仓配/计酬/消息过渡参数随对应 Issue 继续清理；
+4. 测试/冒烟适配：`ApiContractTest` 通过种子账号登录获取 Token 后调用受保护接口；`code/scripts/smoke.ps1` 启动参数传 `--server.port=$Port`（修复 `-Port` 仅探测不传参问题），登录 station1/rider1/student1 并使用 Token；匿名试算不传 Token；README/STATUS 同步。
+
+**验证方式**：
+
+- `code/scripts/mvn.ps1 test`：**51/51，0 failures/0 errors/0 skipped，BUILD SUCCESS**（含 AuthTest、LoginAuditIntegrationTest）；
+- `code/scripts/mvn.ps1 package`：BUILD SUCCESS；
+- `code/scripts/smoke.ps1 -Profile h2 -Port 18080 -NoBuild`：**SELF-CHECK: PASS**（启动、登录 Token、批次、确认、匿名试算、消息 6 项均 PASS）；
+- 401/403：由 AuthTest 的未登录/角色越权断言覆盖；匿名试算经 smoke 实测成功；
+- `check-docs`/`check-api-doc`/`check-format`/`check-frontend-api`：PASS。
+
+**回退点**：撤回 `main` 的 `4c5d446` 合入与本 CN/配置改动，恢复 `didian.auth.enabled=false` 与旧 smoke/ApiContractTest；不改变种子哈希与接口契约。
+
+
+### CN-050 · 2026-12-29 答辩历史版本归档与变更说明
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-050 |
+| 日期 | 2026-12-29 |
+| 提出人 | 项目组（A 端，答辩材料） |
+| 类型 | 历史版本归档与答辩说明（不改业务代码/接口/口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：答辩需要讲清“冻结前基线 → 2026-12-20 口径冻结 → 当前实现”的变更轨迹，并保证先前版本可查、说明不被后续修改覆盖。此前归档只保存 B0/B1/B2 的部分文档，冻结后 CN-042–CN-049 的变更缺少一个集中的历史版本快照与答辩索引。
+
+**变更内容**：
+
+1. 新增 `docs/archive/2026-12-20-口径冻结基线/`：从 commit `b26113d`（CN-033）原样导出 01–12 的 12 份文档快照，并附 README；只读，不覆盖当前 `docs/` 根目录；
+2. 新增 `docs/records/2026-12-29-历史版本与变更说明（答辩）.md`：给出 B0→B1→B2→F1→W2 当前演进、历史版本查看命令、CN-042–CN-049 变更前后对照与答辩证据链；
+3. 更新 `docs/archive/README.md` 登记 F1 快照与使用约定；不改变 B0–B2 基线编号；
+4. README/STATUS/本 CN 与 `DiDian.slnx` 同步（归档文件仅作浏览）。
+
+**验证方式**：
+
+- 归档文件通过 `git show b26113d:docs/<file>` 导出，逐份字节数与来源一致；F1 归档目录 README 说明来源 commit；
+- `node code/scripts/ci/check-docs.mjs`：PASS（归档目录按约定不参与当前文档链接校验，当前文档与新 records 校验通过）；
+- 归档快照按“只读原样”保留（含历史行尾空白），CI 的 `git diff --check` 对 `docs/archive` 排除、`check-format.mjs` 跳过 archive，避免对历史文档做格式改写；
+- 不修改任何业务代码、接口、字段、错误码或表结构。
+
+**回退点**：删除 F1 归档目录与历史版本说明 records，还原 archive README/README/STATUS/DiDian.slnx 与本 CN；不影响当前实现。
+
+
+### CN-051 · 2026-12-31 合入 I-40 定价修正（#49）至 main
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-051 |
+| 日期 | 2026-12-31 |
+| 提出人 | 项目组（A 端，集成） |
+| 类型 | 工程集成（定价实现修正；不改接口/表/口径） |
+| 状态 | 已实施 |
+
+**背景与动因**：PR #49 按 #27 / CN-030 F-17 完成五档计价生效区间与非法配置校验；C 于 2026-12-31 补 MySQL 8.4.10 边界时间回归；A 复审通过后合并到 `feature/billing`（`c5ea638`），再合入 `main`（`9958fc9`）。CN-049 已确认 (20) 允许匿名试算，权限阻塞解除。
+
+**变更内容**：
+
+1. `PricingRuleMapper` 按 `effective_from <= now < effective_to` 过滤生效规则；`BillingService` 只接受 3/5/6/8/10 并拒绝无匹配/非法配置（1101）；新增 `BillingServiceTest` 18 项；
+2. `main` 合入 feature/billing 的上述修正；无新增接口、字段、错误码、表/种子；
+3. #27（I-40）关闭；PR #49 合并；文档/度量与计数同步。
+
+**验证方式**：
+
+- `main @ 9958fc9`：`mvn.ps1 test` **69/69，0 failures/0 errors/0 skipped，BUILD SUCCESS**；
+- `mvn.ps1 package` BUILD SUCCESS；`smoke.ps1 -Profile h2 -Port 18080 -NoBuild` **SELF-CHECK: PASS**（含匿名试算 5 元）；
+- C 的 MySQL 8.4.10 回归：11:59:59 旧规则 401/3.00 元；12:00:00 新规则 402/5.00 元；12:00:01 新规则 402/5.00 元（见 #27 评论）；
+- `check-docs`/`check-api-doc`/`check-format`/`check-frontend-api`：PASS。
+
+**回退点**：撤回 `main` 的 `9958fc9` 合入及本 CN，恢复 billing 三个文件与旧测试；不改变已冻结接口与权限口径。
+
+
+### CN-052 · 2026-12-31 I-12 审核口径确认（驳回理由、30 天冷却期与并发）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-052 |
+| 日期 | 2026-12-31 |
+| 提出人 | C（Booooyy，Issue #9 评论）；A 审核确认 |
+| 类型 | 口径澄清与文档回写（不改接口组数、字段、表结构或冻结需求范围） |
+| 状态 | 已实施 |
+
+**背景与动因**：C 在 #9（I-12 勤工助学申请 + 站长审核）完成本地真实 Token + H2 补测后，提出三个可执行口径待 A 确认：驳回理由缺失/空白返回 `1101`、冷却期内重申返回 `2002`、从驳回时刻恰好满 30 天即可重申。A 审核确认通过，并同步 Issue 与文档；01/02 已要求“驳回须填理由、30 天内不得再申请”，本次只明确错误码、并发行为与边界口径，不改需求范围。
+
+**变更内容**：
+
+1. **驳回理由**：接口 (24) `result=REJECTED` 时 `reason` 必填（去除首尾空白后不得为空）；缺失或纯空白返回 `1101`，申请保持 `PENDING`；成功驳回写 `reject_reason` 并返回 `{role:"STUDENT"}`；
+2. **30 天冷却期**：接口 (23) 对处于驳回后 30 天冷却期内的申请返回 `2002`；从驳回时刻起恰好满 30 天（`now >= rejected_at + 30 天`）即可重新提交；29 天拒绝，30 天、31 天允许；
+3. **并发与幂等**：同一学生连续/并发提交申请均返回原申请 ID，库中仅保留一条待审记录；两个站长并发审核仅一次成功、另一次 `2002`，仅写一条角色变更流水；
+4. **文档同步**：回写 `docs/02 §2.3.1`、`docs/03 §2.3(23)(24)`、`docs/04 §4.1.3/§5.2`、`docs/05 TC-U-06~08`、`docs/08 §5.2/§7/§8`；新增审核记录 `docs/records/2026-12-31-A审核-I-12-驳回理由与冷却期.md`；Issue #9 更新口径与验收说明；
+5. **不变项**：28 组接口、DTO/VO 字段、表结构、种子与现有错误码含义均不变；TC 总数不变（仍为 43 条，其中 B-07 顺延，有效 42 条）。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/02-需求分析规约.md | 骑手入驻状态说明与状态图补充 30 天边界/2002 |
+| docs/03-概要设计规约.md | 接口 (23)(24) 口径补充 |
+| docs/04-详细设计规约.md | RiderService.apply/review 规则与 ReviewDTO.reason 约束 |
+| docs/05-测试规约.md | TC-U-06~08 补充驳回理由、冷却期与并发断言 |
+| docs/08-接口约束规约.md | §5.2 reason 约束、§7 (23)(24) 错误码、§8 幂等/并发规则 |
+| docs/STATUS.md / README.md | CN 范围与审核记录索引同步 |
+| DiDian.slnx | 同步新增审核记录及当前文档/测试条目（不含临时 `_review` 工作树） |
+| Issue #9 | 正文补充已确认口径，评论记录 A 审核结论与推送要求 |
+
+**验证方式**：
+
+- 文档与校验：`node code/scripts/ci/check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过（本次仅文档/记录变更）；
+- C 自测记录：JDK 24.0.2 下本地 Maven 全量 **54 项全部通过**（C 在 #9 评论提供；改动尚未推送，不计入 main 验证）；
+- 合入门槛：C 推送分支/PR 后，A 在 PR 上复跑 `mvn.ps1 test`（H2）并核对 TC-U-06~08 的新增断言；PR 合并前 #9 保持 open。
+
+**回退点**：撤回本 CN 与上述文档/记录改动即可；不涉及业务代码、接口路径、字段、错误码或表结构，无需回滚数据库。
+
+
+### CN-053 · 2027-01-01 I-42/I-41 月结与批量核定口径确认（ACTIVE 名单、0 元单、operator 与异常）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-053 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（按确认结果落档；C 在 #29 反馈，历史 #28 反馈一并收口） |
+| 类型 | 口径澄清与工程集成（不改接口组数、字段、表结构或状态枚举） |
+| 状态 | 已实施 |
+
+**背景与动因**：C 在 #29（I-42）本地 H2 联调后提出自动月结名单、0 有效日是否落单、定时跳过后查询是否补生成，以及 #52 评审遗留的明细不一致、审计 operator、`4001` 可达性/越权码、MySQL 回归等问题。A 审核确认：自动月结采用**当前 ACTIVE 骑手**的收缩名单，并**保留 0 有效日的 0 元结算单**，以避免与接口 (28) 的查询按需生成行为不一致；明细不一致按“阻断确认 + `2002` + 告警日志、不改状态”固定；operator 统一为登录用户 ID；`4001` 不新增 HTTP 入口；I-41 系统错误分类按现实现固定。
+
+**对应 Issue / 功能设计引用**：
+
+- 自动月结名单与 0 元单：**Issue #29（I-42 月度补助生成）**；功能设计 `docs/04 §5.3`（次月 1 日 00:10 汇总上月 `workday`）；接口 `docs/08 §7(28)`（查询不存在时按有效日计算并幂等落库）；
+- 明细不一致：`docs/01 §5.4.4 B-01 异常事件流`、`docs/02 §2.3.1 B-01`、`docs/03 §2.6.4.9 settlement 表`；
+- operator：`docs/08 §6 第 5/7 条`（身份来源与审计操作者）；
+- `4001`：`docs/08 §8 月度补助`、`docs/08 §7 (21)(28)`；
+- I-41 批量核定与系统错误分类：`docs/04 §5.3`、Issue #28、PR #51。
+
+**变更内容**：
+
+1. **自动月结**：`ScheduleTasks.generateSettlement()` 接入次月 1 日 00:10；对当前 `ACTIVE` 骑手逐人调用 `SettlementService.generate(riderId, 上月)`；0 有效日也生成 `validDays=0`、`totalAmount=0`、状态 `PENDING_CONFIRM` 的记录；定时跳过后由 `GET /api/settlement/{month}` 按 `docs/08 §7(28)` 补生成；
+2. **明细不一致**：接受 C 现有实现——确认时按有效日重算校验，明细与汇总不一致则阻止确认、返回 `2002`、记录告警日志，不改变结算单状态、不新增状态/字段；回写 `docs/01/02/03/04/08`；
+3. **审计 operator**：`status_flow.operator` 统一为登录用户 ID（`userId` 字符串）；结算确认取 `rider_profile.user_id`（新增 `RiderMapper.userIdOf`），骑手档案缺失时确认返回 `2002` 且不写审计；回写 `docs/04/08`；
+4. **`4001`**：保持 28 组接口冻结，不新增显式生成 HTTP 入口；`generateExplicitly` 的 `4001` 仅作为服务层预留语义，在 CN/接口文档注明；
+5. **I-41 系统错误分类**：按 main #51 现实现固定——连接/权限/映射/事务类系统异常中止本批次并保留已提交骑手；其余单人异常记入返回 `failures` 并继续；失败结果仅返回值/日志，不新增 HTTP 接口或表；回写 `docs/04 §5.3`；
+6. **验证**：PR #52 分支 `feat/I-42-monthly-settlement @ 3cb5958` 包含调度接线、operator 映射与 0 有效日/审计测试，本机 `mvn.ps1 test` **141/141 BUILD SUCCESS**；Issue #29/#28 按本 CN 更新。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/01-需求规约.md | B-01 明细不一致异常事件流改为“阻止确认 + 2002 + 告警日志、不改状态（CN-053）” |
+| docs/02-需求分析规约.md | B-01 异常说明同步 |
+| docs/03-概要设计规约.md | settlement 表补充“无异常状态、明细不一致拦截”说明 |
+| docs/04-详细设计规约.md | §4.4.2 结算 Service、§5.3 自动月结/批量失败分类同步 |
+| docs/05-测试规约.md | TC-B-04/B-06 补充 0 有效日、ACTIVE 名单与明细不一致断言 |
+| docs/08-接口约束规约.md | §6 审计操作者、§7 (21)(28)、§8 月度补助/结算确认规则 |
+| docs/STATUS.md / README.md | CN 范围与实施记录同步 |
+| PR #52 | `ScheduleTasks`（00:10 调度）、`SettlementService`（operator）、`RiderMapper.userIdOf`、`SettlementIntegrationTest`（0 元 HTTP、operator 档案映射） |
+
+**不做的事**：不新增接口/HTTP 入口、状态枚举、表字段或种子；不改 `rider_profile`/`workday`/`settlement` 表结构；不改变 B-02 统计遗漏复核顺延口径；不改 28 组接口清单。
+
+**验证方式**：
+
+- PR #52 @ `3cb5958`：JDK 24.0.2 下 `mvn.ps1 test` **141/141，0 failures/0 errors/0 skipped，BUILD SUCCESS**；新增/更新的 `SettlementIntegrationTest` 覆盖 0 有效日 0 元单、`(28)` 查询补生成、审计 operator=骑手档案 `user_id`、明细不一致阻止确认、确认与审计同事务回滚；
+- 合并后 `main @ e3276e4`：`mvn.ps1 test` **141/141，BUILD SUCCESS**；
+- 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过；
+- MySQL 回归按 #29/#2 继续跟进（不阻断本 CN 文档口径）。
+
+**回退点**：撤回 PR #52 的 `ScheduleTasks/SettlementService/RiderMapper/SettlementIntegrationTest` 改动与本 CN/文档回写；恢复 `SettlementService.confirm` 原 operator 写法与旧测试；不改变已冻结的 28 组接口、表结构与状态枚举。
+
+
+### CN-054 · 2027-01-01 I-11/I-12/I-13 评审反馈收口（审核时间、理由上限、排班 1101 与地址审计）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-054 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（评审 PR #57、Issue #10/#8 反馈并按推荐方案调整） |
+| 类型 | 口径澄清、PR 代码调整与文档回写（不改接口组数、表结构或状态枚举） |
+| 状态 | 已实施（PR #57 尚未合并，仍待 C 同步 main 与 MySQL 回归） |
+
+**背景与动因**：PR #57（I-12）按 CN-052 实现申请幂等/驳回冷却期；评审发现 `docs/03` 将 `approved_at` 定义为“审核通过时间”，而代码在驳回时也写入该字段并作为冷却期起点；同时 `reason` 仅校验非空白，未覆盖 `reject_reason varchar(255)` 上限。Issue #10（I-13）C 询问排班校验失败统一 `1101` 是否可接受；Issue #8（I-11）C 已复验 Token/403/拒绝审计，等待 A 侧收口。
+
+**确认与调整**：
+
+1. **I-12 `approved_at` 口径（方案 A）**：`approved_at` 作为统一“审核时间”，通过/驳回均写入审核时刻；不再新增 `rejected_at` 字段；回写 `docs/03 §2.6.4.12`、`docs/04 §4.1.1`、`docs/04 §4.1.3`；
+2. **I-12 驳回理由上限**：`ReviewDTO.reason` 增加 `@Size(max=255)`（与 `reject_reason` 列一致），缺失/纯空白/超长均返回 `1101` 且申请保持 `PENDING`；回写 `docs/04 §5.2`、`docs/05 TC-U-07`、`docs/08 §5.2`；PR #57 增加超长断言；
+3. **I-13 排班错误码（方案 A）**：档案不存在、非 ACTIVE（待审/驳回/停用）、开始时间不早于结束时间等校验失败统一返回 `1101`，不新增班次；回写 `docs/03 §2.3(25)`、`docs/04 §4.1.3`、`docs/08 §7(25)`；不改 `2101`（骑手接口/拦截器专用）；
+4. **I-11 越权审计落档**：`AuditService.denied` 使用 `REQUIRES_NEW`，写 `status_flow(biz_type=ADDRESS, biz_id=addressId, from_status=NULL, to_status=DENIED, operator=userId, reason=NOT_OWNER)`；越权返回 `1002`/HTTP 403；回写 `docs/04 §4.1.3`、`docs/08 §7(4)`/`§8`；关闭 #8（C 已在 main `d452775` 复验 59 项通过，main 全量 141/141）；
+5. **PR #57 合并门槛**：C 推送的是 `feature/user @ 87fe96c` 旧基线（105 项）；A 复审后要求先同步最新 main、补 MySQL 冷却/并发回归并重跑全量测试，再 Approve/合并；A 已在 PR 分支补 `ReviewDTO` 长度校验与测试（commit `a3a967c`），分支 H2 `mvn.ps1 test` **106/106 BUILD SUCCESS**。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/03-概要设计规约.md | (25) 排班错误码口径；rider_profile `approved_at` 说明 |
+| docs/04-详细设计规约.md | AddressService 审计、RiderProfile 审核时间、RiderService 规则、ReviewDTO 上限、createShift 校验 |
+| docs/05-测试规约.md | TC-U-07 增加 reason 最长 255/超长 1101 |
+| docs/08-接口约束规约.md | §5.2 reason 上限；§7(4)(25)；§8 地址越权审计 |
+| docs/STATUS.md / README.md | CN 范围与实施记录同步 |
+| PR #57 | `ReviewDTO` `@Size(max=255)`、`RiderMapper` 审核时间注释、`RiderApplicationIntegrationTest` 超长理由断言 |
+
+**不做的事**：不新增接口、表字段、状态或种子；不改 `2101` 的骑手接口含义；不改变 CN-052 的 30 天边界与并发口径；PR #57 不在本次直接合并（等待 main 同步与 MySQL 回归）。
+
+**验证方式**：
+
+- PR #57 @ `a3a967c`：`mvn.ps1 test` **106/106，0 failures/0 errors/0 skipped，BUILD SUCCESS**（含新增超长驳回理由用例）；
+- main @ `d452775`：既有 141/141 与 #8 复验证据（C 59 项通过）保持有效；
+- 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过；
+- PR #57 合并前按推荐门槛补同步 main、MySQL 回归与全量复跑。
+
+**回退点**：撤回 PR #57 的 `a3a967c` 及本 CN/文档回写；恢复 `ReviewDTO` 无 `@Size` 与旧文档字段说明；不涉及表结构、接口路径或错误码含义。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
