@@ -2,6 +2,7 @@ package com.didian.task;
 
 import com.didian.common.PageResult;
 import com.didian.common.Result;
+import com.didian.user.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,10 +18,12 @@ public class TaskController {
 
     private final DispatchService dispatch;
     private final TaskService svc;
+    private final CurrentUser current;
 
-    public TaskController(DispatchService dispatch, TaskService svc) {
+    public TaskController(DispatchService dispatch, TaskService svc, CurrentUser current) {
         this.dispatch = dispatch;
         this.svc = svc;
+        this.current = current;
     }
 
     /** (6) 发布代取任务 */
@@ -90,6 +93,7 @@ public class TaskController {
     /** 兼容别名（I-00 冒烟脚本使用）：正式接口为 POST /api/batch/run（03 §2.3(13)），I-05 后移除 */
     @PostMapping("/batch/run")
     public Result<Object> runCompat(@RequestParam long stationId) {
-        return Result.ok(dispatch.run(stationId, LocalDateTime.now().withSecond(0).withNano(0)));
+        current.require("STATION", "ADMIN");
+        return Result.ok(dispatch.run(stationId, DispatchService.windowOf(LocalDateTime.now())));
     }
 }
