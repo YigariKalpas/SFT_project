@@ -26,10 +26,16 @@ npm install
 npm run dev
 ```
 
-浏览器打开 <http://127.0.0.1:5173/#/login>。生产构建：
+浏览器打开 <http://127.0.0.1:5173/> 选择角色入口，或直接打开：
+
+- 学生端：<http://127.0.0.1:5173/student.html#/login>
+- 骑手端：<http://127.0.0.1:5173/rider.html#/login>
+- 站长端：<http://127.0.0.1:5173/station.html#/login>
+
+生产构建：
 
 ```powershell
-npm run build       # 输出 dist/
+npm run build       # 输出 dist/（index/student/rider/station 四个 HTML 入口）
 npm run preview     # 本地预览 dist（默认 http://127.0.0.1:4173）
 ```
 
@@ -44,7 +50,7 @@ npm run preview     # 本地预览 dist（默认 http://127.0.0.1:4173）
 - 登录页的三个演示按钮（学生 `student1` / 骑手 `rider1` / 站长 `station1`）会自动填入演示账号并执行登录；也可以手工输入。
 - 种子账号与 `data-h2.sql` 一致，初始口令均为 `Dd#123456`。Mock 模拟了连续 5 次口令错误锁定 10 分钟（`429 / 1003 / data.retryAfterSeconds`），并覆盖 `(3)` 资料、`(4)` 地址簿、`(23)` 骑手申请、`(24)` 站长单级审核、`(25)` 排班。
 - Mock 数据只保存在当前页面内存中，**刷新即重置**，不持久化口令、不写入后端数据库，**不可用于生产认证**。
-- 真实接口联调：开发服务器默认将 `/api` 代理到 `http://127.0.0.1:8080`；合并最新 `main`（CN-040）后，可在仓库根目录运行 `node code/scripts/update-vs-slnx.mjs` 自动生成 `/前端/` 分层视图。
+- 真实接口联调：开发服务器默认将 `/api` 代理到 `http://127.0.0.1:8080`；三个入口分别构建为独立 HTML，共用同一接口/登录会话；合并最新 `main`（CN-040）后，可在仓库根目录运行 `node code/scripts/update-vs-slnx.mjs` 自动生成 `/前端/` 分层视图。
 
 ## 4. 路由（对照 `docs/09 §3.2`）
 
@@ -81,27 +87,34 @@ npm run preview     # 本地预览 dist（默认 http://127.0.0.1:4173）
 - `ADMIN` 在本工程壳中复用站长视图的路由与导航（`08 §6` 允许 ADMIN 访问站长接口）。
 - 占位页的「计划归属」只作导航提示；`后续迭代` 表示尚未对应到具体 Issue，不改变各 Issue 的正式范围。
 
-## 5. 目录结构
+## 5. 目录结构（角色入口拆分，PR #56）
 
 ```text
 code/frontend/
 ├─ package.json / package-lock.json   依赖与锁定版本
-├─ vite.config.js                     @ 别名、/api 开发代理
-├─ index.html
+├─ vite.config.js                     @ 别名、/api 代理、多 HTML 入口构建
+├─ index.html                         角色入口选择页（学生/骑手/站长）
+├─ student.html / rider.html / station.html  三个角色入口
 ├─ .env.example                       Mock / 真实接口切换样例
 ├─ src/
-│  ├─ main.js / App.vue              入口（Element Plus、图标、路由）
+│  ├─ bootstrap.js                    共用 Vue/Element Plus 启动
+│  ├─ entries/{student,rider,station}.js  角色入口脚本
+│  ├─ portals/context.js              入口元信息、角色→入口切换
+│  ├─ portals/{student,rider,station}/routes.js  角色路由表
 │  ├─ styles/tokens.css               09 §2.1 设计 token
-│  ├─ router/index.js                 全量路由表 + beforeEach 角色守卫
+│  ├─ router/index.js                 按入口创建路由 + beforeEach 角色守卫
 │  ├─ stores/auth.js                  token/role/expiresAt，会话持久化与过期校验
 │  ├─ api/http.js                     Axios 实例、Bearer、统一响应与错误码映射
 │  ├─ api/auth.js                     接口 (1)(2)：loginApi / registerApi
 │  ├─ api/mock.js                     仅演示用的内存 Mock（含 5 次锁定）
-│  ├─ views/auth/LoginView.vue        UI-01 登录/注册壳（对应 09 §4.1）
+│  ├─ views/auth/LoginView.vue        UI-01 登录/注册壳（共用）
+│  ├─ views/student|rider|station/    已实现的角色页面
 │  └─ components/
-│     ├─ MainLayout.vue               三角色顶部导航、当前角色、退出
+│     ├─ MainLayout.vue               角色顶部导航、当前角色、退出
 │     └─ PlaceholderPage.vue          未实现页面的统一占位（显示 UI 编号/路由/计划）
 ```
+
+> 结构约定：三个入口共享登录、接口层、会话、组件和设计 token；每个入口只注册自己的角色路由；跨入口登录时保留会话并跳到对应角色入口，不改变 28 组后端接口路径。
 
 ## 6. 接口与口径
 

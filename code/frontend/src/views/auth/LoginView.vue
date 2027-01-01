@@ -3,10 +3,10 @@
     <div class="dd-login-shell">
       <!-- 左侧品牌区（UI-01，对齐 docs/09 §4.1） -->
       <section class="dd-brand-panel">
-        <div class="dd-brand-badge">UI-01 · 校园驿站协同平台</div>
+        <div class="dd-brand-badge">UI-01 · {{ portal.label }} · 校园驿站协同平台</div>
         <h1 class="dd-brand-title">递点 DiDian</h1>
         <p class="dd-brand-desc">
-          学生 / 骑手 / 站长三角色共用一个 Web 站点，覆盖驿站仓配、代取派发与勤工助学计酬全流程。
+          学生 / 骑手 / 站长三端共用账号与接口契约，按角色独立入口运行，覆盖驿站仓配、代取派发与勤工助学计酬全流程。
         </p>
 
         <ul class="dd-rules-list">
@@ -120,11 +120,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { loginApi, registerApi, USING_MOCK } from '@/api/auth'
 import { DEMO_PASSWORD } from '@/api/mock'
-import { useAuth } from '@/stores/auth'
+import { useAuth, ROLE_LABEL } from '@/stores/auth'
+import { getActivePortal, PORTAL_META, switchPortalForRole } from '@/portals/context'
 
 const route = useRoute()
 const router = useRouter()
 const { setSession, getHomeRoute } = useAuth()
+const portal = PORTAL_META[getActivePortal()]
 
 const activeTab = ref('login')
 const formRef = ref(null)
@@ -207,12 +209,18 @@ async function handleSubmit() {
       username: form.username.trim(),
       password: form.password
     })
+    const normalizedRole = String(res.role || '').toUpperCase()
     setSession({
       token: res.token,
-      role: res.role,
+      role: normalizedRole,
       username: form.username.trim(),
       expiresIn: res.expiresIn || 7200
     })
+    if (!portal.roles.includes(normalizedRole)) {
+      ElMessage.info(`已切换到${ROLE_LABEL[normalizedRole] || normalizedRole}入口`)
+      switchPortalForRole(normalizedRole)
+      return
+    }
     ElMessage.success('登录成功')
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
     const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') && redirect !== '/login'
