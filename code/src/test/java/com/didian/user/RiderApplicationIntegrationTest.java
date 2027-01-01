@@ -164,6 +164,21 @@ class RiderApplicationIntegrationTest {
     }
 
     @Test
+    void rejectionReasonLongerThanColumnIsBadRequest() throws Exception {
+        String student = registerStudent();
+        long application = submitApplication(login(student), "2026121213");
+        String reason = "理".repeat(256);
+        mvc.perform(put("/api/admin/rider/{id}/review", application)
+                        .header("Authorization", login("station1")).contentType(APPLICATION_JSON)
+                        .content(json.writeValueAsBytes(Map.of("result", "REJECTED", "reason", reason))))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(1101));
+        assertEquals(1, db.queryForObject("""
+                select count(*) from rider_profile where id=? and user_id=?
+                and status='PENDING' and reject_reason is null and approved_at is null
+                """, Integer.class, application, userId(student)));
+    }
+
+    @Test
     void rejectedStudentCanReapplyAfterCooldown() throws Exception {
         String student = registerStudent();
         String token = login(student);

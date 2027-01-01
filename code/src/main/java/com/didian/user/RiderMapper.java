@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
  List<Long> profileIdsByUser(@Param("userId") long userId);
  @Select("select id from rider_profile where user_id=#{userId} and status='PENDING' order by id limit 1")
  Long pendingApplicationId(@Param("userId") long userId);
+ // approved_at 即审核时间：通过/驳回均写审核时刻，用于 30 天冷却边界（CN-054）。
  @Select("""
          select count(*) from rider_profile
          where user_id=#{userId} and status='REJECTED'
