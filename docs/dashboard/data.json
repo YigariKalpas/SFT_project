@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T13:33:37+08:00",
+  "generatedAt": "2026-12-31T15:25:51+08:00",
   "generatedBy": "A 端 · code/scripts/dashboard.mjs",
   "source": "docs/issues.csv + GitHub API（实时）",
   "repo": "https://github.com/YigariKalpas/SFT_project",
@@ -70,9 +70,9 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:50Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-25T04:46:30Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/2",
       "due": "2026-12-19",
       "estimateDays": 1,
@@ -89,7 +89,8 @@
       "labels": [
         "area:infra",
         "type:feat",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M4 骨架可运行",
       "assigneeCode": "A",
@@ -97,16 +98,16 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:44Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-29T04:17:49Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/3",
       "due": "2026-12-18",
       "estimateDays": 2,
       "dependsOn": "I-01",
       "acceptance": "Result/BizException/401/403 生效",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -124,9 +125,9 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:41Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-25T04:46:31Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/4",
       "due": "2026-12-19",
       "estimateDays": 0.5,
@@ -143,7 +144,8 @@
       "labels": [
         "area:infra",
         "type:feat",
-        "prio:P1"
+        "prio:P1",
+        "blocked"
       ],
       "milestone": "M5 主链路贯通",
       "assigneeCode": "A",
@@ -153,7 +155,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-18T08:58:19Z",
+      "updatedAt": "2026-12-29T04:29:47Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/5",
       "due": "W2",
       "estimateDays": 1.5,
@@ -161,7 +163,7 @@
       "acceptance": "核销/结算/审核均有流水",
       "priority": "P1",
       "statusLabel": "",
-      "blocked": false
+      "blocked": true
     },
     {
       "id": "I-05",
@@ -178,9 +180,9 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:40Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-25T04:46:33Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/6",
       "due": "2026-12-19",
       "estimateDays": 1,
@@ -197,7 +199,8 @@
       "labels": [
         "area:user",
         "type:feat",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M4 骨架可运行",
       "assigneeCode": "C",
@@ -205,16 +208,16 @@
       "assignees": [
         "Booooyy"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-20T03:49:37Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-29T04:17:53Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/7",
       "due": "2026-12-20",
       "estimateDays": 2,
       "dependsOn": "I-02",
       "acceptance": "TC-U-01~04",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -234,7 +237,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-18T08:58:25Z",
+      "updatedAt": "2026-12-31T07:04:11Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/8",
       "due": "W2",
       "estimateDays": 1.5,
@@ -315,7 +318,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-19T05:57:17Z",
+      "updatedAt": "2026-12-30T04:09:30Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/11",
       "due": "W2",
       "estimateDays": 2.5,
@@ -558,7 +561,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-19T07:58:19Z",
+      "updatedAt": "2026-12-29T04:29:44Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/20",
       "due": "W2",
       "estimateDays": 1.5,
@@ -575,7 +578,8 @@
       "labels": [
         "area:task",
         "type:feat",
-        "prio:P0"
+        "prio:P0",
+        "blocked"
       ],
       "milestone": "M5 主链路贯通",
       "assigneeCode": "A",
@@ -585,7 +589,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-18T08:58:52Z",
+      "updatedAt": "2026-12-29T04:29:50Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/21",
       "due": "W3",
       "estimateDays": 3,
@@ -593,7 +597,7 @@
       "acceptance": "TC-O-04 分配正确；容量 6 分不超",
       "priority": "P0",
       "statusLabel": "",
-      "blocked": false
+      "blocked": true
     },
     {
       "id": "I-33",
@@ -737,7 +741,8 @@
       "labels": [
         "area:billing",
         "type:feat",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M5 主链路贯通",
       "assigneeCode": "C",
@@ -745,16 +750,16 @@
       "assignees": [
         "Booooyy"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-20T03:49:38Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-31T07:25:41Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/27",
       "due": "W2",
       "estimateDays": 2,
       "dependsOn": "I-01",
       "acceptance": "试算 3–10 元；无匹配报错",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -774,7 +779,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:05Z",
+      "updatedAt": "2026-12-24T10:43:13Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/28",
       "due": "W3",
       "estimateDays": 2,
@@ -801,7 +806,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:06Z",
+      "updatedAt": "2026-12-24T10:43:14Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/29",
       "due": "W3",
       "estimateDays": 1.5,
@@ -899,7 +904,8 @@
       "labels": [
         "area:qa",
         "type:test",
-        "prio:P0"
+        "prio:P0",
+        "状态：推进中"
       ],
       "milestone": "M6 计酬与仓配完成",
       "assigneeCode": "A",
@@ -909,14 +915,14 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-19T05:57:18Z",
+      "updatedAt": "2026-12-29T04:29:48Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/33",
       "due": "W4",
       "estimateDays": 4,
       "dependsOn": "I-10..I-45",
       "acceptance": "mvn test 覆盖 43 TC",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "推进中",
       "blocked": false
     },
     {
@@ -1125,7 +1131,7 @@
       ],
       "state": "closed",
       "stateReason": "completed",
-      "updatedAt": "2026-12-20T03:49:36Z",
+      "updatedAt": "2026-12-20T05:40:35Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/41",
       "due": "2026-12-18",
       "estimateDays": 0.5,
@@ -1142,7 +1148,7 @@
       "labels": [
         "area:docs",
         "type:docs",
-        "状态：待评审",
+        "状态：已收尾",
         "prio:critical"
       ],
       "milestone": "M4 骨架可运行",
@@ -1151,16 +1157,16 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "reopened",
-      "updatedAt": "2026-12-20T05:28:12Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-25T07:40:27Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/42",
       "due": "2026-12-18",
       "estimateDays": 1,
       "dependsOn": "I-06",
       "acceptance": "28 组接口路径/方法/字段/错误码/鉴权/幂等与 08 一致；B/C/D 于 2026-12-18 20:00 前评审确认；2026-12-18 24:00 冻结，之后变更走 CN 单；附加强化：I-67",
       "priority": "critical",
-      "statusLabel": "待评审",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -1170,7 +1176,7 @@
       "labels": [
         "area:docs",
         "type:docs",
-        "状态：待评审",
+        "状态：已收尾",
         "prio:critical"
       ],
       "milestone": "M4 骨架可运行",
@@ -1179,16 +1185,16 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "reopened",
-      "updatedAt": "2026-12-20T03:49:35Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-25T07:40:29Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/43",
       "due": "2026-12-18",
       "estimateDays": 0.5,
       "dependsOn": "I-06",
       "acceptance": "术语表/编号规则/状态名/金额时间格式/图表引用/模板与修订历史规范完成；B/C/D 于 2026-12-18 20:00 前评审确认；2026-12-18 24:00 冻结；附加强化：I-63/I-64/I-66（W2）、I-65（W3）",
       "priority": "critical",
-      "statusLabel": "待评审",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -1198,7 +1204,8 @@
       "labels": [
         "area:docs",
         "type:chore",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M5 主链路贯通",
       "assigneeCode": "A",
@@ -1206,16 +1213,16 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:45Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-27T05:56:40Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/44",
       "due": "2026-12-23",
       "estimateDays": 1,
       "dependsOn": "I-08",
       "acceptance": "check-docs.ps1 可运行：校验 01–12 必需章节/术语黑名单与必需词/编号唯一/链接与图片存在/CN 唯一；PASS/FAIL；失败 exit 1；建议接入 I-05 CI",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -1225,7 +1232,8 @@
       "labels": [
         "area:docs",
         "type:docs",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M5 主链路贯通",
       "assigneeCode": "A",
@@ -1233,16 +1241,16 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:51Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-28T08:27:30Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/45",
       "due": "2026-12-23",
       "estimateDays": 0.5,
       "dependsOn": "I-06",
       "acceptance": "docs/12 §5 模板齐（REV/DEF/SQA/周报/风险）；W2 至少 1 份评审记录实例",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -1252,7 +1260,8 @@
       "labels": [
         "area:docs",
         "type:chore",
-        "prio:P0"
+        "prio:P0",
+        "状态：已收尾"
       ],
       "milestone": "M6 计酬与仓配完成",
       "assigneeCode": "A",
@@ -1260,16 +1269,16 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:47Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-28T08:27:26Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/46",
       "due": "2026-12-29",
       "estimateDays": 0.5,
       "dependsOn": "I-05",
       "acceptance": "metrics.ps1 输出 Issue 状态/按人分布、TODO(I-xx) 数、测试数、TC 覆盖、周工作量；结果写入 STATUS 度量段",
       "priority": "P0",
-      "statusLabel": "",
+      "statusLabel": "已收尾",
       "blocked": false
     },
     {
@@ -1289,7 +1298,7 @@
       ],
       "state": "open",
       "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:48Z",
+      "updatedAt": "2026-12-25T08:44:47Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/47",
       "due": "2026-12-23",
       "estimateDays": 0.5,
@@ -1314,9 +1323,9 @@
       "assignees": [
         "YigariKalpas"
       ],
-      "state": "open",
-      "stateReason": "",
-      "updatedAt": "2026-12-18T08:59:46Z",
+      "state": "closed",
+      "stateReason": "completed",
+      "updatedAt": "2026-12-27T05:53:13Z",
       "htmlUrl": "https://github.com/YigariKalpas/SFT_project/issues/48",
       "due": "2026-12-23",
       "estimateDays": 1,
