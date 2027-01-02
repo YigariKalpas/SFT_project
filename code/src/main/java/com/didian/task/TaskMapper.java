@@ -25,6 +25,8 @@ import org.apache.ibatis.annotations.*; import java.util.List; import java.time.
  int backToPending(long id);
  @Select("select count(*) from task_order where rider_id=#{riderId} and status in ('DISPATCHED','ACCEPTED','TAKEN','DELIVERING','DELIVERED')") int inTransit(long riderId);
  @Select("select coalesce(sum(case size_tier when 'M' then 2 when 'L' then 4 when 'F' then 3 else 1 end),0) from task_order where rider_id=#{riderId} and status in ('DISPATCHED','ACCEPTED','TAKEN','DELIVERING','DELIVERED')") int inTransitScore(long riderId);
+ @Select("select max(dispatched_at) from task_order where rider_id=#{riderId}") LocalDateTime lastDispatchAt(long riderId);
+ @Select("select count(*) from task_order where rider_id=#{riderId} and cast(dispatched_at as date)=curdate()") int todayDispatchedCount(long riderId);
  @Select("select coalesce(sum(p.weight_kg),0) from task_order t join parcel p on p.id=t.parcel_id where t.rider_id=#{riderId} and t.status in ('DELIVERED','DONE') and cast(t.delivered_at as date)=#{day}") double weightOfDay(@Param("riderId") long r,@Param("day") LocalDate d);
  @Select("select count(*) from task_order t join parcel p on p.id=t.parcel_id where t.rider_id=#{riderId} and t.status in ('DELIVERED','DONE') and cast(t.delivered_at as date)=#{day}") int countOfDay(@Param("riderId") long r,@Param("day") LocalDate d);
 }
