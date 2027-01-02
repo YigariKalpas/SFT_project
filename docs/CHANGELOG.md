@@ -2301,7 +2301,7 @@
 | 日期 | 2027-01-02 |
 | 提出人 | C（PR #56 联调反馈）；A 接管修复 |
 | 类型 | 缺陷修正（代码 + 文档字段同步，接口路径不变） |
-| 状态 | 已实施（待评审） |
+| 状态 | 已实施（PR #63 四项 CI 通过并合并 main `6d725e0`） |
 
 **背景与动因**：PR #56 真机联调反馈：`GET /api/rider/workdays` 在 H2（MySQL 模式）下返回 HTTP 500/5000，原因是 `WorkdayMapper` 使用 MySQL 专用 `date_format(day,'%Y-%m')`；`/api/settlement/mine` 列表项缺少 `id`，前端无法调用 `/api/settlement/{id}/confirm`。
 
@@ -2317,7 +2317,7 @@
 
 **不做的事**：不新增有效日/结算接口，不改前端页面；`/api/rider/workdays` 的出参结构不变；结算 `id` 为新增字段，旧调用方可忽略。
 
-**验证方式**：本机 H2 `mvn test` 171/171；`BillingContractFixIntegrationTest` 4/4 覆盖 H2 月查询、封顶、非法月份与结算 id→确认；`check-docs`、`check-format`、`git diff --check` 通过（CI 复核）。
+**验证方式**：本机 H2 `mvn test` 171/171；`BillingContractFixIntegrationTest` 4/4 覆盖 H2 月查询、封顶、非法月份与结算 id→确认；`check-docs`、`check-format`、`git diff --check` 通过；PR #63 四项必需 CI（Format & structure、Content & API contract、Frontend snapshot & build、Maven test (H2)）与构建产物作业均通过，合并 main `6d725e0`。
 
 **回退点**：回退上述代码与文档改动；`date_format` 版本仅适用于 MySQL，不回退。
 

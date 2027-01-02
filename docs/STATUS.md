@@ -97,7 +97,7 @@
 - **去除资助中心/运营、合并 O-01/O-02 与任务图外部接口（CN-061，2027-01-02）**：重绘 `5_0_overview_i4.png`、`5_1_user_auth_i3.png`、`5_2_task_order_i4.png`、`5_4_pricing_settlement_i4.png`；删除左侧“资助中心 / 运营”；合并 O-01 发布代取任务与 O-02 订单分批派发与骑手确认为 O-01 代取任务与批次派发确认；任务订单图连接校园接口、勤工助学 Mock、CSV到站清单、支付 Mock；仅调整 `docs/01`（5.2 合并、5.4 参与者/异常流、附录 A 追踪行），docs/02–05 后续再基于 01 同步。
 - **基于 01 最小同步下游文档（CN-062，2027-01-02）**：同步 02（F-0/F-4、用例/故事/外部接口）、03（2.5.4/2.5.5、架构图与元素说明）、05（账号与 UC 映射）、06/12/15 与 docs/README 的 O-02 示例引用；docs/04/08/09 无直接冲突未改；保留用户对 01 的删除修改。
 - **I-12 骑手申请幂等与冷却期合入（CN-063，2027-01-02）**：PR #57（C）实现重复/并发申请返回既有、驳回后 30 天冷却期内重申 2002、驳回理由非空白校验与审核记录时间；`RiderApplicationIntegrationTest` 新增；A 审核合并 feature/user→main（`a629c22`→`f6b917a`），main 测试 **167/167**；#9 关闭。
-- **billing 契约修复（CN-064，2027-01-02，待评审）**：PR #56 反馈的 `/api/rider/workdays` H2 500 改为 `between first and last` 月查询（H2/MySQL 通用，非法月份 1101）；`SettlementVO` 增加 `id` 供 `/api/settlement/{id}/confirm` 使用；同步 03/04/08 字段说明；新增 `BillingContractFixIntegrationTest` 4 项，本机 H2 测试 **171/171**。
+- **billing 契约修复（CN-064，2027-01-02，已实施）**：PR #56 反馈的 `/api/rider/workdays` H2 500 改为 `between first and last` 月查询（H2/MySQL 通用，非法月份 1101）；`SettlementVO` 增加 `id` 供 `/api/settlement/{id}/confirm` 使用；同步 03/04/08 字段说明；新增 `BillingContractFixIntegrationTest` 4 项，本机 H2 测试 **171/171**；PR #63 四项必需 CI 通过并合并 main `6d725e0`。
 
 ## 5 待办（按优先级）
 
