@@ -1815,6 +1815,276 @@
 **回退点**：撤回 `main` 的 `9958fc9` 合入及本 CN，恢复 billing 三个文件与旧测试；不改变已冻结接口与权限口径。
 
 
+### CN-052 · 2026-12-31 I-12 审核口径确认（驳回理由、30 天冷却期与并发）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-052 |
+| 日期 | 2026-12-31 |
+| 提出人 | C（Booooyy，Issue #9 评论）；A 审核确认 |
+| 类型 | 口径澄清与文档回写（不改接口组数、字段、表结构或冻结需求范围） |
+| 状态 | 已实施 |
+
+**背景与动因**：C 在 #9（I-12 勤工助学申请 + 站长审核）完成本地真实 Token + H2 补测后，提出三个可执行口径待 A 确认：驳回理由缺失/空白返回 `1101`、冷却期内重申返回 `2002`、从驳回时刻恰好满 30 天即可重申。A 审核确认通过，并同步 Issue 与文档；01/02 已要求“驳回须填理由、30 天内不得再申请”，本次只明确错误码、并发行为与边界口径，不改需求范围。
+
+**变更内容**：
+
+1. **驳回理由**：接口 (24) `result=REJECTED` 时 `reason` 必填（去除首尾空白后不得为空）；缺失或纯空白返回 `1101`，申请保持 `PENDING`；成功驳回写 `reject_reason` 并返回 `{role:"STUDENT"}`；
+2. **30 天冷却期**：接口 (23) 对处于驳回后 30 天冷却期内的申请返回 `2002`；从驳回时刻起恰好满 30 天（`now >= rejected_at + 30 天`）即可重新提交；29 天拒绝，30 天、31 天允许；
+3. **并发与幂等**：同一学生连续/并发提交申请均返回原申请 ID，库中仅保留一条待审记录；两个站长并发审核仅一次成功、另一次 `2002`，仅写一条角色变更流水；
+4. **文档同步**：回写 `docs/02 §2.3.1`、`docs/03 §2.3(23)(24)`、`docs/04 §4.1.3/§5.2`、`docs/05 TC-U-06~08`、`docs/08 §5.2/§7/§8`；新增审核记录 `docs/records/2026-12-31-A审核-I-12-驳回理由与冷却期.md`；Issue #9 更新口径与验收说明；
+5. **不变项**：28 组接口、DTO/VO 字段、表结构、种子与现有错误码含义均不变；TC 总数不变（仍为 43 条，其中 B-07 顺延，有效 42 条）。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/02-需求分析规约.md | 骑手入驻状态说明与状态图补充 30 天边界/2002 |
+| docs/03-概要设计规约.md | 接口 (23)(24) 口径补充 |
+| docs/04-详细设计规约.md | RiderService.apply/review 规则与 ReviewDTO.reason 约束 |
+| docs/05-测试规约.md | TC-U-06~08 补充驳回理由、冷却期与并发断言 |
+| docs/08-接口约束规约.md | §5.2 reason 约束、§7 (23)(24) 错误码、§8 幂等/并发规则 |
+| docs/STATUS.md / README.md | CN 范围与审核记录索引同步 |
+| DiDian.slnx | 同步新增审核记录及当前文档/测试条目（不含临时 `_review` 工作树） |
+| Issue #9 | 正文补充已确认口径，评论记录 A 审核结论与推送要求 |
+
+**验证方式**：
+
+- 文档与校验：`node code/scripts/ci/check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过（本次仅文档/记录变更）；
+- C 自测记录：JDK 24.0.2 下本地 Maven 全量 **54 项全部通过**（C 在 #9 评论提供；改动尚未推送，不计入 main 验证）；
+- 合入门槛：C 推送分支/PR 后，A 在 PR 上复跑 `mvn.ps1 test`（H2）并核对 TC-U-06~08 的新增断言；PR 合并前 #9 保持 open。
+
+**回退点**：撤回本 CN 与上述文档/记录改动即可；不涉及业务代码、接口路径、字段、错误码或表结构，无需回滚数据库。
+
+
+### CN-053 · 2027-01-01 I-42/I-41 月结与批量核定口径确认（ACTIVE 名单、0 元单、operator 与异常）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-053 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（按确认结果落档；C 在 #29 反馈，历史 #28 反馈一并收口） |
+| 类型 | 口径澄清与工程集成（不改接口组数、字段、表结构或状态枚举） |
+| 状态 | 已实施 |
+
+**背景与动因**：C 在 #29（I-42）本地 H2 联调后提出自动月结名单、0 有效日是否落单、定时跳过后查询是否补生成，以及 #52 评审遗留的明细不一致、审计 operator、`4001` 可达性/越权码、MySQL 回归等问题。A 审核确认：自动月结采用**当前 ACTIVE 骑手**的收缩名单，并**保留 0 有效日的 0 元结算单**，以避免与接口 (28) 的查询按需生成行为不一致；明细不一致按“阻断确认 + `2002` + 告警日志、不改状态”固定；operator 统一为登录用户 ID；`4001` 不新增 HTTP 入口；I-41 系统错误分类按现实现固定。
+
+**对应 Issue / 功能设计引用**：
+
+- 自动月结名单与 0 元单：**Issue #29（I-42 月度补助生成）**；功能设计 `docs/04 §5.3`（次月 1 日 00:10 汇总上月 `workday`）；接口 `docs/08 §7(28)`（查询不存在时按有效日计算并幂等落库）；
+- 明细不一致：`docs/01 §5.4.4 B-01 异常事件流`、`docs/02 §2.3.1 B-01`、`docs/03 §2.6.4.9 settlement 表`；
+- operator：`docs/08 §6 第 5/7 条`（身份来源与审计操作者）；
+- `4001`：`docs/08 §8 月度补助`、`docs/08 §7 (21)(28)`；
+- I-41 批量核定与系统错误分类：`docs/04 §5.3`、Issue #28、PR #51。
+
+**变更内容**：
+
+1. **自动月结**：`ScheduleTasks.generateSettlement()` 接入次月 1 日 00:10；对当前 `ACTIVE` 骑手逐人调用 `SettlementService.generate(riderId, 上月)`；0 有效日也生成 `validDays=0`、`totalAmount=0`、状态 `PENDING_CONFIRM` 的记录；定时跳过后由 `GET /api/settlement/{month}` 按 `docs/08 §7(28)` 补生成；
+2. **明细不一致**：接受 C 现有实现——确认时按有效日重算校验，明细与汇总不一致则阻止确认、返回 `2002`、记录告警日志，不改变结算单状态、不新增状态/字段；回写 `docs/01/02/03/04/08`；
+3. **审计 operator**：`status_flow.operator` 统一为登录用户 ID（`userId` 字符串）；结算确认取 `rider_profile.user_id`（新增 `RiderMapper.userIdOf`），骑手档案缺失时确认返回 `2002` 且不写审计；回写 `docs/04/08`；
+4. **`4001`**：保持 28 组接口冻结，不新增显式生成 HTTP 入口；`generateExplicitly` 的 `4001` 仅作为服务层预留语义，在 CN/接口文档注明；
+5. **I-41 系统错误分类**：按 main #51 现实现固定——连接/权限/映射/事务类系统异常中止本批次并保留已提交骑手；其余单人异常记入返回 `failures` 并继续；失败结果仅返回值/日志，不新增 HTTP 接口或表；回写 `docs/04 §5.3`；
+6. **验证**：PR #52 分支 `feat/I-42-monthly-settlement @ 3cb5958` 包含调度接线、operator 映射与 0 有效日/审计测试，本机 `mvn.ps1 test` **141/141 BUILD SUCCESS**；Issue #29/#28 按本 CN 更新。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/01-需求规约.md | B-01 明细不一致异常事件流改为“阻止确认 + 2002 + 告警日志、不改状态（CN-053）” |
+| docs/02-需求分析规约.md | B-01 异常说明同步 |
+| docs/03-概要设计规约.md | settlement 表补充“无异常状态、明细不一致拦截”说明 |
+| docs/04-详细设计规约.md | §4.4.2 结算 Service、§5.3 自动月结/批量失败分类同步 |
+| docs/05-测试规约.md | TC-B-04/B-06 补充 0 有效日、ACTIVE 名单与明细不一致断言 |
+| docs/08-接口约束规约.md | §6 审计操作者、§7 (21)(28)、§8 月度补助/结算确认规则 |
+| docs/STATUS.md / README.md | CN 范围与实施记录同步 |
+| PR #52 | `ScheduleTasks`（00:10 调度）、`SettlementService`（operator）、`RiderMapper.userIdOf`、`SettlementIntegrationTest`（0 元 HTTP、operator 档案映射） |
+
+**不做的事**：不新增接口/HTTP 入口、状态枚举、表字段或种子；不改 `rider_profile`/`workday`/`settlement` 表结构；不改变 B-02 统计遗漏复核顺延口径；不改 28 组接口清单。
+
+**验证方式**：
+
+- PR #52 @ `3cb5958`：JDK 24.0.2 下 `mvn.ps1 test` **141/141，0 failures/0 errors/0 skipped，BUILD SUCCESS**；新增/更新的 `SettlementIntegrationTest` 覆盖 0 有效日 0 元单、`(28)` 查询补生成、审计 operator=骑手档案 `user_id`、明细不一致阻止确认、确认与审计同事务回滚；
+- 合并后 `main @ e3276e4`：`mvn.ps1 test` **141/141，BUILD SUCCESS**；
+- 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过；
+- MySQL 回归按 #29/#2 继续跟进（不阻断本 CN 文档口径）。
+
+**回退点**：撤回 PR #52 的 `ScheduleTasks/SettlementService/RiderMapper/SettlementIntegrationTest` 改动与本 CN/文档回写；恢复 `SettlementService.confirm` 原 operator 写法与旧测试；不改变已冻结的 28 组接口、表结构与状态枚举。
+
+
+### CN-054 · 2027-01-01 I-11/I-12/I-13 评审反馈收口（审核时间、理由上限、排班 1101 与地址审计）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-054 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（评审 PR #57、Issue #10/#8 反馈并按推荐方案调整） |
+| 类型 | 口径澄清、PR 代码调整与文档回写（不改接口组数、表结构或状态枚举） |
+| 状态 | 已实施（PR #57 尚未合并，仍待 C 同步 main 与 MySQL 回归） |
+
+**背景与动因**：PR #57（I-12）按 CN-052 实现申请幂等/驳回冷却期；评审发现 `docs/03` 将 `approved_at` 定义为“审核通过时间”，而代码在驳回时也写入该字段并作为冷却期起点；同时 `reason` 仅校验非空白，未覆盖 `reject_reason varchar(255)` 上限。Issue #10（I-13）C 询问排班校验失败统一 `1101` 是否可接受；Issue #8（I-11）C 已复验 Token/403/拒绝审计，等待 A 侧收口。
+
+**确认与调整**：
+
+1. **I-12 `approved_at` 口径（方案 A）**：`approved_at` 作为统一“审核时间”，通过/驳回均写入审核时刻；不再新增 `rejected_at` 字段；回写 `docs/03 §2.6.4.12`、`docs/04 §4.1.1`、`docs/04 §4.1.3`；
+2. **I-12 驳回理由上限**：`ReviewDTO.reason` 增加 `@Size(max=255)`（与 `reject_reason` 列一致），缺失/纯空白/超长均返回 `1101` 且申请保持 `PENDING`；回写 `docs/04 §5.2`、`docs/05 TC-U-07`、`docs/08 §5.2`；PR #57 增加超长断言；
+3. **I-13 排班错误码（方案 A）**：档案不存在、非 ACTIVE（待审/驳回/停用）、开始时间不早于结束时间等校验失败统一返回 `1101`，不新增班次；回写 `docs/03 §2.3(25)`、`docs/04 §4.1.3`、`docs/08 §7(25)`；不改 `2101`（骑手接口/拦截器专用）；
+4. **I-11 越权审计落档**：`AuditService.denied` 使用 `REQUIRES_NEW`，写 `status_flow(biz_type=ADDRESS, biz_id=addressId, from_status=NULL, to_status=DENIED, operator=userId, reason=NOT_OWNER)`；越权返回 `1002`/HTTP 403；回写 `docs/04 §4.1.3`、`docs/08 §7(4)`/`§8`；关闭 #8（C 已在 main `d452775` 复验 59 项通过，main 全量 141/141）；
+5. **PR #57 合并门槛**：C 推送的是 `feature/user @ 87fe96c` 旧基线（105 项）；A 复审后要求先同步最新 main、补 MySQL 冷却/并发回归并重跑全量测试，再 Approve/合并；A 已在 PR 分支补 `ReviewDTO` 长度校验与测试（commit `a3a967c`），分支 H2 `mvn.ps1 test` **106/106 BUILD SUCCESS**。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/03-概要设计规约.md | (25) 排班错误码口径；rider_profile `approved_at` 说明 |
+| docs/04-详细设计规约.md | AddressService 审计、RiderProfile 审核时间、RiderService 规则、ReviewDTO 上限、createShift 校验 |
+| docs/05-测试规约.md | TC-U-07 增加 reason 最长 255/超长 1101 |
+| docs/08-接口约束规约.md | §5.2 reason 上限；§7(4)(25)；§8 地址越权审计 |
+| docs/STATUS.md / README.md | CN 范围与实施记录同步 |
+| PR #57 | `ReviewDTO` `@Size(max=255)`、`RiderMapper` 审核时间注释、`RiderApplicationIntegrationTest` 超长理由断言 |
+
+**不做的事**：不新增接口、表字段、状态或种子；不改 `2101` 的骑手接口含义；不改变 CN-052 的 30 天边界与并发口径；PR #57 不在本次直接合并（等待 main 同步与 MySQL 回归）。
+
+**验证方式**：
+
+- PR #57 @ `a3a967c`：`mvn.ps1 test` **106/106，0 failures/0 errors/0 skipped，BUILD SUCCESS**（含新增超长驳回理由用例）；
+- main @ `d452775`：既有 141/141 与 #8 复验证据（C 59 项通过）保持有效；
+- 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过；
+- PR #57 合并前按推荐门槛补同步 main、MySQL 回归与全量复跑。
+
+**回退点**：撤回 PR #57 的 `a3a967c` 及本 CN/文档回写；恢复 `ReviewDTO` 无 `@Size` 与旧文档字段说明；不涉及表结构、接口路径或错误码含义。
+
+
+### CN-055 · 2027-01-01 I-31/I-24 阻塞接管最小实现（待 B 审核完善）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-055 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（接管 B 逾期阻塞项的最小实现） |
+| 类型 | 工程接管与边界标注（不改接口组数、表结构或冻结口径） |
+| 状态 | 已实施（最小实现已合入 main；完整实现待 B 审核完善） |
+
+**背景与动因**：B（@Rayrayrayray35）在 2026-12-30 18:00 与 2027-01-01 12:00 两次约定时间后仍无分支/PR/进展回复；#21（I-32）因 #20（I-31）阻塞，#5（I-04）因 #16（I-24）阻塞。A 端按 `docs/06 §5.3` 接管两项依赖的**最小实现**以解除阻塞，并在 Issue/PR 中标明边界与缺失功能，要求 B 以模块负责人身份审核并完善；相关 Issue 不关闭。
+
+**变更内容**：
+
+1. **I-31 批次生成最小实现（PR #58，`feat/task` → main `53b3312`）**
+   - `DispatchService.run`：站点 + 15 分钟窗口幂等、手动/定时共用窗口截断、`ACTIVE` 且今日排班且站点归属的候选骑手、M=2/L=4/F=3 容量 6 分近似检查、回填 `task_count/capacity_score/status`；
+   - `BatchController`：实现 (13) `POST /api/batch/run` 返回 `{batchId,taskCount,dispatched}` 与 (14) `GET /api/batch`、`/api/batch/{id}`，补 STATION/ADMIN 角色校验；`TaskController` 兼容别名补角色校验与窗口截断；
+   - `ScheduleTasks.dispatchBatch`：每 15 分钟遍历站点触发；`RiderMapper.availableToday` 补站点过滤；
+   - `TaskBatchIntegrationTest` 3 项（幂等、列表/详情、容量不超）；
+   - **边界/缺失**：完整 I-32 分组/楼栋聚类/公平排序未实现（当前仅创建时间 + 容量分近似）；I-30 发布链路仍 TODO；I-33/I-34 改派/调配未实现；批次不自动重试失败任务；#20/#21 保持 open，B 审核并完善。
+2. **I-24 核销取件最小实现（PR #59，`feat/station` → main `8e72dab`）**
+   - `ParcelService.pickup`：人工（运单后 4 位 + 手机尾号）与取件码（`waybillNo+code` 或本站点哈希匹配）核销；包裹 `SHELVED/WAITING → PICKED`、库位 `OCCUPIED → CLEANING`；
+   - `ParcelController` (18)：STATION/ADMIN 身份校验、按站长所属站点核销、返回 `{parcelId, slotCode}`；
+   - `AuditService.flow`：成功迁移流水加入调用方事务；核销写 `status_flow(biz_type=PARCEL, from_status, to_status=PICKED, operator=userId, reason=MANUAL/CODE)`；
+   - `ParcelPickupIntegrationTest` 3 项（人工核销+流水、取件码核销+流水、错误码不落库）；
+   - **边界/缺失**：I-23 取件码仍为 `123456` 占位哈希，随机码/加盐哈希、`GET /api/parcel/code`、5 次错误锁 `3003/10 分钟` 未做；任务 `TAKEN` 联动、通知未做；为兼容骨架允许 `SHELVED/WAITING` 直核销；B 审核并完善，#16/#5 保持 open。
+3. **Issue/PR 边界与责任人**
+   - PR #58（Refs #20/#21/#33）与 PR #59（Refs #16/#5）正文已列出交付/缺失/审核要求，并请求 @Rayrayrayray35 审核；
+   - #20/#16 增加 A 接管最小实现说明与 B 待补齐清单；#21/#5 解除 `blocked` 标签并记录 A 继续项；
+   - 未新增接口路径、表字段、种子或错误码含义；不改变 CN-052/053/054 口径。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/08-接口约束规约.md | §7 (13)(14)(18) 标注最小实现与缺失；§12 缺口清单同步 |
+| docs/CHANGELOG.md / README.md / docs/STATUS.md | CN-055、范围与实施记录 |
+| 代码 | task：`DispatchService/TaskMapper/Batch/BatchController/TaskController/ScheduleTasks/RiderMapper`；station/common：`ParcelService/ParcelController/ParcelMapper/AuditService` |
+| 测试 | `TaskBatchIntegrationTest` 3 项、`ParcelPickupIntegrationTest` 3 项 |
+
+**验证方式**：
+
+- PR #58 分支与 PR #59 分支各自 H2 `mvn.ps1 test`：**144/144 BUILD SUCCESS**；
+- 合并后 `main @ 8e72dab`：`mvn.ps1 test` **147/147，0 failures/0 errors/0 skipped，BUILD SUCCESS**；
+- PR #58/#59 CI 检查通过；main 合并后以 CI 复验为准；
+- 文档校验：`check-docs.mjs`、`check-api-doc.mjs`、`check-format.mjs` 通过。
+
+**回退点**：revert PR #58/#59 及其 feature/main 合并提交，恢复 task/station/common 原骨架与本 CN/文档；不影响既有接口路径、表结构、种子或已冻结口径。B 后续完善时以 Issue #20/#16/#21/#5 的边界清单为准。
+
+
+### CN-056 · 2027-01-01 I-32 分配算法（件型分组、楼栋聚类、容量与公平排序）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-056 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（I-32 主责实现，B 复核） |
+| 类型 | 关键算法补齐（不改接口组数、字段、表结构或种子） |
+| 状态 | 已实施（PR #61 已合入 main；B 复核待跟进） |
+
+**背景与动因**：I-31 最小实现（PR #58 / CN-055）已合入，解除 I-32 阻塞；A 端按 `docs/03` F-18、`docs/02` O-02 补齐分配算法，覆盖 TC-O-04 的分配正确性与容量 6 分不超。
+
+**变更内容**：
+
+1. **任务分组/聚类**：`DispatchService.run` 先按创建时间 FIFO 取待派发任务，按件型分组（按首次出现顺序），组内按楼栋聚类（按首次出现顺序），组内按创建时间 FIFO；
+2. **容量分与排序**：M=2 / L=4 / F=3，骑手候选按“剩余容量最多 → 上次派发最久 → 今日单量最少 → riderId”排序；
+3. **聚类优先**：同件型同楼栋任务在本批优先沿用已分配骑手；若其剩余容量不足，回退到排序最优的其他骑手；
+4. **容量边界**：超 6 分的任务保持 `PENDING`，不中断整批；批次 `taskCount/capacityScore/status` 按实际成功派发回填；
+5. **Mapper 指标**：新增 `lastDispatchAt(riderId)`、`todayDispatchedCount(riderId)`；沿用 `inTransitScore` 计算骑手当前占用；
+6. **测试**：`AllocationAlgorithmIntegrationTest` 3 项——公平排序（剩余容量/上次派发/今日单量）、同件型同楼栋聚类、3 个 L 件容量溢出仅派 2 单且第 3 单 PENDING；
+7. **Issue/PR**：PR #61（`feat/I-32-allocation-algorithm` → `feature/task` → main），请 B（@Rayrayrayray35）复核；#21 待 B 复核后关闭，#60 台账无需变更（无 HTTP 接口变更）。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/04-详细设计规约.md | §4.2.2 `DispatchService.run` 算法口径补齐 |
+| docs/STATUS.md / README.md | CN 范围与实施记录 |
+| 代码/测试 | `DispatchService`、`TaskMapper`、`AllocationAlgorithmIntegrationTest` |
+
+**验证方式**：
+
+- PR #61 分支 H2 `mvn.ps1 test`：**147/147 BUILD SUCCESS**（分支基于 feature/task，尚未包含 station 分支的 3 个新增测试）；
+- 合并后 `main @ bf4545b`：`mvn.ps1 test` **150/150，0 failures/0 errors/0 skipped，BUILD SUCCESS**；
+- PR #61 CI 的 Format/Content/API/Frontend/Maven/Build 检查通过；
+- 算法测试覆盖排序、聚类与容量边界；MySQL 并发/大批量回归仍按 #2 跟踪。
+
+**回退点**：revert PR #61 及 feature/task→main 合并提交，恢复 I-31 最小分配实现；不涉及接口路径、表结构、种子或前端。
+
+
+### CN-057 · 2027-01-02 需求规约修订与用例概览图调整（A 端全权负责）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-057 |
+| 日期 | 2027-01-02 |
+| 提出人 | 用户/A 端（用户修订 01 需求规约；A 负责图示与口径同步） |
+| 类型 | 需求文档与用例图修订（不改 28 组 HTTP 接口、表结构或代码） |
+| 状态 | 已实施；相关口径后续同步与对外通知**全权由 A（@YigariKalpas）负责** |
+
+**背景与动因**：用户已直接修订 `docs/01-需求规约.md` 并明确以其修改为当前基准；本次不覆盖用户修改，只据此调整 `docs/图片/uml/5_0_overview_i2.png`，并按要求在对应 Issue 通知相关口径/内容变更，注明全权由 A 负责。
+
+**变更内容**：
+
+1. **01 需求基准**：保留用户对 `docs/01-需求规约.md` 的修改（背景与定位措辞、§4 外部接口新增 **4.4 勤工助学 Mock**、移除过期冻结状态/角色表/接口边界说明/用例汇总表等），不覆盖、不还原；
+2. **用例概览图重绘（`5_0_overview_i2.png`，2857×4265）**：
+   - 所有人物/用户统一置于最左侧：**学生、骑手、站长、资助中心 / 运营**；
+   - 右侧**仅保留外部接口**：**CSV 到站清单、支付 Mock、勤工助学 Mock**；
+   - 内部“系统调度”不再作为右侧 actor 展示（其内部职责仍由 O-02/W-04 用例表达）；
+   - 勤工助学 Mock 关联 B-01 有效工作核定与月度补助、B-02 统计遗漏复核；CSV 关联 W-01，支付 Mock 关联 B-01；其余用例关联按 01 需求保持。
+3. **通知与责任**：已/将在对应 Issue 通知：#42（接口口径冻结）、#43（写作口径冻结）、#60（对外接口动态台账）、#40（最终导出与归档）、#38（CHANGELOG/STATUS 与答辩材料）；上述内容及后续 02/03/04/08/09 等口径同步由 **A 全权负责**。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/01-需求规约.md | 用户修订内容原样保留，成为本次图示与通知基准 |
+| docs/图片/uml/5_0_overview_i2.png | 重绘：人物/用户置左、右侧仅外部接口、补勤工助学 Mock |
+| docs/CHANGELOG.md / README.md / docs/STATUS.md | CN-057 与责任说明 |
+
+**不做的事**：不改后端/前端代码，不改 28 组 HTTP 接口与字段，不改表结构/种子；不把 4.4 勤工助学 Mock 偷换为已实现的真实校内接口。
+
+**验证方式**：
+
+- 新图 `5_0_overview_i2.png` 为 2857×4265，已人工核对人物均在左、右侧仅有 CSV/支付/勤工助学三个外部接口；
+- `node code/scripts/ci/check-docs.mjs`、`check-format.mjs`：PASS；
+- 用户 `docs/01-需求规约.md` 修改保留（对比 diff 未被 A 覆盖）。
+
+**回退点**：还原 `5_0_overview_i2.png` 旧图与本 CN/通知；用户对 01 的修订不应由回退覆盖，如确需回退须由 A 与用户确认。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
