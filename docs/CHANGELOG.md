@@ -2268,6 +2268,59 @@
 
 **回退点**：还原上述下游文档改动；用户对 01 的修改不随回退覆盖。
 
+### CN-063 · 2027-01-02 合入 I-12 骑手申请幂等与驳回冷却期（PR #57，关闭 #9）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-063 |
+| 日期 | 2027-01-02 |
+| 提出人 | A（审核并合入 C 的实现；用户授权） |
+| 类型 | 代码合并（沿用 CN-052 / CN-054 已确认口径，不新增接口） |
+| 状态 | 已实施 |
+
+**背景与动因**：I-12 要求骑手申请幂等、驳回理由与 30 天冷却期；CN-052/CN-054 已确认口径，C 的 PR #57 补齐实现与集成测试，A 审核通过后合并：`feature/user` `a629c22`，main `f6b917a`，关闭 Issue #9。
+
+**变更内容**：
+
+1. `RiderService.apply` 在用户行锁下串行化同一申请人的待审查询与创建，重复/并发提交返回既有申请；驳回后 30 天冷却期内重新申请返回 2002，恰好满 30 天可重申；
+2. `RiderMapper` 增加用户行锁、待审申请查询、近 30 天驳回查询，并在审核时记录审核时间（驳回同样记 `approved_at`）；
+3. 驳回理由缺失/纯空白由服务层返回 1101；`review` 仅 `PENDING` 可审，并发/重复审核 2002；
+4. 新增 `RiderApplicationIntegrationTest`，覆盖重复/并发申请、冷却期边界与理由校验；测试总数 158→167。
+
+**影响范围**：`ReviewDTO`、`RiderMapper`、`RiderService`、新增测试；未改接口路径/字段、表结构、错误码。
+
+**验证方式**：CI 四项通过；本机 H2 `mvn test` 167/167（合并该 PR 后基线）；`RiderApplicationIntegrationTest` 覆盖幂等、并发、冷却期与驳回理由。
+
+**回退点**：回退 main `f6b917a` 并重新开启 Issue #9。
+
+### CN-064 · 2027-01-02 修复有效日按月查询的 H2 兼容并补充结算单 id（PR #56 反馈）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-064 |
+| 日期 | 2027-01-02 |
+| 提出人 | C（PR #56 联调反馈）；A 接管修复 |
+| 类型 | 缺陷修正（代码 + 文档字段同步，接口路径不变） |
+| 状态 | 已实施（待评审） |
+
+**背景与动因**：PR #56 真机联调反馈：`GET /api/rider/workdays` 在 H2（MySQL 模式）下返回 HTTP 500/5000，原因是 `WorkdayMapper` 使用 MySQL 专用 `date_format(day,'%Y-%m')`；`/api/settlement/mine` 列表项缺少 `id`，前端无法调用 `/api/settlement/{id}/confirm`。
+
+**变更内容**：
+
+1. `WorkdayMapper.countMonth/listMonth` 改为 `day between #{first} and #{last}`（`LocalDate` 参数，按 `day` 排序），H2/MySQL 通用；
+2. `BillingController.workdays` 用 `YearMonth.parse` 校验 `month`，非法或年份≤0 统一 1101；按月初/月末闭区间查询；
+3. `SettlementVO` 新增 `id`，`of()` 从 `Settlement.id` 填充；`GET /api/settlement/{month}` 与 `/api/settlement/mine` 均返回 `id`；
+4. 文档同步：03 §2.3(28) 示例补 `id`；04 §5.2 `SettlementVO` 字段补 `id`；08 §6 (21)(28) 出参与 §9 冲突表补 `id`；
+5. 新增 `BillingContractFixIntegrationTest` 4 条（H2 月查询含跨月边界与 15 天封顶、非法月份 1101、结算查询/列表 id 与确认贯通）；测试 167→171。
+
+**影响范围**：`WorkdayMapper`、`BillingController`、`SettlementVO`、`docs/03` §2.3(28)、`docs/04` §5.2、`docs/08` §6 (21)(28) 与 §9；接口路径、表结构、错误码不变。
+
+**不做的事**：不新增有效日/结算接口，不改前端页面；`/api/rider/workdays` 的出参结构不变；结算 `id` 为新增字段，旧调用方可忽略。
+
+**验证方式**：本机 H2 `mvn test` 171/171；`BillingContractFixIntegrationTest` 4/4 覆盖 H2 月查询、封顶、非法月份与结算 id→确认；`check-docs`、`check-format`、`git diff --check` 通过（CI 复核）。
+
+**回退点**：回退上述代码与文档改动；`date_format` 版本仅适用于 MySQL，不回退。
+
 
 ---
 ## 3 变更流程（后续每次变更照此执行）

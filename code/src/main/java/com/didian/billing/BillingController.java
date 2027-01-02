@@ -1,5 +1,7 @@
 package com.didian.billing;
 
+import com.didian.common.BizException;
+import com.didian.common.ErrorCode;
 import com.didian.common.PageResult;
 import com.didian.common.Result;
 import com.didian.task.TaskMapper;
@@ -9,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,11 +65,22 @@ public class BillingController {
         return Result.ok(v);
     }
 
-    /** (27) 本月有效日列表 */
+    /** (27) 本月有效日列表（按日期范围查询，H2/MySQL 通用；避免 MySQL 专用 DATE_FORMAT）。 */
     @GetMapping("/rider/workdays")
     public Result<WorkdayMonthVO> workdays(@RequestParam long riderId, @RequestParam String month) {
-        List<Workday> list = wm.listMonth(riderId, month);
-        int count = wm.countMonth(riderId, month);
+        YearMonth period;
+        try {
+            period = YearMonth.parse(month);
+        } catch (DateTimeParseException ex) {
+            throw new BizException(ErrorCode.BAD_PARAM, "月份必须为有效的 yyyy-MM");
+        }
+        if (period.getYear() <= 0) {
+            throw new BizException(ErrorCode.BAD_PARAM, "月份必须为有效的 yyyy-MM");
+        }
+        LocalDate first = period.atDay(1);
+        LocalDate last = period.atEndOfMonth();
+        List<Workday> list = wm.listMonth(riderId, first, last);
+        int count = wm.countMonth(riderId, first, last);
         List<WorkdayVO> days = new ArrayList<>();
         for (Workday w : list) {
             WorkdayVO v = new WorkdayVO();
