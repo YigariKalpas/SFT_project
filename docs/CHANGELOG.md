@@ -2004,6 +2004,46 @@
 **回退点**：revert PR #58/#59 及其 feature/main 合并提交，恢复 task/station/common 原骨架与本 CN/文档；不影响既有接口路径、表结构、种子或已冻结口径。B 后续完善时以 Issue #20/#16/#21/#5 的边界清单为准。
 
 
+### CN-056 · 2027-01-01 I-32 分配算法（件型分组、楼栋聚类、容量与公平排序）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-056 |
+| 日期 | 2027-01-01 |
+| 提出人 | A 端（I-32 主责实现，B 复核） |
+| 类型 | 关键算法补齐（不改接口组数、字段、表结构或种子） |
+| 状态 | 已实施（PR #61 已合入 main；B 复核待跟进） |
+
+**背景与动因**：I-31 最小实现（PR #58 / CN-055）已合入，解除 I-32 阻塞；A 端按 `docs/03` F-18、`docs/02` O-02 补齐分配算法，覆盖 TC-O-04 的分配正确性与容量 6 分不超。
+
+**变更内容**：
+
+1. **任务分组/聚类**：`DispatchService.run` 先按创建时间 FIFO 取待派发任务，按件型分组（按首次出现顺序），组内按楼栋聚类（按首次出现顺序），组内按创建时间 FIFO；
+2. **容量分与排序**：M=2 / L=4 / F=3，骑手候选按“剩余容量最多 → 上次派发最久 → 今日单量最少 → riderId”排序；
+3. **聚类优先**：同件型同楼栋任务在本批优先沿用已分配骑手；若其剩余容量不足，回退到排序最优的其他骑手；
+4. **容量边界**：超 6 分的任务保持 `PENDING`，不中断整批；批次 `taskCount/capacityScore/status` 按实际成功派发回填；
+5. **Mapper 指标**：新增 `lastDispatchAt(riderId)`、`todayDispatchedCount(riderId)`；沿用 `inTransitScore` 计算骑手当前占用；
+6. **测试**：`AllocationAlgorithmIntegrationTest` 3 项——公平排序（剩余容量/上次派发/今日单量）、同件型同楼栋聚类、3 个 L 件容量溢出仅派 2 单且第 3 单 PENDING；
+7. **Issue/PR**：PR #61（`feat/I-32-allocation-algorithm` → `feature/task` → main），请 B（@Rayrayrayray35）复核；#21 待 B 复核后关闭，#60 台账无需变更（无 HTTP 接口变更）。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/04-详细设计规约.md | §4.2.2 `DispatchService.run` 算法口径补齐 |
+| docs/STATUS.md / README.md | CN 范围与实施记录 |
+| 代码/测试 | `DispatchService`、`TaskMapper`、`AllocationAlgorithmIntegrationTest` |
+
+**验证方式**：
+
+- PR #61 分支 H2 `mvn.ps1 test`：**147/147 BUILD SUCCESS**（分支基于 feature/task，尚未包含 station 分支的 3 个新增测试）；
+- 合并后 `main @ bf4545b`：`mvn.ps1 test` **150/150，0 failures/0 errors/0 skipped，BUILD SUCCESS**；
+- PR #61 CI 的 Format/Content/API/Frontend/Maven/Build 检查通过；
+- 算法测试覆盖排序、聚类与容量边界；MySQL 并发/大批量回归仍按 #2 跟踪。
+
+**回退点**：revert PR #61 及 feature/task→main 合并提交，恢复 I-31 最小分配实现；不涉及接口路径、表结构、种子或前端。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
