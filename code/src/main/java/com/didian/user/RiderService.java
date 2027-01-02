@@ -37,6 +37,17 @@ public class RiderService {
     /** (25) 排班（DTO 版本，与接口层字段一致）。 */
     @Transactional
     public Long addShift(ShiftDTO d) {
+        if (!d.start.isBefore(d.end)) {
+            throw new BizException(ErrorCode.BAD_PARAM, "排班开始时间必须早于结束时间");
+        }
+        String status = m.profileStatus(d.riderId);
+        if (status == null) {
+            throw new BizException(ErrorCode.BAD_PARAM, "骑手档案不存在");
+        }
+        if (!"ACTIVE".equals(status)) {
+            throw new BizException(ErrorCode.BAD_PARAM, "只能为已审核且启用的骑手排班");
+        }
+
         Shift s = new Shift();
         s.riderId = d.riderId;
         s.day = d.day;
