@@ -2129,6 +2129,44 @@
 **回退点**：删除 i3 并将 01 图引用还原为 i2，撤回本 CN/通知；用户对 01 的修订不随回退覆盖。
 
 
+### CN-059 · 2027-01-02 合入 I-13 排班校验（PR #62，关闭 #10）
+
+| 项 | 内容 |
+| --- | --- |
+| 编号 | CN-059 |
+| 日期 | 2027-01-02 |
+| 提出人 | C（PR #62）；A 复审合并 |
+| 类型 | 功能校验补齐与集成（不改接口组数、字段、表结构或种子） |
+| 状态 | 已实施 |
+
+**背景与动因**：C 按 CN-054 与 #10 下推要求提交 PR #62（`feat/I-13-rider-shift`），实现排班校验并补真实 Token 集成测试。A 复审通过后合并：`feature/user` merge `9f2a816`，main merge `9df2ff3`。注：远端维护合并提交标题曾写为 CN-058；CN-058 已用于需求规约修订，**本 CN-059 为 I-13 的正式记录**。
+
+**变更内容**：
+
+1. `RiderMapper.profileStatus(riderId)`：查询骑手档案状态；
+2. `RiderService.addShift`：校验 `start < end`；档案不存在或非 `ACTIVE`（待审/驳回/停用）统一返回 HTTP 400 / `1101`，不新增班次；
+3. `RiderShiftIntegrationTest` 8 项：真实站长 Token 调用 (25)、非法状态/时间边界不落库、已审核骑手排班前后候选名单、待审/驳回/停用排除；
+4. PR #62 复审合并；#10（I-13）按验收关闭（排班后可见、未审核不进入候选/不可接单由候选与派发链路保证）；
+5. 未改接口路径/字段/错误码含义、表结构、种子或前端；不新增接口，无需变更 #60 台账（(25) 仍按 CN-054 口径）。
+
+**影响范围**：
+
+| 文档/条目 | 变更 |
+| --- | --- |
+| docs/CHANGELOG.md / docs/STATUS.md / README.md | CN-059 与测试计数 |
+| 代码/测试 | `RiderMapper`、`RiderService`、`RiderShiftIntegrationTest` |
+| Issue | #10 关闭；#9/PR #57 仍待 C 同步 main/MySQL 回归 |
+
+**验证方式**：
+
+- PR #62 分支 H2：C 自测 105 项通过（PR 描述），CI 全部通过；
+- main 合并后：`mvn.ps1 test` **158/158，0 failures/0 errors/0 skipped，BUILD SUCCESS**；
+- `RiderShiftIntegrationTest` 8 项通过；`check-docs`/`check-api-doc`/`check-format` 通过；
+- MySQL 回归与 B 的 I-33 接单入口联调按 #2/#22 继续跟踪。
+
+**回退点**：revert PR #62 的 `RiderMapper/RiderService/RiderShiftIntegrationTest` 及 `feature/user→main` 合并提交，恢复排班无校验基线；不影响已冻结接口与 CN-054 口径。
+
+
 ---
 ## 3 变更流程（后续每次变更照此执行）
 
