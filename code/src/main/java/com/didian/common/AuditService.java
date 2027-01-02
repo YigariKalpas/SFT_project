@@ -24,4 +24,12 @@ public class AuditService {
                         + "values(?, ?, null, 'DENIED', ?, ?)",
                 bizType, bizId, Long.toString(operatorId), reason);
     }
+
+    /** 成功状态迁移流水：加入调用方事务，业务回滚时流水一并回滚（I-24 最小核销实现使用）。 */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void flow(String bizType, long bizId, String fromStatus, String toStatus, long operatorId, String reason) {
+        jdbc.update("insert into status_flow(biz_type,biz_id,from_status,to_status,operator,reason) "
+                        + "values(?, ?, ?, ?, ?, ?)",
+                bizType, bizId, fromStatus, toStatus, Long.toString(operatorId), reason);
+    }
 }
